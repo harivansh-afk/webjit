@@ -133,6 +133,7 @@ impl<'a> TargetIndex<'a> {
                     name: c.node.name.clone(),
                     index: *index,
                     r#ref: None,
+                    path: Vec::new(),
                 },
             );
             *index += 1;
@@ -155,6 +156,9 @@ impl<'a> TargetIndex<'a> {
                 .get(&r)
                 .map(|&i| self.candidates[i].node)
                 .ok_or_else(|| SurfaceError::Lookup(format!("ref e{r} is no longer on the page")));
+        }
+        if !t.path.is_empty() {
+            return self.resolve_path(t);
         }
         let role = t.role.trim().to_lowercase();
         let want = normalize(&t.name);
@@ -246,7 +250,7 @@ impl<'a> TargetIndex<'a> {
     /// repair tier. Ambiguity at a stronger tier must never fall through to a weaker one.
     /// The boolean marks a repair so callers can expose it in effects and saved programs.
     pub fn resolve_write(&self, t: &Target) -> Result<(&'a Node, bool), SurfaceError> {
-        if t.r#ref.is_some() {
+        if t.r#ref.is_some() || !t.path.is_empty() {
             return self.resolve(t).map(|node| (node, false));
         }
         let role = t.role.trim().to_lowercase();
@@ -378,6 +382,180 @@ impl<'a> TargetIndex<'a> {
         ))
     }
 }
+impl<'a> TargetIndex<'a> {
+    /// Walk a structural path: the anchor resolves as an ordinary target, then
+    /// each step picks the k-th direct child with that role. A missing step is
+    /// a lookup failure, never the nearest node.
+    fn resolve_path(&self, t: &Target) -> Result<&'a Node, SurfaceError> {
+        let anchor = Target {
+            path: Vec::new(),
+            ..t.clone()
+        };
+        let mut node = self.resolve(&anchor).map_err(|e| {
+            SurfaceError::Lookup(format!("structural target {}: anchor {e}", t.text()))
+        })?;
+        for (role, nth) in &t.path {
+            let want = role.to_lowercase();
+            let matches: Vec<_> = node
+                .children
+                .iter()
+                .filter(|c| c.role.to_lowercase() == want)
+                .collect();
+            node = matches.get(nth.saturating_sub(1)).copied().ok_or_else(|| {
+                SurfaceError::Lookup(format!(
+                    "structural target {}: {} {} has {} {role} children, step wants {nth}; inspect the page and save a fresh program",
+                    t.text(),
+                    node.role,
+                    quote(&node.name),
+                    matches.len()
+                ))
+            })?;
+        }
+        Ok(node)
+    }
+}
+
+const LANDMARKS: &[&str] = &[
+    "main",
+    "navigation",
+    "region",
+    "complementary",
+    "banner",
+    "contentinfo",
+    "form",
+    "search",
+    "dialog",
+    "alertdialog",
+    "article",
+    "section",
+    "table",
+    "grid",
+    "tablist",
+    "menu",
+    "toolbar",
+    "feed",
+    "tree",
+];
+
+/// A selector for ref `r` that survives a fresh document. The accessible name is
+/// used only when it is a label: for a read, `read_text` is what the node
+/// returned, and a name that appears in it is the value itself, so the node is
+/// addressed by structure from the nearest landmark instead. The returned
+/// error names the ref that cannot be rewritten and why.
+pub fn stable_target(tree: &Tree, r: Ref, read_text: Option<&str>) -> Result<Target, String> {
+    let mut chain = Vec::new();
+    fn find<'a>(node: &'a Node, r: Ref, chain: &mut Vec<&'a Node>) -> bool {
+        chain.push(node);
+        if node.r#ref == r {
+            return true;
+        }
+        for child in &node.children {
+            if find(child, r, chain) {
+                return true;
+            }
+        }
+        chain.pop();
+        false
+    }
+    if !find(&tree.root, r, &mut chain) {
+        return Err(format!(
+            "ref e{r} is not in the page overview; address it with find(css) or a role/name target"
+        ));
+    }
+    let node = *chain.last().unwrap();
+    let index = TargetIndex::new(tree);
+    // Index k is the k-th resolver match, which is not always the k-th
+    // same-name node: an unnamed role query matches every node of that role.
+    let identity = |node: &Node| -> Option<Target> {
+        let base = Target {
+            role: node.role.clone(),
+            name: node.name.clone(),
+            ..Default::default()
+        };
+        (0..index.candidates.len())
+            .find_map(|k| {
+                let t = Target {
+                    index: k,
+                    ..base.clone()
+                };
+                match index.resolve(&t) {
+                    Ok(found) if std::ptr::eq(found, node) => Some(t),
+                    Ok(_) => None,
+                    Err(_) => Some(Target {
+                        index: usize::MAX,
+                        ..base.clone()
+                    }),
+                }
+            })
+            .filter(|t| t.index != usize::MAX)
+    };
+    // The root's name is the page title, which changes with counters and
+    // notifications; its bare role is the only stable form.
+    if chain.len() == 1 {
+        return Ok(Target {
+            role: node.role.clone(),
+            ..Default::default()
+        });
+    }
+    let label = !node.name.trim().is_empty()
+        && read_text.is_none_or(|text| !normalize(text).contains(&normalize(&node.name)));
+    if label {
+        if let Some(target) = identity(node) {
+            return Ok(target);
+        }
+    }
+    // Anchor at the nearest landmark that is named or unique for its role, or
+    // the root; everything below it is addressed by role and sibling position.
+    let mut anchor_at = 0;
+    for (depth, ancestor) in chain.iter().enumerate().rev().skip(1) {
+        let role = ancestor.role.to_lowercase();
+        if depth == 0 {
+            anchor_at = 0;
+            break;
+        }
+        if LANDMARKS.contains(&role.as_str())
+            && (!ancestor.name.trim().is_empty()
+                || tree
+                    .root
+                    .walk()
+                    .filter(|n| n.role.to_lowercase() == role)
+                    .count()
+                    == 1)
+        {
+            anchor_at = depth;
+            break;
+        }
+    }
+    let anchor = chain[anchor_at];
+    let anchored = if anchor_at == 0 {
+        Some(Target {
+            role: anchor.role.clone(),
+            ..Default::default()
+        })
+    } else {
+        identity(anchor)
+    };
+    let Some(mut target) = anchored else {
+        return Err(format!(
+            "ref e{r}: landmark {} {} is ambiguous on the page; read a uniquely named region instead",
+            anchor.role,
+            quote(&anchor.name)
+        ));
+    };
+    for pair in chain[anchor_at..].windows(2) {
+        let (parent, child) = (pair[0], pair[1]);
+        let nth = parent
+            .children
+            .iter()
+            .filter(|c| c.role.eq_ignore_ascii_case(&child.role))
+            .position(|c| std::ptr::eq(c, child))
+            .unwrap()
+            + 1;
+        target.path.push((child.role.clone(), nth));
+    }
+    Ok(target)
+}
+
 pub fn resolve<'a>(tree: &'a Tree, t: &Target) -> Result<&'a Node, SurfaceError> {
     TargetIndex::new(tree).resolve(t)
 }
@@ -449,5 +627,100 @@ mod tests {
         assert_eq!(index.resolve_write(&alias).unwrap().0.r#ref, 3);
         assert_eq!(index.suggestions(&repair, 1)[0].r#ref, 1);
         assert!(index.canonical(99).is_none());
+    }
+
+    fn tags_page(date: &str, base: Ref) -> Tree {
+        let node = |r: Ref, role: &str, name: &str, children: Vec<Node>| Node {
+            r#ref: base + r,
+            role: role.into(),
+            name: name.into(),
+            children,
+            ..Default::default()
+        };
+        Tree {
+            url: "https://tags.test/".into(),
+            root: node(
+                1,
+                "document",
+                "Tags · Site",
+                vec![
+                    node(
+                        2,
+                        "navigation",
+                        "Repository",
+                        vec![node(3, "link", "Code", vec![])],
+                    ),
+                    node(
+                        10,
+                        "region",
+                        "Tags results",
+                        vec![
+                            node(11, "heading", "1.99.1", vec![]),
+                            node(
+                                12,
+                                "list",
+                                "",
+                                vec![node(
+                                    13,
+                                    "listitem",
+                                    "",
+                                    vec![node(14, "generic", date, vec![])],
+                                )],
+                            ),
+                            node(15, "heading", "1.99.0", vec![]),
+                            node(16, "button", "Collapse", vec![]),
+                            node(17, "generic", "", vec![]),
+                        ],
+                    ),
+                ],
+            ),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn stable_targets_use_labels_or_landmark_paths_and_never_the_read_value() {
+        let tree = tags_page("Oct 15, 2026", 0);
+        let second = stable_target(&tree, 15, Some("1.99.0")).unwrap();
+        assert_eq!(
+            second.text(),
+            r#"region "Tags results" > heading:nth-of-type(2)"#
+        );
+        let date = stable_target(&tree, 14, Some("Oct 15, 2026")).unwrap();
+        assert_eq!(
+            date.text(),
+            r#"region "Tags results" > list:nth-of-type(1) > listitem:nth-of-type(1) > generic:nth-of-type(1)"#
+        );
+        assert!(!date.text().contains("Oct"));
+        let click = stable_target(&tree, 16, None).unwrap();
+        assert_eq!(click.text(), r#"button "Collapse""#);
+        let labelled = stable_target(&tree, 10, Some("1.99.1 Oct 15, 2026 1.99.0")).unwrap();
+        assert_eq!(labelled.text(), r#"region "Tags results""#);
+        let rooted = stable_target(&tree, 3, Some("Code")).unwrap();
+        assert_eq!(
+            rooted.text(),
+            r#"navigation "Repository" > link:nth-of-type(1)"#
+        );
+        let unnamed = stable_target(&tree, 17, Some("")).unwrap();
+        assert_eq!(
+            unnamed.text(),
+            r#"region "Tags results" > generic:nth-of-type(1)"#
+        );
+        assert!(stable_target(&tree, 99, None).unwrap_err().contains("e99"));
+        // The same selectors resolve on a renumbered document with a new date.
+        let live = tags_page("Nov 1, 2026", 100);
+        assert_eq!(resolve(&live, &second).unwrap().r#ref, 115);
+        assert_eq!(resolve(&live, &date).unwrap().name, "Nov 1, 2026");
+        assert_eq!(resolve(&live, &click).unwrap().r#ref, 116);
+        let error = resolve(
+            &live,
+            &Target {
+                path: vec![("heading".into(), 3)],
+                ..labelled.clone()
+            },
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(error.contains("has 2 heading children"), "{error}");
     }
 }

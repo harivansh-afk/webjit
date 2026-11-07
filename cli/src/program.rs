@@ -628,7 +628,7 @@ pub async fn execute(
             } else {
                 source
             };
-            let persist = || -> Result<Option<String>> {
+            let persist = || -> Result<(Option<String>, Option<String>)> {
                 let store = crate::functions::store()?;
                 let mut combined_proof = proof.clone();
                 combined_proof.retain(|key, _| !key.starts_with("__webjit_write_contracts:"));
@@ -673,19 +673,28 @@ pub async fn execute(
                     &effect_reports,
                 )?;
                 if let webjit_functions::Origin::Program { evidence, .. } = &mut function.origin {
-                    evidence["summary"] = serde_json::json!({"grounded":true, "observations":exec.evidence_log.iter().take(16).map(|o| serde_json::json!({"kind":o["kind"], "target":o["target"], "ready":o["ready"], "completeness":o["completeness"], "excerpt":o["text"].as_str().unwrap_or_default().chars().take(240).collect::<String>()})).collect::<Vec<_>>(), "observation_count":exec.evidence_log.len(), "navigation_urls":exec.navigation_urls()});
+                    evidence["summary"] = serde_json::json!({"grounded":true, "observations":exec.evidence_log.iter().take(16).map(|o| serde_json::json!({"kind":o["kind"], "target":o["target"], "ready":o["ready"], "completeness":o["completeness"], "excerpt":o["text"].as_str().unwrap_or_default().chars().take(240).collect::<String>()})).collect::<Vec<_>>(), "observation_count":exec.evidence_log.len(), "navigation_urls":exec.navigation_urls(), "reads":exec.recorded_reads()});
                 }
+                // A ref with no structural selector would address an arbitrary
+                // node on the next document: keep the program, never replay it.
+                function.replay_blocked = exec.replay_block(&stored);
                 if let Some(name) = &exec.save {
                     anyhow::ensure!(function.contract.proven, "save lacks a proven effect contract; use explicit browser reads/actions and save again");
                     function.name = name.clone();
                     function.named = true;
                     function.id = crate::functions::named_id(&function, name);
                 }
+                let blocked = function.replay_blocked.clone();
                 store.upsert(function)?;
-                Ok(exec.save.clone())
+                Ok((exec.save.clone(), blocked))
             };
             match persist() {
-                Ok(name) => saved = name,
+                Ok((name, blocked)) => {
+                    saved = name;
+                    if let Some(reason) = blocked {
+                        diagnostics.push(format!("not replayable: {reason}"));
+                    }
+                }
                 Err(error) => diagnostics.push(format!(
                     "function not saved: {error}; the completed action was not repeated"
                 )),
@@ -852,7 +861,14 @@ pub async fn replay_bound(
         exec
     };
     let landing = webjit_functions::first_navigation_url(&bound.program).or_else(|| find_url(goal));
+    let recorded_reads: Vec<(String, String, String)> = match &bound.function.origin {
+        webjit_functions::Origin::Program { evidence, .. } => {
+            serde_json::from_value(evidence["summary"]["reads"].clone()).unwrap_or_default()
+        }
+        _ => Vec::new(),
+    };
     let mut exec = exec
+        .with_recorded_reads(&recorded_reads)
         .with_write_contracts(&bound.proof)
         .with_navigation_policy(landing.as_deref())
         .with_sdk_url(landing.as_deref())

@@ -112,6 +112,7 @@ impl Store {
         for f in functions {
             if f.kind != Kind::Program
                 || !f.contract.proven
+                || f.replay_blocked.is_some()
                 || f.disabled_on_hosts.contains(&host)
                 || f.stats.failures > f.stats.successes.saturating_add(2)
             {

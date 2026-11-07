@@ -13,7 +13,7 @@ impl Executor {
         let Ok(target) = crate::parse_target(raw) else {
             return Ok(());
         };
-        if target.r#ref.is_some() || crate::target::has_index(raw) {
+        if target.r#ref.is_some() || !target.path.is_empty() || crate::target::has_index(raw) {
             return Ok(());
         }
         let role = target.role.trim().to_lowercase();
@@ -184,16 +184,15 @@ impl Executor {
             }
         }
         let tree = self.tree.as_ref().unwrap();
+        let mut stabilize = Vec::new();
         for (stmt, (r, repaired)) in batch.iter().zip(refs.iter().zip(&repaired)) {
             if let (
                 Some(r),
                 Stmt::Click { target } | Stmt::Fill { target, .. } | Stmt::Select { target, .. },
             ) = (r, stmt)
             {
-                if target.r#ref.is_some() {
-                    if let Some(c) = webjit_core::canonical(tree, *r) {
-                        self.canon.insert(*r, c);
-                    }
+                if let Some(id) = target.r#ref {
+                    stabilize.push(id);
                 }
                 if *repaired {
                     if let Some(c) = webjit_core::canonical(tree, *r) {
@@ -254,19 +253,46 @@ impl Executor {
                     .map(|n| serde_json::json!({"states":n.states,"value":n.value}))
             })
             .collect();
-        Ok((
-            previous_url,
-            refs.into_iter()
-                .enumerate()
-                .map(|(i, reference)| PreparedAction {
-                    reference,
-                    repaired: repaired[i],
-                    native_click: native_clicks[i].clone(),
-                    option: options[i],
-                    identity: identities[i].clone(),
-                    before: before_states[i].clone(),
-                })
-                .collect(),
-        ))
+        let prepared = refs
+            .into_iter()
+            .enumerate()
+            .map(|(i, reference)| PreparedAction {
+                reference,
+                repaired: repaired[i],
+                native_click: native_clicks[i].clone(),
+                option: options[i],
+                identity: identities[i].clone(),
+                before: before_states[i].clone(),
+            })
+            .collect();
+        for id in stabilize {
+            self.stabilize(id, None).await;
+        }
+        Ok((previous_url, prepared))
+    }
+
+    /// Remember how ref `id` is addressed on a fresh document. An action target's
+    /// name is its label; a read passes its text so a name that is the value
+    /// read is replaced by a landmark path. Computed once per ref per run.
+    pub(crate) async fn stabilize(&mut self, id: webjit_core::Ref, read_text: Option<&str>) {
+        if self.canon.contains_key(&id) {
+            return;
+        }
+        // A scoped read lifts only the target subtree; the path needs the document.
+        let local = self
+            .tree
+            .as_ref()
+            .filter(|t| t.root.r#ref != id && t.root.walk().any(|n| n.r#ref == id))
+            .map(|t| webjit_core::stable_target(t, id, read_text));
+        let stable = match local {
+            Some(stable) => stable,
+            None => match self.surface.clone().tree().await {
+                Ok(tree) => webjit_core::stable_target(&tree, id, read_text),
+                Err(error) => Err(format!(
+                    "ref e{id}: page overview unavailable ({error}); read it again once the page settles"
+                )),
+            },
+        };
+        self.canon.insert(id, stable);
     }
 }

@@ -185,6 +185,10 @@ impl Catalog {
             })
             .collect::<Vec<_>>()
             .join(", ");
+        if let Some(reason) = &f.replay_blocked {
+            line.push_str(&format!("; not replayable: {reason}"));
+            return line;
+        }
         line.push_str(&format!("; run {}({args})", self.aliases[&f.id]));
         if f.kind == Kind::Program && !task.is_empty() {
             line.push_str(", or look(url, task)");
@@ -239,10 +243,18 @@ impl Catalog {
             self.more(url, task, query, k)
                 .into_iter()
                 .map(|(f, score, why)| {
-                    serde_json::json!({"name":self.aliases[&f.id], "id":f.id, "site":f.scope,
+                    let mut description = serde_json::json!({"name":self.aliases[&f.id], "id":f.id, "site":f.scope,
                 "signature":self.signature(&f), "docstring":f.docstring, "sample":f.sample,
                 "stats":f.stats, "candidate":!f.named && !f.evidence_linked,
-                "contract":f.contract, "score":score, "ranking":why})
+                "contract":f.contract, "score":score, "ranking":why});
+                    // The stored form is what replays: refs already rewritten as selectors.
+                    if let Origin::Program { source, .. } = &f.origin {
+                        description["program"] = Value::String(source.clone());
+                    }
+                    if let Some(reason) = &f.replay_blocked {
+                        description["not_replayable"] = Value::String(reason.clone());
+                    }
+                    description
                 })
                 .collect(),
         )

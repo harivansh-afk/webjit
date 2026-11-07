@@ -2130,3 +2130,214 @@ async fn scoped_read_keeps_document_index_and_next_action_sees_other_regions() {
         surface.calls()
     );
 }
+
+/// A tags page shaped like GitHub's: headings whose text is the value, dates in
+/// nested list items. `base` renumbers every ref, as a fresh document does.
+fn tags_page(date: &str, first_tag: &str, base: Ref) -> Tree {
+    let n = |r: Ref, role: &str, name: &str, children: Vec<Node>| Node {
+        children,
+        ..node(base + r, role, name)
+    };
+    Tree {
+        url: "https://tags.test/tags".into(),
+        root: n(
+            1,
+            "document",
+            "Tags",
+            vec![
+                n(
+                    2,
+                    "navigation",
+                    "Repository",
+                    vec![n(3, "link", "Code", vec![])],
+                ),
+                n(
+                    10,
+                    "region",
+                    "Tags results",
+                    vec![
+                        n(11, "heading", first_tag, vec![]),
+                        n(
+                            12,
+                            "list",
+                            "",
+                            vec![n(13, "listitem", "", vec![n(14, "generic", date, vec![])])],
+                        ),
+                        n(15, "heading", "1.99.0", vec![]),
+                        n(
+                            16,
+                            "list",
+                            "",
+                            vec![n(
+                                17,
+                                "listitem",
+                                "",
+                                vec![n(18, "generic", "Oct 1, 2026", vec![])],
+                            )],
+                        ),
+                    ],
+                ),
+            ],
+        ),
+        ..Default::default()
+    }
+}
+
+const TAGS_PROGRAM: &str = "navigate('https://tags.test/tags')\nrows=[]\nfor n in ['e11','e15']:\n    rows.append(read(n))\ndates=[read('e14'),read('e18')]\ndone([{'tag':t.strip(),'date':d.strip()} for t,d in zip(rows,dates)])";
+
+#[tokio::test]
+async fn stored_programs_replace_refs_with_structural_selectors_that_survive_renumbering() {
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![tags_page(
+        "Oct 15, 2026",
+        "1.99.1",
+        0,
+    )])))
+    .with_sdk(None);
+    let out = exec.run_python(TAGS_PROGRAM).await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert!(out.answer.contains("1.99.1") && out.answer.contains("Oct 15, 2026"));
+    let stored = exec.canonical_python(TAGS_PROGRAM);
+    let raw_ref = regex::Regex::new(r#"['"]e\d+['"]"#).unwrap();
+    assert!(!raw_ref.is_match(&stored), "{stored}");
+    assert!(
+        stored.contains(r#"region \"Tags results\" > heading:nth-of-type(1)"#),
+        "{stored}"
+    );
+    assert!(
+        stored.contains(
+            r#"region \"Tags results\" > list:nth-of-type(2) > listitem:nth-of-type(1) > generic:nth-of-type(1)"#
+        ),
+        "{stored}"
+    );
+    assert_eq!(exec.replay_block(&stored), None);
+    let reads = exec.recorded_reads();
+    assert_eq!(reads.len(), 4, "{reads:?}");
+    assert!(reads
+        .iter()
+        .any(|(_, recorded, excerpt)| recorded == "e11" && excerpt == "1.99.1"));
+
+    // The same document, renumbered and with a newer release: the stored form
+    // reads the live values, never the recorded ones.
+    let live = Arc::new(MockSurface::new(vec![tags_page(
+        "Nov 1, 2026",
+        "1.99.2",
+        500,
+    )]));
+    let out = Executor::new(live)
+        .with_sdk(None)
+        .with_recorded_reads(&reads)
+        .run_python(&stored)
+        .await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert_eq!(
+        out.answer,
+        r#"[{"tag":"1.99.2","date":"Nov 1, 2026"},{"tag":"1.99.0","date":"Oct 1, 2026"}]"#
+    );
+}
+
+#[tokio::test]
+async fn replay_deopts_when_a_recorded_target_reads_empty() {
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![tags_page(
+        "Oct 15, 2026",
+        "1.99.1",
+        0,
+    )])))
+    .with_sdk(None);
+    assert_eq!(exec.run_python(TAGS_PROGRAM).await.status, Status::Done);
+    let stored = exec.canonical_python(TAGS_PROGRAM);
+    let reads = exec.recorded_reads();
+    let drifted = Arc::new(MockSurface::new(vec![tags_page("Oct 15, 2026", "", 900)]));
+    let mut replay = Executor::new(drifted)
+        .with_sdk(None)
+        .with_recorded_reads(&reads);
+    let out = replay.run_python(&stored).await;
+    assert_eq!(out.status, Status::Deopt, "{}", out.answer);
+    assert!(
+        out.reason
+            .contains("target drifted: e11 recorded '1.99.1', live ''"),
+        "{}",
+        out.reason
+    );
+    let drift = replay
+        .evidence_log
+        .iter()
+        .find(|o| o["completeness"]["reason"] == "target_drift")
+        .expect("drift observation");
+    assert_eq!(drift["completeness"]["complete"], false);
+    // Without a recording the empty read is still not a grounded answer.
+    let out = Executor::new(Arc::new(MockSurface::new(vec![tags_page(
+        "Oct 15, 2026",
+        "",
+        900,
+    )])))
+    .with_sdk(None)
+    .run_python("done({'tag': read('e911'), 'date': read('e914')})")
+    .await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert!(out.answer.contains(r#""tag":"""#), "{}", out.answer);
+    let mut check = Executor::new(Arc::new(MockSurface::new(vec![tags_page(
+        "Oct 15, 2026",
+        "",
+        900,
+    )])))
+    .with_sdk(None);
+    check
+        .run_python("done({'tag': read('e911'), 'date': read('e914')})")
+        .await;
+    assert_eq!(check.unverified, ["empty value"]);
+    assert!(check.proof_summary().is_none());
+}
+
+#[tokio::test]
+async fn stored_reads_are_never_re_found_by_their_recorded_value() {
+    let source = "navigate('https://tags.test/tags')\ndone(read('e14'))";
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![tags_page(
+        "Oct 15, 2026",
+        "1.99.1",
+        0,
+    )])))
+    .with_sdk(None);
+    assert_eq!(exec.run_python(source).await.answer, "Oct 15, 2026");
+    let stored = exec.canonical_python(source);
+    assert!(
+        !stored.contains("Oct 15") && !stored.contains("e14"),
+        "{stored}"
+    );
+    let out = Executor::new(Arc::new(MockSurface::new(vec![tags_page(
+        "Nov 1, 2026",
+        "1.99.1",
+        200,
+    )])))
+    .with_sdk(None)
+    .with_recorded_reads(&exec.recorded_reads())
+    .run_python(&stored)
+    .await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert_eq!(out.answer, "Nov 1, 2026");
+}
+
+#[tokio::test]
+async fn refs_without_a_structural_selector_block_replay_with_a_reason() {
+    let tree = tags_page("Oct 15, 2026", "1.99.1", 0);
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![tree]))).with_sdk(None);
+    let source = "x = 1\nif x > 5:\n    click('e3')\ndone(read('e11'))";
+    assert_eq!(exec.run_python(source).await.status, Status::Done);
+    let stored = exec.canonical_python(source);
+    assert!(stored.contains("click('e3')"), "{stored}");
+    let reason = exec.replay_block(&stored).expect("blocked");
+    assert!(
+        reason.contains("e3") && reason.contains("never resolved"),
+        "{reason}"
+    );
+    // The root is addressed by role alone: its name is the page title.
+    let source = "done(read('e1'))";
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![tags_page(
+        "Oct 15, 2026",
+        "1.99.1",
+        0,
+    )])))
+    .with_sdk(None);
+    assert_eq!(exec.run_python(source).await.status, Status::Done);
+    assert_eq!(exec.canonical_python(source), "done(read(\"document @1\"))");
+    assert_eq!(exec.replay_block(source), None);
+}

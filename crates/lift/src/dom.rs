@@ -387,6 +387,10 @@ async fn subtree_ax(page: &Page, backend: u64) -> Result<Value> {
 /// name-only selectors (a role filter is what keeps the query small) and
 /// pages with child frames, whose nodes the overview would also consider.
 pub async fn resolve_target(page: &Page, target: &webjit_core::Target) -> Result<Option<u64>> {
+    // A structural path walks the document tree; a flat role query cannot.
+    if !target.path.is_empty() {
+        return Ok(None);
+    }
     let role = match target.role.as_str() {
         "" => return Ok(None),
         "document" => "RootWebArea",

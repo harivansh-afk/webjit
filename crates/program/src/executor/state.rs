@@ -49,6 +49,7 @@ impl Executor {
             parallel_segments: 0,
             expect_wait: EXPECT_WAIT,
             canon: Default::default(),
+            recorded_reads: Default::default(),
             brief_refs: Default::default(),
             queried_css: Default::default(),
             line_targets: Default::default(),
@@ -173,17 +174,165 @@ impl Executor {
         self.env_ms += start.elapsed().as_millis() as u64;
         result.map_err(|error| self.failed_surface(error))
     }
-    /// Rewrite observed ref literals in host target arguments for cross-document replay.
+    /// Rewrite observed ref literals as structural selectors for cross-document
+    /// replay: host target arguments, and the `eNN` literals a program keeps in
+    /// lists or variables before passing them to a host call.
     pub fn canonical_python(&self, source: &str) -> String {
-        use ruff_python_ast::{
-            self as ast,
-            visitor::{walk_expr, Visitor},
+        let mut source = source.to_owned();
+        for literal in target_literals(&source).into_iter().rev() {
+            let observed = || self.canon.get(&literal.id?).and_then(|c| c.clone().ok());
+            let stable = match literal.position {
+                Some(position) => self
+                    .repaired_targets
+                    .get(&position)
+                    .cloned()
+                    .or_else(observed),
+                None => observed(),
+            };
+            let Some(target) = stable else {
+                continue;
+            };
+            let mut value = target.text();
+            // A ref selected a specific match, including the first. Keep that
+            // choice explicit; unique label repairs and paths are already exact.
+            if literal.id.is_some() && target.index == 0 && target.path.is_empty() {
+                value.push_str(" @1");
+            }
+            source.replace_range(literal.range, &serde_json::to_string(&value).unwrap());
+        }
+        source
+    }
+
+    /// Why the stored form of `source` cannot replay: a ref that no structural
+    /// selector describes, or a target literal this run never resolved.
+    pub fn replay_block(&self, source: &str) -> Option<String> {
+        for literal in target_literals(source) {
+            if literal
+                .position
+                .is_some_and(|p| self.repaired_targets.contains_key(&p))
+            {
+                continue;
+            }
+            let Some(id) = literal.id else {
+                continue;
+            };
+            match (self.canon.get(&id), literal.position) {
+                (Some(Err(reason)), _) => return Some(reason.clone()),
+                (None, Some(_)) => {
+                    return Some(format!(
+                        "ref e{id} was never resolved in this run; replay would address an arbitrary node"
+                    ))
+                }
+                _ => {}
+            }
+        }
+        None
+    }
+
+    /// The stored selector for a target as written in this run (`e12` becomes
+    /// its structural form); other targets are returned normalized.
+    pub fn stable_target_text(&self, raw: &str) -> Option<String> {
+        let target = crate::parse_target(raw).ok()?;
+        match target.r#ref {
+            Some(id) => self.canon.get(&id)?.as_ref().ok().map(Target::text),
+            None => Some(target.text()),
+        }
+    }
+
+    /// Non-empty read excerpts of this run keyed by stored target, for the
+    /// drift check when the stored program replays.
+    pub fn recorded_reads(&self) -> Vec<(String, String, String)> {
+        let mut reads: Vec<(String, String, String)> = Vec::new();
+        for observation in &self.evidence_log {
+            if !matches!(
+                observation["kind"].as_str(),
+                Some("read" | "read_all" | "read_lines" | "table")
+            ) {
+                continue;
+            }
+            let (Some(target), Some(text)) =
+                (observation["target"].as_str(), observation["text"].as_str())
+            else {
+                continue;
+            };
+            if text.trim().is_empty() || reads.len() >= 64 {
+                continue;
+            }
+            let Some(key) = self.stable_target_text(target) else {
+                continue;
+            };
+            if reads.iter().any(|(k, _, _)| *k == key) {
+                continue;
+            }
+            reads.push((key, target.to_owned(), text.chars().take(240).collect()));
+        }
+        reads
+    }
+
+    /// Stored read excerpts from the recording this program replays.
+    pub fn with_recorded_reads(mut self, reads: &[(String, String, String)]) -> Self {
+        self.recorded_reads = reads
+            .iter()
+            .map(|(key, recorded, excerpt)| {
+                let key = crate::parse_target(key)
+                    .map(|t| t.text())
+                    .unwrap_or_else(|_| key.clone());
+                (key, (recorded.clone(), excerpt.clone()))
+            })
+            .collect();
+        self
+    }
+}
+
+struct TargetLiteral {
+    range: std::ops::Range<usize>,
+    /// Start of the host call whose target argument this is; `None` for a
+    /// literal held in a list, tuple or variable.
+    position: Option<usize>,
+    /// The ref an `eNN` literal names; `None` for a role/name target argument.
+    id: Option<u64>,
+}
+
+/// Every string literal a program passes as a host target, plus the `eNN`
+/// literals it keeps in lists, tuples or variables first.
+fn target_literals(source: &str) -> Vec<TargetLiteral> {
+    use ruff_python_ast::{
+        self as ast,
+        visitor::{walk_expr, walk_stmt, Visitor},
+    };
+    use ruff_text_size::Ranged;
+    fn literal(expr: &ast::Expr) -> Option<(std::ops::Range<usize>, Option<u64>)> {
+        let ast::Expr::StringLiteral(value) = expr else {
+            return None;
         };
-        use ruff_text_size::Ranged;
-        struct Targets(Vec<(std::ops::Range<usize>, usize, Option<u64>)>);
-        impl<'a> Visitor<'a> for Targets {
-            fn visit_expr(&mut self, expr: &'a ast::Expr) {
-                if let ast::Expr::Call(call) = expr {
+        let text = value.value.to_str();
+        let id = text
+            .strip_prefix('e')
+            .filter(|d| !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit()))
+            .and_then(|d| d.parse().ok());
+        Some((value.range().into(), id))
+    }
+    fn ref_id(expr: &ast::Expr) -> Option<(std::ops::Range<usize>, u64)> {
+        let (range, id) = literal(expr)?;
+        Some((range, id?))
+    }
+    struct Targets(Vec<TargetLiteral>);
+    impl<'a> Visitor<'a> for Targets {
+        fn visit_stmt(&mut self, stmt: &'a ast::Stmt) {
+            if let ast::Stmt::Assign(assign) = stmt {
+                if let Some((range, id)) = ref_id(&assign.value) {
+                    self.0.push(TargetLiteral {
+                        range,
+                        position: None,
+                        id: Some(id),
+                    });
+                }
+            }
+            walk_stmt(self, stmt);
+        }
+        fn visit_expr(&mut self, expr: &'a ast::Expr) {
+            match expr {
+                ast::Expr::Call(call) => {
                     if let ast::Expr::Name(name) = call.func.as_ref() {
                         if matches!(
                             name.id.as_str(),
@@ -207,46 +356,37 @@ impl Executor {
                                     })
                                     .map(|k| &k.value)
                             });
-                            if let Some(ast::Expr::StringLiteral(value)) = target {
-                                let id = value
-                                    .value
-                                    .to_str()
-                                    .strip_prefix('e')
-                                    .and_then(|v| v.parse::<u64>().ok());
-                                self.0.push((
-                                    value.range().into(),
-                                    call.range().start().to_usize(),
+                            if let Some((range, id)) = target.and_then(literal) {
+                                self.0.push(TargetLiteral {
+                                    range,
+                                    position: Some(call.range().start().to_usize()),
                                     id,
-                                ));
+                                });
                             }
                         }
                     }
                 }
-                walk_expr(self, expr);
-            }
-        }
-        let Ok(parsed) = ruff_python_parser::parse_module(source) else {
-            return source.into();
-        };
-        let mut targets = Targets(Vec::new());
-        targets.visit_body(&parsed.syntax().body);
-        targets.0.sort_by_key(|(r, _, _)| r.start);
-        let mut source = source.to_owned();
-        for (range, position, id) in targets.0.into_iter().rev() {
-            if let Some(target) = self
-                .repaired_targets
-                .get(&position)
-                .or_else(|| id.and_then(|id| self.canon.get(&id)))
-            {
-                let mut value = format!("{} {}", target.role, webjit_core::quote(&target.name));
-                // A ref selected a specific match, including the first. Keep
-                // that choice explicit; unique label repairs remain unindexed.
-                if target.index > 0 || id.is_some() {
-                    value.push_str(&format!(" @{}", target.index + 1));
+                ast::Expr::List(ast::ExprList { elts, .. })
+                | ast::Expr::Tuple(ast::ExprTuple { elts, .. }) => {
+                    for (range, id) in elts.iter().filter_map(ref_id) {
+                        self.0.push(TargetLiteral {
+                            range,
+                            position: None,
+                            id: Some(id),
+                        });
+                    }
                 }
-                source.replace_range(range, &serde_json::to_string(&value).unwrap());
+                _ => {}
             }
+            walk_expr(self, expr);
         }
-        source
     }
+    let Ok(parsed) = ruff_python_parser::parse_module(source) else {
+        return Vec::new();
+    };
+    let mut targets = Targets(Vec::new());
+    targets.visit_body(&parsed.syntax().body);
+    targets.0.sort_by_key(|t| t.range.start);
+    targets.0.dedup_by_key(|t| t.range.start);
+    targets.0
 }

@@ -26,9 +26,7 @@ impl Executor {
             self.observe().await?;
             self.rendered_tree(name, &s(0)?)?;
             if let Some(id) = t.r#ref {
-                if let Some(canonical) = webjit_core::canonical(self.tree.as_ref().unwrap(), id) {
-                    self.canon.insert(id, canonical);
-                }
+                self.stabilize(id, None).await;
             }
             if name == "exists"
                 && self
@@ -314,11 +312,9 @@ impl Executor {
             );
             let text = values.join("\n");
             self.remember_hrefs(&text, &self.tree.as_ref().unwrap().url);
-            vars.insert(key, text);
+            vars.insert(key, text.clone());
             if let Some(id) = target.r#ref {
-                if let Some(canonical) = webjit_core::canonical(self.tree.as_ref().unwrap(), id) {
-                    self.canon.insert(id, canonical);
-                }
+                self.stabilize(id, Some(&text)).await;
             }
             return Ok(Obj::list(values.into_iter().map(Obj::string)));
         }
@@ -343,10 +339,7 @@ impl Executor {
             } = &stmt
             {
                 if let Some(id) = t.r#ref {
-                    if let Some(canonical) = webjit_core::canonical(self.tree.as_ref().unwrap(), id)
-                    {
-                        self.canon.insert(id, canonical);
-                    }
+                    self.stabilize(id, Some(&value)).await;
                 }
             }
         }

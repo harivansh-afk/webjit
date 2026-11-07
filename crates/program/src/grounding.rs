@@ -126,7 +126,8 @@ pub(crate) fn unverified_value(
     guards: &[String],
     derived: &[Value],
 ) -> Vec<String> {
-    if derived.contains(value) {
+    let empty = |value: &Value| value.as_str().is_some_and(|s| s.trim().is_empty());
+    if derived.contains(value) && !empty(value) {
         return Vec::new();
     }
     if let Value::String(text) = value {
@@ -140,7 +141,10 @@ pub(crate) fn unverified_value(
         derived: &[Value],
         missing: &mut Vec<String>,
     ) {
-        if derived.contains(value) {
+        // A host-returned value is evidence of itself, except an empty one:
+        // an empty string is not a fact any evidence can confirm.
+        let empty = value.as_str().is_some_and(|s| s.trim().is_empty());
+        if derived.contains(value) && !empty {
             return;
         }
         match value {
@@ -152,6 +156,11 @@ pub(crate) fn unverified_value(
             Value::Object(o) => {
                 for v in o.values() {
                     visit(v, task, evidence, guards, derived, missing);
+                }
+            }
+            Value::String(_) if empty => {
+                if !missing.iter().any(|m| m == "empty value") {
+                    missing.push("empty value".into());
                 }
             }
             _ => {

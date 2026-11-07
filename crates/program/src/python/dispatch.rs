@@ -373,6 +373,25 @@ impl Executor {
             } else {
                 None
             };
+            if matches!(name, "read" | "read_all" | "read_lines" | "table")
+                && text.trim().is_empty()
+            {
+                let key = crate::parse_target(&target)
+                    .map(|t| t.text())
+                    .unwrap_or_else(|_| target.clone());
+                if let Some((recorded, excerpt)) = self
+                    .recorded_reads
+                    .get(&key)
+                    .filter(|(_, excerpt)| !excerpt.trim().is_empty())
+                    .cloned()
+                {
+                    self.record_observation(name, &target, "", Some("target_drift"));
+                    return Err(format!(
+                        "target drifted: {recorded} recorded {}, live ''",
+                        repr(&excerpt)
+                    ));
+                }
+            }
             self.record_observation(name, &target, &text, reason);
             if name == "fetch" {
                 self.evidence_log.last_mut().unwrap()["status"] = json["status"].clone();
