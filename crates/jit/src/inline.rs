@@ -84,7 +84,7 @@ pub fn inline_functions_at(root: &Path, records: &[Value], url: &str) -> Vec<Fun
     let dest = root.join(host);
     if std::fs::metadata(dest.join("endpoints.json")).is_ok_and(|m| m.len() > 8 * 1024 * 1024) {
         eprintln!(
-            "inline JIT: atlas metadata exceeds 8 MiB; recompile this host from fresh recordings"
+            "inline JIT: oversized atlas skipped; browser actions remain available and background ingest will rebuild this host"
         );
         return vec![];
     }

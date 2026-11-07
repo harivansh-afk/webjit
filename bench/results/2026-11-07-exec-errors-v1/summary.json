@@ -1,0 +1,150 @@
+{
+  "tasks": [
+    {
+      "task": "271b36efd4346721b5542488ff997042",
+      "before": {
+        "pass": false,
+        "wall_seconds": 238.011,
+        "error": null,
+        "task": "271b36efd4346721b5542488ff997042"
+      },
+      "after_pass": false,
+      "after_wall_seconds": 121.161,
+      "error": null,
+      "failure_reason": "The open-box constraint was not reliably satisfied. Best Buy's Open-Box condition filter on the Samsung 8K TV search returned 'No results found' (step 7). The final page is an unfiltered keyword search whose listings all show 'Unavailable' and include one unidentified item (step 9). Samsung and 8K were never applied as filters either. The evidence that the agent browsed open-box 8K Samsung TVs is contradictory and insufficient.",
+      "artifacts": "bench/results/2026-11-07-exec-errors-v1/271b36efd4346721b5542488ff997042-1-webjit-real-cold.json"
+    },
+    {
+      "task": "246d654fab7c31d9651007e39e75f74f",
+      "before": {
+        "pass": false,
+        "wall_seconds": 190.796,
+        "error": null,
+        "task": "246d654fab7c31d9651007e39e75f74f"
+      },
+      "after_pass": false,
+      "after_wall_seconds": 170.102,
+      "error": null,
+      "failure_reason": "The 5-star filter was never shown to be applied. After the scripted click, the star buttons show no active state (aria-pressed null, identical classes) and the page shows no filter indicator. The agent admits nothing confirms the filter. The sort was set only via a programmatic value change, and the UI reportedly does not show it as selected. The evidence is too ambiguous to confirm that the most helpful 5-star reviews were opened.",
+      "artifacts": "bench/results/2026-11-07-exec-errors-v1/246d654fab7c31d9651007e39e75f74f-1-webjit-real-cold.json"
+    },
+    {
+      "task": "73d08420706ae205a9c5be28b6d4e80f",
+      "before": {
+        "pass": false,
+        "wall_seconds": 86.2,
+        "error": null,
+        "task": "73d08420706ae205a9c5be28b6d4e80f"
+      },
+      "after_pass": true,
+      "after_wall_seconds": 154.974,
+      "error": null,
+      "failure_reason": "",
+      "artifacts": "bench/results/2026-11-07-exec-errors-v1/73d08420706ae205a9c5be28b6d4e80f-1-webjit-real-cold.json"
+    },
+    {
+      "task": "29b7372d5a3884a2ba831af2d117af3c",
+      "before": {
+        "pass": false,
+        "wall_seconds": 32.998,
+        "error": null,
+        "task": "29b7372d5a3884a2ba831af2d117af3c"
+      },
+      "after_pass": true,
+      "after_wall_seconds": 98.947,
+      "error": null,
+      "failure_reason": "",
+      "artifacts": "bench/results/2026-11-07-exec-errors-v1/29b7372d5a3884a2ba831af2d117af3c-1-webjit-real-cold.json"
+    },
+    {
+      "task": "82eb3bfedd78456a0230b389f4e7a938",
+      "before": {
+        "pass": false,
+        "wall_seconds": 68.74,
+        "error": null,
+        "task": "82eb3bfedd78456a0230b389f4e7a938"
+      },
+      "after_pass": true,
+      "after_wall_seconds": 90.009,
+      "error": null,
+      "failure_reason": "",
+      "artifacts": "bench/results/2026-11-07-exec-errors-v1/82eb3bfedd78456a0230b389f4e7a938-1-webjit-real-cold.json"
+    },
+    {
+      "task": "9c97bab9c2abfb90a426cbe9addae8d0",
+      "before": {
+        "pass": false,
+        "wall_seconds": 68.242,
+        "error": null,
+        "task": "9c97bab9c2abfb90a426cbe9addae8d0"
+      },
+      "after_pass": true,
+      "after_wall_seconds": 164.203,
+      "error": null,
+      "failure_reason": "",
+      "artifacts": "bench/results/2026-11-07-exec-errors-v1/9c97bab9c2abfb90a426cbe9addae8d0-1-webjit-real-cold.json"
+    },
+    {
+      "task": "e3ab665e01e7632ce33ac1aeca14aff6",
+      "before": {
+        "pass": false,
+        "wall_seconds": 53.343,
+        "error": null,
+        "task": "e3ab665e01e7632ce33ac1aeca14aff6"
+      },
+      "after_pass": false,
+      "after_wall_seconds": 65.894,
+      "error": null,
+      "failure_reason": "The 'next available' result depends on an unverified current date (2026-11-07) that the agent hard-coded without evidence. Months before November 2026 were never checked. The recreation.gov page itself never loaded (steps 1\u20132 timed out). Whether March 1, 2027 is truly the next available date is therefore not established by the observations.",
+      "artifacts": "bench/results/2026-11-07-exec-errors-v1/e3ab665e01e7632ce33ac1aeca14aff6-1-webjit-real-cold.json"
+    },
+    {
+      "task": "783ce6a3499fa7cf25bc12f8f0ecbbbb",
+      "before": {
+        "pass": false,
+        "wall_seconds": 120.528,
+        "error": null,
+        "task": "783ce6a3499fa7cf25bc12f8f0ecbbbb"
+      },
+      "after_pass": true,
+      "after_wall_seconds": 280.077,
+      "error": null,
+      "failure_reason": "",
+      "artifacts": "bench/results/2026-11-07-exec-errors-v1/783ce6a3499fa7cf25bc12f8f0ecbbbb-1-webjit-real-cold.json"
+    },
+    {
+      "task": "2207bb4f21786690cfed20b37253fb8b",
+      "before": {
+        "pass": false,
+        "wall_seconds": 65.749,
+        "error": null,
+        "task": "2207bb4f21786690cfed20b37253fb8b"
+      },
+      "after_pass": true,
+      "after_wall_seconds": 85.647,
+      "error": null,
+      "failure_reason": "",
+      "artifacts": "bench/results/2026-11-07-exec-errors-v1/2207bb4f21786690cfed20b37253fb8b-1-webjit-real-cold.json"
+    }
+  ],
+  "timeouts": 0,
+  "label": "exec-errors-v1",
+  "arm": "webjit-real",
+  "phase": "cold",
+  "parallel": 1,
+  "display_method": "xvfb",
+  "binary_sha256": "520ae184324629e9bbad84de73b30073295ad15eac362bd30303e6709b860657",
+  "before_run": "2026-11-06-omw-real-v2",
+  "passed": 6,
+  "total": 9,
+  "mayo_environment_note": "Mayo recovered from two ENOSPC tool errors during the primary run; an isolated cold recovery run is recorded separately.",
+  "mayo_recovery": {
+    "label": "exec-errors-v1-mayo-recovery",
+    "pass": true,
+    "wall_seconds": 164.3,
+    "error": null,
+    "disk_errors": 0,
+    "same_binary": true,
+    "binary_sha256": "520ae184324629e9bbad84de73b30073295ad15eac362bd30303e6709b860657"
+  }
+}

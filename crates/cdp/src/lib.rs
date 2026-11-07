@@ -297,7 +297,7 @@ impl Connection {
             Ok(r) => r.map_err(|error| anyhow!("CDP {method} failed: {error:#}; {}", if method == "Page.navigate" || method == "Target.createTarget" { "check the URL and network connection, then retry" } else { "refresh the page and retry; if Chrome disconnected, run `webjit browser stop` first" })),
             Err(_) => {
                 self.pending.lock().unwrap().remove(&id);
-                bail!("CDP {method} did not answer within {:?}; wait for the page to finish loading or use a smaller page, then retry", timeout)
+                bail!("incomplete reason=budget: CDP {method} did not answer within {:?}; inspect the page before retrying an action, or read a smaller target", timeout)
             }
         }
     }

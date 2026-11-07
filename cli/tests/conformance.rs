@@ -12,7 +12,7 @@
 //!   `ready: true` means rendered content, never a loading shell or stale SSR data.
 //! - Partial-tree or pending-render absence/count evidence fails closed:
 //!   `success: false`, empty answer, an error containing "incomplete", and an
-//!   observation with `complete: false`, reason `partial_tree`/`pending_render`,
+//!   observation with `complete: false`, reason `partial_tree`/`pending_render`/`budget`,
 //!   and a continuation. Alternatively, an absence/zero guard may wait until
 //!   rendering completes and reject the false claim using complete, ready evidence.
 //!   A genuine, fully rendered empty result is valid evidence. Counting a budgeted
@@ -116,10 +116,32 @@ impl Server {
                         };
                         let path = url.split('?').next().unwrap().trim_start_matches('/');
                         recorded.lock().unwrap().push(format!("/{path}"));
+                        if path == "exec_errors/cookie-loop" {
+                            let cookie = request.lines().any(|line| {
+                                line.to_ascii_lowercase().starts_with("cookie:")
+                                    && line.contains("bootstrap=ready")
+                            });
+                            let (status, extra, body) = if !cookie {
+                                ("302 Found", "Set-Cookie: bootstrap=ready; Path=/\r\nLocation: /exec_errors/cookie-loop?issued=1\r\n", "")
+                            } else if url.contains('?') {
+                                ("302 Found", "Location: /exec_errors/cookie-loop\r\n", "")
+                            } else {
+                                ("200 OK", "", "<!doctype html><title>Cookie initialized</title><main><h1>COOKIE-READY</h1></main>")
+                            };
+                            let header = format!("HTTP/1.1 {status}\r\n{extra}Content-Type: text/html\r\nCache-Control: public, max-age=3600\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+                            let _ = stream.write_all(header.as_bytes());
+                            continue;
+                        }
                         let safe = Path::new(path)
                             .components()
                             .all(|c| matches!(c, Component::Normal(_)));
-                        let body = safe.then(|| fs::read(fixtures().join(path)).ok()).flatten();
+                        let body = if path == "exec_errors/oversized.json" {
+                            Some(format!("{{\"dates\":[\"2027-03-01\"],\"padding\":\"{}\",\"last\":\"2027-03-31\"}}", "x".repeat(1024 * 1024)).into_bytes())
+                        } else if path == "exec_errors/headers.json" {
+                            Some(serde_json::to_vec(&json!({"headers":request})).unwrap())
+                        } else {
+                            safe.then(|| fs::read(fixtures().join(path)).ok()).flatten()
+                        };
                         let (status, body) = match body {
                             Some(body) => ("200 OK", body),
                             None => ("404 Not Found", b"fixture not found".to_vec()),
@@ -684,7 +706,10 @@ fn i2_hydration_replacement_is_observed() {
                     .iter()
                     .any(|o| o["ready"] == false
                         && o["completeness"]["complete"] == false
-                        && o["completeness"]["reason"] == "pending_render"),
+                        && matches!(
+                            o["completeness"]["reason"].as_str(),
+                            Some("pending_render" | "budget")
+                        )),
                 "{result}"
             );
         } else {
@@ -916,4 +941,191 @@ fn typed_platform_functions_on_first_look() {
     let identities: Value =
         serde_json::from_slice(&fs::read(atlas.join("127.0.0.1/platform.json")).unwrap()).unwrap();
     assert_eq!(identities[&run.server.base]["id"], "wordpress");
+}
+
+fn exec_error_program(run: &Run, source: &str) -> Value {
+    let path = run.root.join("regression.py");
+    fs::write(&path, source.replace("FIXTURE", &run.server.base)).unwrap();
+    run.cli(&["program", path.to_str().unwrap()])
+}
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn exec_errors_continuous_activity_has_absolute_ceiling() {
+    let run = Run::new("exec_errors_continuous_activity");
+    run.start();
+    let started = Instant::now();
+    let look = run.cli(&[
+        "look",
+        &format!("{}/exec_errors/never_quiet.html", run.server.base),
+    ]);
+    assert!(
+        started.elapsed() < Duration::from_secs(17),
+        "look exceeded its absolute wall: {look}"
+    );
+    let text = look["text"].as_str().unwrap();
+    assert!(
+        text.contains("completeness=incomplete") && text.contains("reason=budget"),
+        "{look}"
+    );
+    let started = Instant::now();
+    let result = exec_error_program(&run, "wait(timeout=100000)\ndone('ready')");
+    assert!(
+        started.elapsed() < Duration::from_secs(63),
+        "program exceeded its absolute wall: {result}"
+    );
+    assert_eq!(result["success"], false, "{result}");
+    assert!(
+        result["error"].as_str().unwrap().contains("budget"),
+        "{result}"
+    );
+}
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn exec_errors_tabs_custom_buttons_and_js_navigation() {
+    let run = Run::new("exec_errors_controls");
+    run.start();
+    let result = exec_error_program(
+        &run,
+        r#"navigate('FIXTURE/exec_errors/controls.html')
+click('tab "Rules & Cancellations"')
+wait(timeout=3)
+assert 'selected' in state('tab "Rules & Cancellations"')['states']
+assert read('tabpanel') == 'Rules and cancellation policy'
+click('tab "Ratings & Reviews"')
+wait(ms=3000)
+assert 'selected' in state('tab "Ratings & Reviews"')['states']
+assert read('tabpanel') == 'Five star reviews sorted by helpfulness'
+click('button "1Y"')
+wait(3)
+assert 'pressed' in state('button "1Y"')['states']
+assert 'Yearly chart selected' in read('main')
+click('link "First top news"')
+wait(url='*destination.html')
+done(read('heading'))"#,
+    );
+    assert_eq!(result["success"], true, "{result}");
+    assert_eq!(result["answer"], "NEWS-OPENED", "{result}");
+}
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn exec_errors_oversized_atlas_never_blocks_actions() {
+    let run = Run::new("exec_errors_oversized_atlas");
+    run.start();
+    let atlas = run.root.join("data/webjit/atlas/127.0.0.1");
+    fs::create_dir_all(&atlas).unwrap();
+    fs::write(atlas.join("sdk.py"), "# legacy SDK").unwrap();
+    fs::write(atlas.join("sdk.monty.py"), "# legacy SDK").unwrap();
+    File::create(atlas.join("endpoints.json"))
+        .unwrap()
+        .set_len((webjit_program::sdk::ATLAS_BYTES + 1) as u64)
+        .unwrap();
+    let result = exec_error_program(&run, "navigate('FIXTURE/exec_errors/controls.html')\nclick('tab Ratings & Reviews')\ndone(read('tabpanel'))");
+    assert_eq!(result["success"], true, "{result}");
+    assert_eq!(
+        result["answer"], "Five star reviews sorted by helpfulness",
+        "{result}"
+    );
+}
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn exec_errors_truncated_fetch_cannot_prove_date_range() {
+    let run = Run::new("exec_errors_truncated_range");
+    run.start();
+    let result = exec_error_program(&run, "navigate('FIXTURE/exec_errors/controls.html')\nr=fetch('FIXTURE/exec_errors/oversized.json')\nassert r['completeness']['complete'] == False\nread('tabpanel')\ndone('Availability from March 1 through March 31, 2027')");
+    assert_eq!(result["success"], false, "{result}");
+    assert!(
+        result["error"].as_str().unwrap().contains("incomplete"),
+        "{result}"
+    );
+    assert!(
+        result["observations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|o| o["kind"] == "fetch"
+                && o["completeness"]["complete"] == false
+                && o["completeness"]["reason"] == "budget"),
+        "{result}"
+    );
+}
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn exec_errors_partial_brief_cannot_prove_date_range() {
+    let run = Run::new("exec_errors_brief_range");
+    run.start();
+    let result = exec_error_program(&run, "navigate('FIXTURE/long_article/index.html')\nt=brief()\nassert 'completeness=partial' in t\ndone('Availability through March 31, 2027')");
+    assert_eq!(result["success"], false, "{result}");
+    assert!(
+        result["error"]
+            .as_str()
+            .unwrap()
+            .contains("incomplete brief"),
+        "{result}"
+    );
+}
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn exec_errors_next_page_requires_observed_end() {
+    let run = Run::new("exec_errors_pagination");
+    run.start();
+    for answer in ["1 program: PROGRAM-A", "All programs: PROGRAM-A"] {
+        let result = exec_error_program(
+            &run,
+            &format!(
+                "navigate('FIXTURE/exec_errors/pagination.html')\nt=read('main')\ndone('{answer}')"
+            ),
+        );
+        assert_eq!(result["success"], false, "{result}");
+        assert!(
+            result["error"]
+                .as_str()
+                .unwrap()
+                .contains("incomplete more_pages"),
+            "{result}"
+        );
+    }
+    let result = exec_error_program(
+        &run,
+        "click('button Next Page')\nt=read('main')\ndone('All programs on final page: PROGRAM-B')",
+    );
+    assert_eq!(result["success"], true, "{result}");
+}
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn exec_errors_cookie_bootstrap_redirect_is_not_cached() {
+    let run = Run::new("exec_errors_cookie_redirect");
+    run.start();
+    let result = exec_error_program(
+        &run,
+        "navigate('FIXTURE/exec_errors/cookie-loop')\ndone(read('heading'))",
+    );
+    assert_eq!(result["success"], true, "{result}");
+    assert_eq!(result["answer"], "COOKIE-READY", "{result}");
+}
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn exec_errors_new_tab_link_follows_in_managed_tab() {
+    let run = Run::new("exec_errors_new_tab");
+    run.start();
+    let result = exec_error_program(&run, "navigate('FIXTURE/exec_errors/new_tab.html')\nclick('link Open article')\nwait(timeout=3)\nassert js('window.opener === null')\ndone(read('heading'))");
+    assert_eq!(result["success"], true, "{result}");
+    assert_eq!(result["answer"], "NEWS-OPENED", "{result}");
+    let result = exec_error_program(&run, "navigate('FIXTURE/exec_errors/new_tab.html')\nclick('link Cancelled article')\ndone(read('paragraph'))");
+    assert_eq!(result["success"], false, "{result}");
+    assert!(
+        result["action_outcomes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a["kind"] == "click" && a["outcome"] == "no_effect"),
+        "a temporary target rewrite cannot manufacture an effect: {result}"
+    );
 }

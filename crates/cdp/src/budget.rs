@@ -4,6 +4,10 @@ use std::time::Duration;
 
 static LATENCY_US: AtomicU64 = AtomicU64::new(0);
 
+/// Adaptive budgets allow for load, but may never extend these walls.
+pub const HOST_CALL: Duration = Duration::from_secs(15);
+pub const PROGRAM: Duration = Duration::from_secs(60);
+
 /// Retain a decaying high-water mark: a busy renderer gets time to recover.
 pub(crate) fn observe(elapsed: Duration) {
     let sample = elapsed.as_micros().min(u64::MAX as u128) as u64;
@@ -31,5 +35,15 @@ pub fn scale() -> f64 {
 }
 
 pub fn scaled(base: Duration) -> Duration {
-    base.mul_f64(scale())
+    base.mul_f64(scale()).min(HOST_CALL)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn activity_never_removes_the_absolute_ceiling() {
+        assert!(scaled(Duration::from_secs(5)) <= HOST_CALL);
+        assert!(scaled(Duration::from_secs(600)) <= HOST_CALL);
+    }
 }

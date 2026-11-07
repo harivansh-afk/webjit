@@ -1,0 +1,8 @@
+<!doctype html><title>Never quiet</title><main><h1>Continuous activity</h1><p id=tick>0</p></main>
+<script>
+let n=0;
+function animate(){document.querySelector('#tick').textContent=String(++n);requestAnimationFrame(animate)}
+requestAnimationFrame(animate);
+async function poll(){try{await fetch('data.json?tick='+n)}finally{setTimeout(poll,5)}}
+poll();
+</script>

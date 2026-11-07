@@ -1,6 +1,90 @@
 # Offline browser conformance
 
-## Determinism audit (2026-11-06)
+## Execution error regressions (2026-11-07)
+
+`look` and each Python host call have an absolute 15-second wall. A program has
+an absolute 60-second wall, including setup and result handling. Load can extend
+a smaller budget within those ceilings; renderer work cannot extend its own
+wait. Exhaustion returns incomplete evidence with a budget reason. An interrupted
+write is never retried automatically.
+
+Ordinary HTTP links with `target="_blank"` follow in the program's managed tab,
+using one real click and preserving its handlers. Cancelled clicks still fail
+without a navigation or DOM effect.
+
+Optional SDK metadata failures leave browser actions available. Metadata reads
+are bounded at 8 MiB. The inline compiler limits both individual contracts and
+the host's serialized metadata; detached ingest rebuilds oversized legacy history
+from fresh recordings. Truncated fetches carry completeness metadata, and text
+excerpts identify omitted content before the excerpt. `done` requires complete
+evidence for absence, counts, ranges and exhaustive pagination claims.
+
+Managed tabs disable the HTTP cache in both owned and attached/headed Chrome.
+The Weather Network reproduced a cookie-bootstrap loop between a bare URL and
+`?_guid_iss_=1`: a cached initial 302 was reused after Set-Cookie. Its default
+Accept-Language was already present; overriding it did not resolve the loop.
+Disabling cache made the direct Calgary navigation return without a redirect
+error in a fresh headed profile. No site cookies or user-agent are fabricated.
+
+Eight added offline browser cases cover continuous fetch/mutation/animation,
+role tabs and custom buttons with duration-only waits, preventDefault followed
+by JavaScript navigation, new-tab news links and cancelled clicks, oversized atlas action recovery, truncated date ranges,
+partial brief ranges, unnumbered Next Page coverage and cached cookie redirects.
+Compiler tests cover byte caps and detached rebuilds. Unit tests cover output
+markers and adaptive deadline ceilings.
+
+Run one loaded iteration with `bench/conformance_under_load.sh 1`; the default
+remains five iterations.
+
+## Execution-error verification
+
+| Exact command | Result |
+| --- | --- |
+| `cargo build --release` | PASS |
+| `cargo test --workspace --release` | 334 passed, 0 failed, 102 ignored |
+| `cargo clippy --workspace --all-targets -- -D warnings` | PASS; isolated target in `.local/clippy-target` |
+| `cargo fmt --all` and `cargo fmt --all -- --check` | PASS |
+| `cargo test --release --test conformance -- --ignored --test-threads=1` | 69 passed, 0 failed; 326.58 s |
+| `bench/conformance_under_load.sh 1` | 69 passed, 0 failed; 84.95 s; eight test threads and 20 CPU workers |
+
+## Judged cold execution-error rerun
+
+The nine requested tasks ran with `--suite omw-easy --arms webjit-real --phase cold
+--parallel 1 --label exec-errors-v1` and Xvfb from the supplied Nix store path.
+The strict judge reports **6/9 PASS**, up from **0/9** for these tasks in the
+83-task `2026-11-06-omw-real-v2` run. There were **zero harness errors and zero task
+timeouts**. Budget exhaustion still returns incomplete tool evidence on busy pages.
+
+| Task prefix | Before | After | Before wall (s) | After wall (s) |
+| --- | --- | --- | ---: | ---: |
+| `271b36ef` | FAIL | FAIL | 238.0 | 121.2 |
+| `246d654f` | FAIL | FAIL | 190.8 | 170.1 |
+| `73d08420` | FAIL | PASS | 86.2 | 155.0 |
+| `29b7372d` | FAIL | PASS | 33.0 | 98.9 |
+| `82eb3bfe` | FAIL | PASS | 68.7 | 90.0 |
+| `9c97bab9` | FAIL | PASS | 68.2 | 164.2 |
+| `e3ab665e` | FAIL | FAIL | 53.3 | 65.9 |
+| `783ce6a3` | FAIL | PASS | 120.5 | 280.1 |
+| `2207bb4f` | FAIL | PASS | 65.7 | 85.6 |
+
+The remaining judged failures are explicit limits of this run: Best Buy's requested
+filters were not established reliably; Alpine Ridge's five-star filter had no
+verified active state after scripting; availability used a hard-coded current date
+without observing a clock. The availability failure is no longer a claim based on
+a truncated March range. No CAPTCHA or impossible-task exclusion changed the score.
+
+The primary Mayo run passed and observed all 24 results, but recovered from two
+filesystem ENOSPC tool errors. Its original transcript and 280.1-second wall time
+are retained. The separate cold recovery run (`exec-errors-v1-mayo-recovery`) also **passed**,
+in **164.3 s**, with no ENOSPC errors and no task timeout. Its release SHA-256
+matches the primary run, and it used a fresh profile. The primary score and wall
+time above retain the original attempt rather than silently replacing it.
+
+The [machine-readable comparison](../bench/results/2026-11-07-exec-errors-v1/summary.json)
+records the binary hash, per-task verdicts, timing and failure reasons. Full raw
+transcripts and judgments remain locally in that results directory.
+
+## Historical determinism audit (2026-11-06)
 
 The readiness deadline limits resource use; elapsed time never establishes readiness.
 Budgets scale by the larger of host load per available CPU and a decaying high-water

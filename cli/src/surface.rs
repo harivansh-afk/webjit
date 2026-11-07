@@ -33,6 +33,11 @@ pub struct ChromeSurface {
 impl ChromeSurface {
     pub async fn attach(browser: &Browser, target: &str, foreground: bool) -> Result<Self> {
         let page = browser.attach(target).await?;
+        // Cookie bootstrap redirects can be publicly cached by an edge. Reusing
+        // that first 302 after Set-Cookie loops forever on a fresh profile.
+        // This applies only to our tab, including attached/headed Chrome.
+        page.cmd("Network.setCacheDisabled", json!({"cacheDisabled":true}))
+            .await?;
         page.cmd(
             "Emulation.setFocusEmulationEnabled",
             json!({"enabled": true}),
@@ -62,7 +67,7 @@ impl ChromeSurface {
 
     /// A read materializes its whole target, independently of overview budgets.
     pub async fn read_tree(&self, target: Option<Target>) -> Result<Tree, SurfaceError> {
-        let budget = self.settler.budget() * 4;
+        let budget = webjit_cdp::budget::HOST_CALL;
         tokio::time::timeout(budget, async {
             loop {
                 if !self.settle().await? {
@@ -188,6 +193,24 @@ impl ChromeSurface {
         Ok(v["result"]["value"].clone())
     }
 
+    /// The program's observation/action surface is this tab. Follow ordinary
+    /// new-tab links here, still dispatching one real click and its handlers.
+    async fn follow_in_tab(&self, oid: &str) -> Result<Value> {
+        self.call(oid, r#"function(){
+            if (this.tagName !== 'A' || !/^https?:/.test(this.href) ||
+                (this.getAttribute('target') || document.querySelector('base[target]')?.target || '').toLowerCase() !== '_blank') return null;
+            const target = this.getAttribute('target'); this.setAttribute('target','_self'); return [target];
+        }"#).await
+    }
+
+    async fn restore_link_target(&self, oid: &str, target: Value) {
+        if let Some(target) = target.as_array().and_then(|a| a.first()) {
+            // Navigation can destroy the old context. Restore only that old
+            // node; never touch or click the destination document.
+            let _ = self.call(oid, &format!("function(){{const target={target}; if(target===null)this.removeAttribute('target');else this.setAttribute('target',target)}}")).await;
+        }
+    }
+
     async fn actionable(&self, r: Ref) -> Result<(f64, f64, String)> {
         // One deadline covers lifting, scrolling, animation frames, hit testing and retries.
         let mut reason = "target did not become stable and visible".to_string();
@@ -279,20 +302,24 @@ impl ChromeSurface {
     async fn wait(&self) -> Result<bool> {
         let _profile = span("readiness");
         let started = std::time::Instant::now();
-        let result = if let Some(navigation) = &self.navigation {
-            match navigation
-                .settle(self.settler.budget().as_millis() as u64)
-                .await
-            {
-                Ok(result) if result.stable => self.settler.settle().await,
-                Ok(_) => Ok(false),
-                Err(error) => Err(error),
+        let result = tokio::time::timeout(self.settler.budget(), async {
+            if let Some(navigation) = &self.navigation {
+                match navigation
+                    .settle(self.settler.budget().as_millis() as u64)
+                    .await
+                {
+                    Ok(result) if result.stable => self.settler.settle().await,
+                    Ok(_) => Ok(false),
+                    Err(error) => Err(error),
+                }
+            } else {
+                // Lifting a document while it is still being replaced can initialize
+                // Chrome's full AX cache before a huge page's size is known.
+                self.settler.settle().await
             }
-        } else {
-            // Lifting a document while it is still being replaced can initialize
-            // Chrome's full AX cache before a huge page's size is known.
-            self.settler.settle().await
-        };
+        })
+        .await
+        .unwrap_or(Ok(false));
         self.settle_micros.fetch_add(
             started.elapsed().as_micros() as u64,
             std::sync::atomic::Ordering::Relaxed,
@@ -309,8 +336,15 @@ impl ChromeSurface {
         self.prepare_action().await;
         let oid = self.object(r).await.map_err(err)?;
         let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
+        let target = if action.get("click").is_some() {
+            self.follow_in_tab(&oid).await.map_err(err)?
+        } else {
+            Value::Null
+        };
         action["robust"] = json!(true);
-        let result = self.page.agent_invoke(r, action).await.map_err(err)?;
+        let result = self.page.agent_invoke(r, action).await;
+        self.restore_link_target(&oid, target).await;
+        let result = result.map_err(err)?;
         if submit {
             self.key_event("Enter", 0).await.map_err(err)?;
         }
@@ -403,15 +437,14 @@ fn err(e: anyhow::Error) -> SurfaceError {
     SurfaceError::Action(format!("{e:#}"))
 }
 
-#[async_trait]
-impl Surface for ChromeSurface {
-    async fn tree(&self) -> Result<Tree, SurfaceError> {
+impl ChromeSurface {
+    async fn tree_within_budget(&self) -> Result<Tree, SurfaceError> {
         if let Some((t, stamp)) = self.cache.lock().await.clone() {
             if !stamp.is_null() && self.settler.content_stamp().await.map_err(err)? == stamp {
                 return Ok(t);
             }
         }
-        let deadline = std::time::Instant::now() + self.settler.budget() * 4;
+        let deadline = std::time::Instant::now() + webjit_cdp::budget::HOST_CALL;
         loop {
             let ready = self.settle().await?;
             let before = self.settler.content_stamp().await.map_err(err)?;
@@ -451,6 +484,14 @@ impl Surface for ChromeSurface {
                 return Ok(t);
             }
         }
+    }
+}
+
+#[async_trait]
+impl Surface for ChromeSurface {
+    async fn tree(&self) -> Result<Tree, SurfaceError> {
+        tokio::time::timeout(webjit_cdp::budget::HOST_CALL, self.tree_within_budget())
+            .await.unwrap_or_else(|_| Err(SurfaceError::Action("incomplete pending_render: reason=budget; tree exceeded 15 s; read a smaller target or retry observation".into())))
     }
 
     async fn fresh_tree(&self) -> Result<Tree, SurfaceError> {
@@ -515,7 +556,7 @@ impl Surface for ChromeSurface {
     }
 
     async fn table(&self, target: Ref) -> Result<Value, SurfaceError> {
-        let budget = self.settler.budget() * 4;
+        let budget = webjit_cdp::budget::HOST_CALL;
         tokio::time::timeout(budget, async {
             loop {
                 if !self.settle().await? {
@@ -658,25 +699,31 @@ impl Surface for ChromeSurface {
         }
         let (x, y, oid) = self.actionable(r).await.map_err(err)?;
         let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
-        self.mouse("mouseMoved", x, y, json!({}))
+        let target = self.follow_in_tab(&oid).await.map_err(err)?;
+        let dispatched = async {
+            self.mouse("mouseMoved", x, y, json!({}))
+                .await
+                .map_err(err)?;
+            self.mouse(
+                "mousePressed",
+                x,
+                y,
+                json!({"button": "left", "clickCount": 1}),
+            )
             .await
             .map_err(err)?;
-        self.mouse(
-            "mousePressed",
-            x,
-            y,
-            json!({"button": "left", "clickCount": 1}),
-        )
-        .await
-        .map_err(err)?;
-        self.mouse(
-            "mouseReleased",
-            x,
-            y,
-            json!({"button": "left", "clickCount": 1}),
-        )
-        .await
-        .map_err(err)?;
+            self.mouse(
+                "mouseReleased",
+                x,
+                y,
+                json!({"button": "left", "clickCount": 1}),
+            )
+            .await
+            .map_err(err)
+        }
+        .await;
+        self.restore_link_target(&oid, target).await;
+        dispatched?;
         self.finish(mark).await
     }
 

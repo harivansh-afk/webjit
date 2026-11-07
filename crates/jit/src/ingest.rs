@@ -128,7 +128,15 @@ pub(crate) fn compile_host_local(records: &[Value], dest: &Path) -> Result<(Valu
         .collect();
     let records = sanitized.as_slice();
     let start = Instant::now();
-    let old = read_json(&dest.join("endpoints.json"), json!([]))?;
+    // Detached ingest repairs legacy atlases without parsing unbounded history.
+    // Keep only freshly recorded contracts when the old host exceeded the cap.
+    let oversized = std::fs::metadata(dest.join("endpoints.json"))
+        .is_ok_and(|m| m.len() > webjit_program::sdk::ATLAS_BYTES as u64);
+    let old = if oversized {
+        json!([])
+    } else {
+        read_json(&dest.join("endpoints.json"), json!([]))?
+    };
     let mut endpoints = array(&old).to_vec();
     for e in &mut endpoints {
         if let Some(examples) = e["examples"].as_array_mut() {
@@ -231,13 +239,26 @@ pub(crate) fn compile_host_local(records: &[Value], dest: &Path) -> Result<(Valu
     let skip = endpoints.len().saturating_sub(512);
     endpoints.drain(..skip);
     label::label(&mut endpoints);
-    let sdk = generate::generate(&mut endpoints);
-    let monty = generate::generate_monty(&mut endpoints);
+    generate::generate(&mut endpoints);
+    generate::generate_monty(&mut endpoints);
     for e in &mut endpoints {
         e.as_object_mut()
             .unwrap()
             .shift_remove("pagination_observations");
     }
+    // Count serialized bytes, not endpoints: a single inferred schema/sample
+    // can dwarf hundreds of normal contracts. Preserve recent small contracts.
+    endpoints.retain(|e| serde_json::to_vec(e).is_ok_and(|b| b.len() <= 512 * 1024));
+    while serde_json::to_vec_pretty(&endpoints)?.len() > webjit_program::sdk::ATLAS_BYTES {
+        endpoints.remove(0);
+    }
+    let sdk = generate::generate(&mut endpoints);
+    let monty = generate::generate_monty(&mut endpoints);
+    let metadata = serde_json::to_string_pretty(&endpoints)?;
+    anyhow::ensure!(
+        metadata.len() <= webjit_program::sdk::ATLAS_BYTES,
+        "generated atlas exceeds its byte budget; use smaller recordings"
+    );
     atomic(&dest.join("sdk.monty.py"), &monty)?;
     atomic(
         &dest.join("sdk_brief.md"),
@@ -248,10 +269,7 @@ pub(crate) fn compile_host_local(records: &[Value], dest: &Path) -> Result<(Valu
             .collect::<Vec<_>>()
             .join("\n\n"),
     )?;
-    atomic(
-        &dest.join("endpoints.json"),
-        &serde_json::to_string_pretty(&endpoints)?,
-    )?;
+    atomic(&dest.join("endpoints.json"), &metadata)?;
     atomic(&dest.join("sdk.py"), &sdk)?;
     // Only normal browser traffic re-enables a drifted function. A failed SDK replay
     // is not evidence that the browser's current contract has been learned again.

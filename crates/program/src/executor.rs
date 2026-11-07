@@ -295,7 +295,7 @@ impl Executor {
     fn record_observation(&mut self, kind: &str, target: &str, text: &str, reason: Option<&str>) {
         self.evidence_log.push(
             serde_json::json!({"sequence":self.evidence_log.len() + self.action_outcomes.len(), "kind":kind, "target":target, "text":text,
-            "ready":reason != Some("pending_render"), "completeness":completeness(reason)}),
+            "ready":!matches!(reason, Some("pending_render" | "budget")), "completeness":completeness(reason)}),
         );
     }
 
@@ -364,11 +364,27 @@ impl Executor {
 
     fn count_evidence(&mut self, answer: &str) -> Result<(), String> {
         let count = regex::Regex::new(
-            r"(?i)^(?:\d+)$|\b(?:no|none|zero)\b|\b\d+\s+(?:results?|products?|items?|records?)\b",
+            r"(?i)^(?:\d+)$|\b(?:no|none|zero)\b|\b\d+\s+(?:results?|products?|items?|records?|programs?|dates?)\b",
         )
         .unwrap();
-        if !count.is_match(answer) {
+        let range = regex::Regex::new(r"(?i)\b(?:through|until|between|all|every|entire|complete)\b|\bfrom\b.+\bto\b|\d\s*[-–]\s*\d").unwrap().is_match(answer);
+        if !count.is_match(answer) && !range {
             return Ok(());
+        }
+        // A later read supersedes only the same scope. An unrelated heading
+        // cannot turn a truncated availability response into a complete range.
+        for (i, observation) in self.evidence_log.iter().enumerate() {
+            if observation["completeness"]["complete"] != false || observation["kind"] == "brief" {
+                continue;
+            }
+            let superseded = self.evidence_log[i + 1..].iter().any(|later| {
+                later["completeness"]["complete"] == true
+                    && later["target"] == observation["target"]
+                    && later["kind"] == observation["kind"]
+            });
+            if !superseded {
+                return Err(format!("incomplete {}: absence, counts and ranges require complete evidence for {}; retrieve the remainder or narrow the claim to observed content", observation["completeness"]["reason"].as_str().unwrap_or("evidence"), observation["target"]));
+            }
         }
         if let Some(observation) = self
             .evidence_log
@@ -389,7 +405,7 @@ impl Executor {
                 .rposition(|o| o == observation)
                 .unwrap();
             if last.is_none_or(|last| last < brief) {
-                return Err("incomplete brief: a bounded overview cannot prove absence or a count; use read/read_all".into());
+                return Err("incomplete brief: a bounded overview cannot prove absence, a count or a range; use read/read_all".into());
             }
         }
         if self.tree.is_some() {
@@ -414,19 +430,31 @@ impl Executor {
                 ))
             })
         });
-        let next = more_items.or_else(|| {
+        let unnumbered_next = pages
+            .captures(&text)
+            .is_none()
+            .then(|| {
+                tree.root.walk().find(|n| {
+                    matches!(n.role.as_str(), "button" | "link")
+                        && matches!(normalize(&n.name).as_str(), "next" | "next page")
+                        && !n.states.iter().any(|s| s == "disabled")
+                })
+            })
+            .flatten();
+        let next = more_items.or(unnumbered_next).or_else(|| {
             missing_page.and_then(|page| {
                 tree.root.walk().find(|n| {
                     matches!(n.role.as_str(), "button" | "link")
                         && (normalize(&n.name) == format!("page {page}")
-                            || normalize(&n.name) == "next")
+                            || matches!(normalize(&n.name).as_str(), "next" | "next page"))
+                        && !n.states.iter().any(|s| s == "disabled")
                 })
             })
         });
         let continuation = next.map(|n| serde_json::json!({"command":["click",format!("{} {}", n.role, webjit_core::quote(&n.name))]}));
         let reason = if more_items.is_some() {
             Some("more_items")
-        } else if missing_page.is_some() {
+        } else if missing_page.is_some() || unnumbered_next.is_some() {
             Some("more_pages")
         } else {
             None
