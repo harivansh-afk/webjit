@@ -106,7 +106,7 @@ Fetch writes need user authorization and `allow_write=True`. Compiled site funct
 
 ## CLI
 
-`webjit --help` lists the current surface. Global flags: `--cdp ENDPOINT`, `--session NAME`, `--json`, `--profile`, `--verbose`, `--help`, `--version`. Profile prints timing spans; JSON selects machine-readable output.
+`webjit --help` lists the current surface. Global flags: `--cdp ENDPOINT`, `--session NAME`, `--json`, `--verbose`, `--help`, `--version`. Put the timing flag `--profile` before the subcommand (for example `webjit --profile look URL`); `backfill --profile PATH` selects browser history instead. JSON selects machine-readable output.
 
 | Command | Arguments / options |
 |---|---|

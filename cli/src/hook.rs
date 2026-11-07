@@ -72,6 +72,9 @@ pub async fn run(cmd: &HookCmd, cdp: Option<&str>, session: &str) -> Result<()> 
                 },
                 path.display()
             );
+            if install {
+                println!("Optional: webjit backfill plan --profile PATH, then webjit backfill --profile PATH, warms your local atlas. History backfill never runs automatically.");
+            }
         }
     }
     Ok(())

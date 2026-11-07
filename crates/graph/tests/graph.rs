@@ -310,6 +310,24 @@ async fn seed_is_bounded_same_origin_get_and_follows_only_search_get_forms() {
     let report = graph::seed(&temp.0, "wordpress", &format!("http://{addr}/"))
         .await
         .unwrap();
+    let previous_requests = requests.lock().unwrap().len();
+    let smaller = Temp::new();
+    let bounded = graph::seed_with_policy(
+        &smaller.0,
+        "wordpress",
+        &format!("http://{addr}/"),
+        2,
+        std::time::Duration::from_secs(2),
+        |url| !url.contains("s=") && !url.contains("redirect"),
+    )
+    .await
+    .unwrap();
+    assert_eq!(bounded.requests, 2);
+    assert_eq!(bounded.pages, 2);
+    assert_eq!(bounded.transitions, 1);
+    assert!(requests.lock().unwrap()[previous_requests..]
+        .iter()
+        .all(|r| !r.contains("s=") && !r.contains("redirect")));
     server.abort();
     assert!(report.pages >= 3 && report.requests <= 30 && report.transitions >= 2);
     assert!(!report.errors.is_empty());

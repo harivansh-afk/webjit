@@ -37,6 +37,11 @@ webjit look https://example.com
 
 webjit discovers an existing Chrome/Chromium or installs Chrome for Testing on first use. Linux arm64 users should install Chromium with their package manager and, if needed, set `WEBJIT_CHROMIUM` to its executable. Patched Chromium remains available through the Nix package or `webjit browser install --manifest <URL>`.
 
+Optionally warm your local atlas from the sites you use: `webjit backfill plan`, then
+`webjit backfill`. History stays local; this opt-in command uses background tabs,
+GET-only requests, deadlines and a resumable manifest. It never runs on install or
+from the hook. See [backfill options and limits](docs/BACKFILL.md).
+
 ## Quick start with Claude Code
 
 ```sh
