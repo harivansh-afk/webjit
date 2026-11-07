@@ -1,0 +1,85 @@
+Readiness follow-up, 2026-11-07
+
+Status: INCOMPLETE pending permission to edit the reserved crates/program and
+resolve the existing blocked-hydration test's implicit read-failure contract.
+Worktree: .worktrees/backfill; rebased onto main 57986d12 before editing.
+
+Causes reproduced
+- Wikipedia Main_Page: busy UI=false, framework busy=false, pending rAF still
+  present after 12.5 seconds; 2000ms storage/cache maintenance timers also fence
+  readiness. Animation callbacks now rely on observed DOM changes, not scheduling.
+- MDN /Web/JavaScript: /api/v1/whoami then /pong/get are genuine pending fetches.
+  Their network latency remains a readiness dependency; the 400ms target is unmet.
+- MDN method pages: a mdnplay.dev runner Document request remains in the parent
+  network map after Page.frameDetached(reason=swap). Its completion belongs to
+  another CDP session. Detachment now removes only that frame's pending requests.
+
+Readiness now uses a 150ms request/mutation quiet window after DOMContentLoaded,
+with named q.reason()/q.busy() diagnostics. Ref-target reads scope DOM mutations.
+Stable cosmetic loading indicators expire after 2s. Explicit aria-busy and active
+framework hydration remain hard guards to retain existing conformance semantics.
+Imminent one-shot timers remain bounded hydration hints; maintenance timers >=2s
+and animation scheduling no longer block. Settling reserves time inside the host
+ceiling to capture a partial tree. Budget state reaches surface trees/briefs.
+
+Final direct profiles (ms; isolated owned headless Chrome)
+Page                                      renderer readiness  total
+Wikipedia /wiki/Main_Page                 452.6               825.2
+MDN /en-US/docs/Web/JavaScript             1697.0              1994.0
+example.com                               199.7               397.4
+Commands: webjit --profile look <URL>, with isolated XDG_DATA_HOME,
+XDG_STATE_HOME and XDG_RUNTIME_DIR under .local/readiness-final.
+No assertion of an otherwise idle host: parallel jobs were running on Spark.
+
+Requested Sonnet command (exact)
+uv run --script bench/reliability.py run --tasks wiki-search,mdn-methods,github-tag --arms webjit --repeats 2 --model sonnet --parallel 1 --label slice7-readiness
+
+Final results after the frame-handoff fix:
+Task          Repeat 1 wall/turns  Repeat 2 wall/turns  Median wall/turns
+wiki-search   16.942s/3          23.411s/4          20.177s/3.5
+mdn-methods   12.901s/2          16.965s/3          14.933s/2.5
+github-tag    14.807s/3          13.404s/3          14.105s/3
+All six tasks passed. Overall median 15.875s / 3 turns. Wikipedia's per-task
+median of 3.5 turns misses the <=3 target. The benchmark gate remains FAIL due
+to two deopts: an oversized host read and a failed model-generated selector in
+the second Wikipedia run. MDN has no deopts after the frame-handoff fix.
+Before that fix, the first run passed six tasks but MDN median was 32.944s/4.5
+turns. Its raw artifacts are retained locally in .local/readiness/attempt1.
+The final raw transcripts and frozen-binary manifest are committed in
+bench/results/2026-11-07-slice7-readiness/ and the adjacent JSONL.
+
+Verification
+cargo build --release: PASS.
+CARGO_BUILD_JOBS=4 cargo test --workspace --release: 450 passed, 0 failed,
+138 ignored. An earlier parallel run hit the existing JIT active-recording
+retention test; isolated rerun and both subsequent full runs passed.
+cargo clippy --workspace --all-targets -- -D warnings: PASS.
+cargo fmt --all --check; git diff --check: PASS.
+uv run tests/conformance.py --binary target/release/deps/conformance-d68cb0e9a52685f8 --threads 1 --artifacts .local/readiness/conformance-final
+Baseline: 70 passed, 2 failed. Audit group: 15 passed, 9 failed.
+The two non-audit failures are exec_errors_continuous_activity_has_absolute_ceiling
+(wait still reports pending_render rather than budget) and the new
+readiness_budget_is_readable_evidence_not_program_failure (navigate still throws).
+Existing hydration, skeleton, iframe and huge-DOM expectations remain unchanged.
+
+Not finished
+The original instruction reserves crates/program. No files there were edited.
+A narrow candidate patch is prepared at .local/readiness/proposed-program.patch.
+It makes navigate budget exhaustion observational, preserves wait/expect failure,
+and propagates incomplete read evidence. Until that integration is authorized,
+program continuation/evidence semantics are NOT complete: the surface can return
+a partial tree while the existing program evidence path still assumes completion.
+The blocked hydration test also currently requires an implicit read failure;
+changing that case to use an explicit wait needs the requested contract decision.
+Do not treat this branch as a completed budget-continuation implementation.
+
+Backfill regression acceptance
+cargo test --workspace --release --bin webjit backfill::tests::live_ten_census_sites_and_six_before_after -- --ignored --nocapture
+PASS (1 test), isolated owned Chrome, 27.55s including cold/warm comparisons.
+Eight sites completed; GitHub partial and Cookpad failed at deadlines. Retained:
+281 functions, 11 source records, 18 page types, 15 transitions. MediaWiki seeded.
+Resume and doctor verified; original tab IDs unchanged. Disposable browser stopped.
+Full transcript and the updated six-site before/after table are in
+READINESS-BACKFILL-LIVE.txt. A first invocation refused the earlier profiling
+browser because it contained content tabs; acceptance used a new blank browser.
+Exact per-case conformance outcomes: READINESS-CONFORMANCE.json.

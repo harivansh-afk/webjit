@@ -986,7 +986,9 @@ fn exec_errors_continuous_activity_has_absolute_ceiling() {
     );
     let text = look["text"].as_str().unwrap();
     assert!(
-        text.contains("completeness=incomplete") && text.contains("reason=budget"),
+        text.contains("completeness=incomplete")
+            && text.contains("reason=budget")
+            && text.contains("Continuous activity"),
         "{look}"
     );
     let started = Instant::now();
@@ -1263,3 +1265,63 @@ fn harness_cleanup_survives_failed_and_killed_cli() {
 
 #[path = "support/audit_cases.rs"]
 mod audit_cases;
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn readiness_decorative_animation_and_server_markers_do_not_block() {
+    let run = Run::new("readiness_decorative");
+    run.start();
+    let started = Instant::now();
+    let result = run.cli(&[
+        "look",
+        &format!("{}/decorative_readiness/index.html", run.server.base),
+    ]);
+    assert!(started.elapsed() < Duration::from_secs(4), "{result}");
+    assert!(
+        result["text"]
+            .as_str()
+            .unwrap()
+            .contains("VISIBLE-CONTENT-42"),
+        "{result}"
+    );
+    assert!(
+        !result["text"].as_str().unwrap().contains("pending_render"),
+        "{result}"
+    );
+}
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn readiness_budget_is_readable_evidence_not_program_failure() {
+    let run = Run::new("readiness_partial_evidence");
+    run.start();
+    let started = Instant::now();
+    let result = exec_error_program(
+        &run,
+        "navigate('FIXTURE/exec_errors/never_quiet.html')\ntext = read('main')\ndone(text)",
+    );
+    assert!(started.elapsed() < Duration::from_secs(17), "{result}");
+    assert_eq!(result["success"], true, "{result}");
+    assert!(
+        result["answer"]
+            .as_str()
+            .unwrap()
+            .contains("Continuous activity"),
+        "{result}"
+    );
+    assert!(
+        result["observations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|o| o["kind"] == "read"
+                && o["ready"] == false
+                && o["completeness"]["complete"] == false
+                && o["completeness"]["reason"] == "budget"
+                && o["text"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .contains("Continuous activity")),
+        "{result}"
+    );
+}
