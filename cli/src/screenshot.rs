@@ -25,21 +25,14 @@ pub fn save(shot: &Shot, explicit: Option<&str>) -> Result<std::path::PathBuf> {
         &webjit_core::data_dir().join("screenshots"),
     )
 }
-fn retention_lock(root: &std::path::Path) -> Result<std::fs::File> {
-    use std::os::{fd::AsRawFd, unix::fs::OpenOptionsExt};
+fn retention_lock(root: &std::path::Path) -> Result<crate::retention_lock::RetentionLock> {
     crate::ops::private_dir(root)?;
-    let lock = std::fs::OpenOptions::new()
-        .create(true)
-        .truncate(false)
-        .write(true)
-        .mode(0o600)
-        .open(root.join("retention.lock"))?;
-    anyhow::ensure!(
-        unsafe { libc::flock(lock.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0,
-        "Screenshot retention is busy at {}; retry screenshot",
-        root.display()
-    );
-    Ok(lock)
+    crate::retention_lock::try_lock(&root.join("retention.lock"))?.with_context(|| {
+        format!(
+            "Screenshot retention is busy at {}; retry screenshot",
+            root.display()
+        )
+    })
 }
 fn save_at(
     shot: &Shot,
@@ -278,7 +271,7 @@ mod retention_tests {
             url: String::new(),
         };
         let explicit = root.path().join("webjit-screenshot-explicit.jpg");
-        save(&shot, Some(explicit.to_str().unwrap())).unwrap();
+        save_at(&shot, Some(&explicit), root.path()).unwrap();
         let converted = save_managed(root.path(), &shot).unwrap();
         let alias = root
             .path()
