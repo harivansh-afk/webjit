@@ -1365,3 +1365,99 @@ fn readiness_budget_is_readable_evidence_not_program_failure() {
         );
     }
 }
+
+#[test]
+#[ignore = "requires disposable stock Chromium"]
+fn autofill_datalist_and_focus_rewrite() {
+    let run = Run::new("autofill_datalist_and_focus_rewrite");
+    run.start();
+    let program = run.root.join("program.py");
+    fs::write(
+        &program,
+        format!(
+            r#"navigate('{}/autofill/index.html')
+fill(find('#address', by='css')[0], '123 Exact Street')
+assert js("address.value") == '123 Exact Street'
+assert js("address.getAttribute('autocomplete')") == 'street-address'
+assert js("events.includes('input:off') && events.indexOf('Escape') < events.indexOf('input:off')")
+fill('textbox Rewrite', 'Unicode café 東京')
+assert js("rewrite.value") == 'Unicode café 東京'
+assert js("rewrite.hasAttribute('autocomplete')") == False
+fill(find('#address', by='css')[0], '123 Submitted Street', submit=True)
+assert js("result.textContent") == '123 Submitted Street'
+assert js("events.slice(-2).join(',')") == 'Escape,Enter'
+fill(find('#address', by='css')[0], '123 Pressed Street')
+press('Enter')
+assert js("result.textContent") == '123 Pressed Street'
+assert js("events.slice(-2).join(',')") == 'Escape,Enter'
+done(read('main'))"#,
+            run.server.base
+        ),
+    )
+    .unwrap();
+    let result = run.cli(&["program", program.to_str().unwrap()]);
+    assert_eq!(result["success"], true, "{result}");
+}
+
+#[test]
+#[ignore = "requires disposable stock Chromium"]
+fn autofill_failed_fill_restores_autocomplete() {
+    let run = Run::new("autofill_failed_fill_restores_autocomplete");
+    run.start();
+    let program = run.root.join("program.py");
+    fs::write(
+        &program,
+        format!(
+            r#"navigate('{}/autofill/index.html')
+js("address.addEventListener('input', () => address.value = 'reverted')")
+fill(find('#address', by='css')[0], 'requested', submit=True)
+done('should not submit')"#,
+            run.server.base
+        ),
+    )
+    .unwrap();
+    let result = run.cli(&["program", program.to_str().unwrap()]);
+    assert_eq!(result["success"], false, "{result}");
+    assert!(
+        result["error"].as_str().unwrap().contains("fill value"),
+        "{result}"
+    );
+    fs::write(
+        &program,
+        r#"assert js("address.getAttribute('autocomplete')") == 'street-address'
+assert js("result.textContent") == ''
+done('restored')"#,
+    )
+    .unwrap();
+    let result = run.cli(&["program", program.to_str().unwrap()]);
+    assert_eq!(result["success"], true, "{result}");
+}
+
+#[test]
+#[ignore = "requires disposable stock Chromium"]
+fn autofill_enter_rejects_escape_value_change() {
+    let run = Run::new("autofill_enter_rejects_escape_value_change");
+    run.start();
+    let program = run.root.join("program.py");
+    fs::write(&program, format!(r#"navigate('{}/autofill/index.html')
+fill(find('#address', by='css')[0], 'requested')
+js("window.addEventListener('keydown', e => {{ if (e.key === 'Escape') address.value = 'changed'; }}, true)")
+press('Enter')
+done('should not submit')"#, run.server.base)).unwrap();
+    let result = run.cli(&["program", program.to_str().unwrap()]);
+    assert_eq!(result["success"], false, "{result}");
+    assert!(
+        result["error"]
+            .as_str()
+            .unwrap()
+            .contains("field value or focus changed"),
+        "{result}"
+    );
+    fs::write(
+        &program,
+        "assert js('result.textContent') == ''\ndone('not submitted')",
+    )
+    .unwrap();
+    let result = run.cli(&["program", program.to_str().unwrap()]);
+    assert_eq!(result["success"], true, "{result}");
+}

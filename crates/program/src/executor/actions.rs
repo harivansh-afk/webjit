@@ -357,6 +357,9 @@ impl Executor {
                             }
                         },
                         Stmt::Fill { text, submit, .. } => {
+                            // Popup dismissal and the single value-repair attempt
+                            // belong inside fill, before submission. Never replay
+                            // this dispatch: Enter may already have submitted.
                             s.fill(r.unwrap(), text, *submit).await.map(Some)
                         }
                         Stmt::Select { value, .. } => s.select(r.unwrap(), value).await.map(Some),

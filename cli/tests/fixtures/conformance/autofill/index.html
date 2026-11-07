@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Autofill conformance</title>
+<main><form><label>Address <input id="address" type="search" name="address" autocomplete="street-address" list="addresses"></label>
+<datalist id="addresses"><option value="123 Saved Street"><option value="123 Other Street"></datalist>
+<label>City <input autocomplete="address-level2"></label>
+<label>Postal code <input autocomplete="postal-code"></label>
+<button>Submit</button></form>
+<form id="login"><label>Username <input id="username" autocomplete="username"></label><label>Password <input id="password" type="password" autocomplete="current-password"></label><button>Log in</button></form>
+<label>Rewrite <input id="rewrite"></label><output id="result"></output></main>
+<script>
+window.events = [];
+window.addEventListener('keydown', e => { if (e.key === 'Escape') events.push(e.key); }, true);
+for (const field of document.querySelectorAll('input')) {
+  field.addEventListener('focus', () => { field.value = 'focus replacement'; });
+  field.addEventListener('keydown', e => { if(e.key !== 'Escape') events.push(e.key); });
+  field.addEventListener('input', () => events.push('input:' + field.getAttribute('autocomplete')));
+}
+let rewritten = false;
+rewrite.addEventListener('input', () => { if (!rewritten && rewrite.value) { rewritten = true; setTimeout(() => { rewrite.value = 'first input replacement'; }, 50); } });
+login.onsubmit = e => { e.preventDefault(); result.textContent = password.value; };
+document.querySelector('form').onsubmit = e => { e.preventDefault(); result.textContent = address.value; };
+</script>
