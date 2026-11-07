@@ -46,6 +46,7 @@ fn fixture() -> Tree {
     }
 }
 struct MockSurface {
+    table_data: Option<serde_json::Value>,
     no_effect: bool,
     ready: bool,
     trees: Mutex<VecDeque<Tree>>,
@@ -63,6 +64,7 @@ struct MockSurface {
 impl MockSurface {
     fn new(trees: Vec<Tree>) -> Self {
         Self {
+            table_data: None,
             no_effect: false,
             ready: true,
             url: Mutex::new(trees[0].url.clone()),
@@ -178,6 +180,11 @@ impl Surface for MockSurface {
             value_changed: true,
             ..Default::default()
         })
+    }
+    async fn table(&self, _: Ref) -> Result<serde_json::Value, SurfaceError> {
+        self.table_data
+            .clone()
+            .ok_or_else(|| SurfaceError::Action("no mock table".into()))
     }
     async fn select(&self, r: Ref, value: &str) -> Result<webjit_core::Effect, SurfaceError> {
         self.record(format!("select {r} {value}"))
@@ -1766,4 +1773,87 @@ async fn observed_url_history_cannot_outgrow_the_host_allowance() {
     assert!(result.reason.contains("host_budget"), "{}", result.reason);
     assert!(exec.proof_summary().is_none());
     assert!(exec.navigation_urls().len() <= 4097);
+}
+
+#[tokio::test]
+async fn collection_summaries_cursor_and_site_claims_fail_incomplete() {
+    for summary in ["Showing 2 of 7 records", "7 résultats", "7 results"] {
+        let mut tree = fixture();
+        tree.root.children = vec![
+            node(1, "paragraph", summary),
+            node(2, "listitem", "ITEM-A"),
+            node(3, "listitem", "ITEM-B"),
+        ];
+        let mut exec = Executor::new(Arc::new(MockSurface::new(vec![tree]))).with_sdk(None);
+        let out = exec
+            .run_python("rows=read_all('listitem')\ndone('All 2 records: ITEM-A ITEM-B')")
+            .await;
+        assert_eq!(out.status, Status::Deopt, "{summary}: {}", out.reason);
+        assert!(
+            out.reason.contains("incomplete more_items"),
+            "{}",
+            out.reason
+        );
+        assert!(exec
+            .evidence_log
+            .iter()
+            .any(|o| o["completeness"]["complete"] == false
+                && o["completeness"]["continuation"]["command"].is_array()));
+    }
+    let mut tree = fixture();
+    tree.root.children = vec![node(1, "list", "Records"), node(2, "button", "Continue")];
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![tree]))).with_sdk(None);
+    let out = exec
+        .run_python("rows=read_all('listitem')\ndone('No records exist')")
+        .await;
+    assert_eq!(out.status, Status::Deopt);
+    assert!(
+        out.reason.contains("incomplete more_pages"),
+        "{}",
+        out.reason
+    );
+    assert!(exec
+        .evidence_log
+        .iter()
+        .any(|o| o["completeness"]["continuation"]["command"][0] == "click"));
+    let mut tree = fixture();
+    tree.root.children = vec![node(1, "region", "Local")];
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![tree]))).with_sdk(None);
+    let out = exec
+        .run_python("read('region Local')\ndone('There is 1 record on the entire site')")
+        .await;
+    assert_eq!(out.status, Status::Deopt);
+    assert!(
+        out.reason.contains("incomplete scoped_read"),
+        "{}",
+        out.reason
+    );
+}
+
+#[tokio::test]
+async fn table_arithmetic_grounds_only_the_executed_derivation() {
+    for (suffix, grounded) in [
+        ("done(str(int(a+b)))", true),
+        ("done('46')", false),
+        ("a=23\nb=23\ndone(str(a+b))", false),
+    ] {
+        let mut tree = fixture();
+        tree.root.children = vec![node(1, "table", "Prices")];
+        let mut surface = MockSurface::new(vec![tree]);
+        surface.table_data = Some(serde_json::json!([
+            {"Price":{"typed":{"value":17}}}, {"Price":{"typed":{"value":29}}}
+        ]));
+        let mut exec = Executor::new(Arc::new(surface)).with_sdk(None);
+        let source = format!("rows=table('table')\na=rows[0]['Price']['typed']['value']\nb=rows[1]['Price']['typed']['value']\n{suffix}");
+        let out = exec.run_python(&source).await;
+        assert_eq!(out.status, Status::Done, "{}", out.reason);
+        assert_eq!(out.answer, "46");
+        assert_eq!(
+            exec.unverified.is_empty(),
+            grounded,
+            "{suffix}: {:?}",
+            exec.unverified
+        );
+        assert_eq!(exec.proof_summary().is_some(), grounded);
+    }
 }

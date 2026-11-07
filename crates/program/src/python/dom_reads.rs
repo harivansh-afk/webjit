@@ -227,6 +227,9 @@ impl Executor {
                         self.observe().await?;
                         self.read_all_values(&target)?
                     } else {
+                        // A missing match on an intermediate collection page cannot
+                        // establish absence. Preserve ordinary lookup errors otherwise.
+                        self.count_evidence("No matches")?;
                         return Err(error);
                     }
                 }

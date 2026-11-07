@@ -521,8 +521,7 @@ fn audit_t11_nested_js_reuse_requires_contract_before_dispatch() {
             &std::collections::BTreeMap::from([("read1".into(), "read".into())]),
         )
         .unwrap();
-    let value: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
-    let id = value["id"].as_str().unwrap();
+    let id = webjit_registry::capability_id(&path);
     let result = exec_error_program(&run, &format!("answer=reuse({id:?})\ndone(answer)"));
     assert_eq!(
         posts(&run, "/audit/js-post"),
