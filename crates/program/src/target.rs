@@ -93,3 +93,13 @@ fn target(s: &str, line: &str) -> Result<Target, ParseError> {
     }
     Ok(t)
 }
+
+/// Distinguish an explicitly selected first match from an unindexed locator.
+pub(crate) fn has_index(text: &str) -> bool {
+    tokens(text).iter().any(|(token, quoted)| {
+        !quoted
+            && token
+                .strip_prefix('@')
+                .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+    })
+}

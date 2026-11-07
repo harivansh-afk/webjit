@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Actionability fixture</title>
+<button style="position:fixed;top:40px;left:40px;width:200px;height:80px" onclick="audit.clicks++;report.textContent='CLICKED'">Covered</button>
+<div role="dialog" aria-label="Blocking overlay" style="position:fixed;inset:0;background:#ddd;z-index:9" onpointerdown="audit.overlayClicks++"></div>
+<p id="report">UNCHANGED</p><script>window.audit={clicks:0,overlayClicks:0,frames:0};
+// A frame counter is evidence of retrying, not a wall-clock sleep.
+window.arm=()=>{audit.frames=0;function tick(){audit.frames++;if(audit.frames<4)requestAnimationFrame(tick)}requestAnimationFrame(tick)};
+</script>

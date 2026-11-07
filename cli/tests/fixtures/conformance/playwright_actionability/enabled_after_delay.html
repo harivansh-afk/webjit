@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>Actionability fixture</title>
+<button id="target">Becomes enabled</button><p id="report">UNCHANGED</p><script>
+window.audit={clicks:0,armed:false,ready:false};
+window.arm=()=>{target.disabled=true;audit.armed=true;setTimeout(()=>{target.disabled=false;audit.ready=true},250);return true};
+target.onclick=()=>{audit.clicks++;report.textContent=audit.ready?'ENABLED':'EARLY'};
+</script>

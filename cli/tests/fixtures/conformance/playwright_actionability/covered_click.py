@@ -1,0 +1,5 @@
+navigate('{{base}}/playwright_actionability/covered_click.html')
+js('(window.arm(), window.attemptFrame=0)')
+click('button Covered')
+js('audit.waitedFrames=audit.frames-window.attemptFrame')
+done(read('paragraph'))

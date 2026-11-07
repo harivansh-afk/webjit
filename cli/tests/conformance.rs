@@ -247,7 +247,7 @@ impl Run {
         // timeouts, other exit codes and malformed output remain child failures.
         let rejected = output.status.code() == Some(1)
             && !output.timed_out
-            && args.first() == Some(&"program")
+            && matches!(args.first(), Some(&"program" | &"do"))
             && parsed.as_ref().is_ok_and(|value| {
                 value["success"] == false
                     && value["answer"].is_string()
@@ -1365,3 +1365,6 @@ fn readiness_budget_is_readable_evidence_not_program_failure() {
         );
     }
 }
+
+#[path = "support/playwright_actionability.rs"]
+mod playwright_actionability;

@@ -1,0 +1,3 @@
+<!doctype html><meta charset="utf-8"><title>Actionability fixture</title>
+<select id="target" aria-label="Country"><option value="US">United States</option><option value="CA">Canada</option></select>
+<p id="report">UNCHANGED</p><script>window.audit={inputs:0,changes:0};target.oninput=()=>audit.inputs++;target.onchange=()=>{audit.changes++;report.textContent=target.value};</script>

@@ -293,20 +293,10 @@ fn executor(browser: Arc<Browser>, surface: Arc<ChromeSurface>) -> (Executor, Ar
         let surface = scroll_surface.clone();
         Box::pin(async move { surface.scroll_report(dy).await })
     });
-    let reveal_surface = surface.clone();
-    let reveal: webjit_program::RevealTarget = Arc::new(move |id| {
-        let surface = reveal_surface.clone();
-        Box::pin(async move {
-            surface
-                .page
-                .cmd(
-                    "DOM.scrollIntoViewIfNeeded",
-                    serde_json::json!({"backendNodeId":id}),
-                )
-                .await
-                .map(|_| ())
-                .map_err(webjit_core::SurfaceError::Other)
-        })
+    let prepare_surface = surface.clone();
+    let prepare: webjit_program::PrepareTarget = Arc::new(move |id, editable| {
+        let surface = prepare_surface.clone();
+        Box::pin(async move { surface.prepare_target(id, editable).await })
     });
     (
         Executor::new(surface.clone() as Arc<dyn Surface>)
@@ -318,7 +308,7 @@ fn executor(browser: Arc<Browser>, surface: Arc<ChromeSurface>) -> (Executor, Ar
             .with_tabs(tabs.clone(), 6)
             .with_read_tree(read_tree)
             .with_scroll_action(scroll)
-            .with_reveal_target(reveal),
+            .with_prepare_target(prepare),
         tabs,
     )
 }

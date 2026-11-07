@@ -320,7 +320,7 @@ assert re.search(r'\d+', 'n=42').group() == '42'
 assert math.sqrt(9) == 3
 answer = json.loads('{"count": 2}')
 done(f"{answer['count']} rows")
-click('button Save')"#,
+click('button Save @1')"#,
         )
         .await;
     assert_eq!(o.status, Status::Done, "{}", o.reason);
@@ -702,7 +702,7 @@ async fn python_guard_stops_before_write_and_screenshot_callback_survives() {
             })
         }));
     let out = exec
-        .run_python("screenshot()\nexpect_text('missing')\nclick('button Save')\ndone('bad')")
+        .run_python("screenshot()\nexpect_text('missing')\nclick('button Save @1')\ndone('bad')")
         .await;
     assert_eq!(out.status, Status::Deopt);
     assert_eq!(surface.count("click"), 0);
@@ -724,7 +724,7 @@ async fn python_refs_are_canonicalized_only_in_target_arguments() {
 #[tokio::test]
 async fn python_target_resolution_and_stale_refs_preserve_safety() {
     for (target, expected) in [
-        ("button Save", 2),
+        ("button Save @1", 2),
         ("button Save @2", 3),
         ("button @3", 3),
         ("textbox", 5),
@@ -752,7 +752,7 @@ async fn python_target_resolution_and_stale_refs_preserve_safety() {
     surface.no_effect = true;
     let out = Executor::new(Arc::new(surface))
         .with_sdk(None)
-        .run_python("click('button Save')\ndone('bad')")
+        .run_python("click('button Save @1')\ndone('bad')")
         .await;
     assert_eq!(out.status, Status::Deopt);
     assert!(out.reason.contains("no effect"));
@@ -988,7 +988,7 @@ async fn ineffective_actions_are_branchable_and_cannot_complete_as_success() {
     let mut surface = MockSurface::new(vec![fixture()]);
     surface.no_effect = true;
     let mut exec = Executor::new(Arc::new(surface)).with_sdk(None);
-    let out = exec.run_python("result=click('button Save')\nassert result['outcome']=='no_effect'\nassert 'no effect' in result['reason']\ndone('success')").await;
+    let out = exec.run_python("result=click('button Save @1')\nassert result['outcome']=='no_effect'\nassert 'no effect' in result['reason']\ndone('success')").await;
     assert_eq!(out.status, Status::Deopt, "{}", out.reason);
     assert!(out.reason.contains("no effect"), "{}", out.reason);
     assert_eq!(exec.action_outcomes[0]["outcome"], "no_effect");
@@ -1035,7 +1035,7 @@ async fn preflight_parses_the_entire_program_before_navigation() {
     let surface = Arc::new(MockSurface::new(vec![fixture()]));
     let out = Executor::new(surface.clone())
         .with_sdk(None)
-        .run_python("navigate('https://example.com/')\nclick('button Save')\nif :")
+        .run_python("navigate('https://example.com/')\nclick('button Save @1')\nif :")
         .await;
     assert_eq!(out.status, Status::Deopt);
     assert!(out.reason.contains("SyntaxError"));
@@ -1055,7 +1055,7 @@ async fn entered_paths_validate_together_and_preserve_python_exception_handlers(
     let out = Executor::new(surface.clone())
         .with_sdk(None)
         .run_python(
-            "if True:\n    click('button Save')\nelse:\n    click('radio Missing')\ndone('ok')",
+            "if True:\n    click('button Save @1')\nelse:\n    click('radio Missing')\ndone('ok')",
         )
         .await;
     assert_eq!(out.status, Status::Done, "{}", out.reason);
@@ -1081,7 +1081,7 @@ async fn preflight_uses_post_navigation_tree_and_keeps_dynamic_paths_lazy() {
     assert_eq!(surface.count("fill"), 0);
     assert_eq!(out.step, 3);
     let out = Executor::new(surface.clone()).with_sdk(None).run_python(
-        "if False:\n    click('button Missing')\ntarget = 'button Save'\nclick(target)\ndone('ok')"
+        "if False:\n    click('button Missing')\ntarget = 'button Save @1'\nclick(target)\ndone('ok')"
     ).await;
     assert_eq!(out.status, Status::Done, "{}", out.reason);
 }
@@ -1173,7 +1173,7 @@ async fn offscreen_repair_reveals_then_dispatches_once() {
     let out = Executor::new(surface.clone())
         .with_sdk(None)
         .with_reveal_target(reveal)
-        .run_python("click('button Save')\ndone('ok')")
+        .run_python("click('button Save @1')\ndone('ok')")
         .await;
     assert_eq!(out.status, Status::Done, "{}", out.reason);
     assert_eq!(surface.count("reveal"), 1);
@@ -1894,4 +1894,151 @@ async fn complete_read_supersedes_budgeted_navigation_for_claims() {
         .evidence_log
         .iter()
         .any(|o| o["kind"] == "read" && o["completeness"]["complete"] == true));
+}
+
+#[tokio::test]
+async fn unindexed_actions_reject_exact_duplicates_in_literals_and_aliases() {
+    for source in [
+        "click('button Save')\ndone('ok')",
+        "target='button Save'\nact=click\nact(target)\ndone('ok')",
+    ] {
+        let surface = Arc::new(MockSurface::new(vec![fixture()]));
+        let out = Executor::new(surface.clone())
+            .with_sdk(None)
+            .run_python(source)
+            .await;
+        assert_eq!(out.status, Status::Deopt);
+        assert!(out.reason.contains("ambiguous"), "{}", out.reason);
+        assert!(
+            out.reason.contains("e2") && out.reason.contains("e3"),
+            "{}",
+            out.reason
+        );
+        assert_eq!(surface.count("click"), 0);
+    }
+}
+
+#[tokio::test]
+async fn typed_detachment_recovers_before_one_dispatch() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let calls = Arc::new(AtomicUsize::new(0));
+    let prepare_surface = surface.clone();
+    let attempts = calls.clone();
+    let mut exec = Executor::new(surface.clone())
+        .with_sdk(None)
+        .with_prepare_target(Arc::new(move |id, _| {
+            let first = attempts.fetch_add(1, Ordering::SeqCst) == 0;
+            if first {
+                assert_eq!(id, 1);
+                prepare_surface.trees.lock().unwrap()[0].root.children[0].r#ref = 101;
+            } else {
+                assert_eq!(id, 101);
+            }
+            Box::pin(async move {
+                if first {
+                    Err(webjit_program::PreparationError::Detached)
+                } else {
+                    Ok(())
+                }
+            })
+        }));
+    let out = exec
+        .run_python("click('button Save draft')\ndone('ok')")
+        .await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    assert_eq!(surface.count("click"), 1);
+    assert!(surface.calls().contains(&"click 101".into()));
+    assert!(exec
+        .action_outcomes
+        .iter()
+        .any(|a| a["kind"] == "click" && a["repaired"].is_string()));
+}
+
+#[tokio::test]
+async fn failed_preparation_reports_no_effect_without_dispatch_or_retry() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let calls = Arc::new(AtomicUsize::new(0));
+    let attempts = calls.clone();
+    let mut exec = Executor::new(surface.clone())
+        .with_sdk(None)
+        .with_prepare_target(Arc::new(move |_, _| {
+            attempts.fetch_add(1, Ordering::SeqCst);
+            Box::pin(async {
+                Err(webjit_program::PreparationError::Failed(
+                    SurfaceError::Action("target is not visible; inspect it".into()),
+                ))
+            })
+        }));
+    let out = exec
+        .run_python("r=click('button Save draft')\nassert r['outcome']=='no_effect'\ndone('bad')")
+        .await;
+    assert_eq!(out.status, Status::Deopt);
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    assert_eq!(surface.count("click"), 0);
+    assert_eq!(
+        out.failure.unwrap().phase,
+        webjit_program::DispatchPhase::BeforeDispatch
+    );
+    let report = exec
+        .action_outcomes
+        .iter()
+        .find(|a| a["kind"] == "click")
+        .unwrap();
+    assert_eq!(report["outcome"], "no_effect");
+    assert_eq!(report["effect"]["dom_mutated"], false);
+}
+
+#[tokio::test]
+async fn detached_target_with_two_replacements_never_dispatches() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let prepare_surface = surface.clone();
+    let mut exec = Executor::new(surface.clone())
+        .with_sdk(None)
+        .with_prepare_target(Arc::new(move |_, _| {
+            let mut trees = prepare_surface.trees.lock().unwrap();
+            trees[0].root.children = vec![
+                node(101, "button", "Save draft"),
+                node(102, "button", "Save draft"),
+            ];
+            Box::pin(async { Err(webjit_program::PreparationError::Detached) })
+        }));
+    let out = exec
+        .run_python("click('button Save draft')\ndone('bad')")
+        .await;
+    assert_eq!(out.status, Status::Deopt);
+    assert!(out.reason.contains("ambiguous"), "{}", out.reason);
+    assert!(
+        out.reason.contains("e101") && out.reason.contains("e102"),
+        "{}",
+        out.reason
+    );
+    assert_eq!(surface.count("click"), 0);
+    assert_eq!(
+        out.failure.unwrap().phase,
+        webjit_program::DispatchPhase::BeforeDispatch
+    );
+}
+
+#[tokio::test]
+async fn keyboard_actions_do_not_run_pointer_actionability_checks() {
+    let mut tree = fixture();
+    tree.root.states.push("focused".into());
+    let surface = Arc::new(MockSurface::new(vec![tree]));
+    let calls = Arc::new(AtomicUsize::new(0));
+    let checks = calls.clone();
+    let mut exec = Executor::new(surface.clone())
+        .with_sdk(None)
+        .with_prepare_target(Arc::new(move |_, _| {
+            checks.fetch_add(1, Ordering::SeqCst);
+            Box::pin(async {
+                Err(webjit_program::PreparationError::Failed(
+                    SurfaceError::Action("pointer checks must not run for keys".into()),
+                ))
+            })
+        }));
+    let out = exec.run_python("press('Enter')\ndone('ok')").await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert_eq!(calls.load(Ordering::SeqCst), 0);
+    assert_eq!(surface.count("key"), 1);
 }

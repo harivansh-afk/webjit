@@ -1,0 +1,5 @@
+navigate('{{base}}/playwright_actionability/frame_target.html')
+fill('textbox Frame note', 'FRAME-TEXT')
+click('button Frame save')
+expect_text('FRAME-SAVED')
+done(read('paragraph'))

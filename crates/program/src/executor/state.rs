@@ -29,6 +29,7 @@ impl Executor {
             read_tree: None,
             scroll_action: None,
             reveal_target: None,
+            prepare_target: None,
             evidence_log: Vec::new(),
             action_outcomes: Vec::new(),
             pending_action_error: None,
@@ -212,7 +213,9 @@ impl Executor {
                 .or_else(|| id.and_then(|id| self.canon.get(&id)))
             {
                 let mut value = format!("{} {}", target.role, webjit_core::quote(&target.name));
-                if target.index > 0 {
+                // A ref selected a specific match, including the first. Keep
+                // that choice explicit; unique label repairs remain unindexed.
+                if target.index > 0 || id.is_some() {
                     value.push_str(&format!(" @{}", target.index + 1));
                 }
                 source.replace_range(range, &serde_json::to_string(&value).unwrap());

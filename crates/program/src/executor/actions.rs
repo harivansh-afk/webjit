@@ -73,7 +73,7 @@ impl Executor {
         let (previous_url, prepared) = self.prepare_actions(batch).await?;
         self.tree = None;
         let s = self.surface.clone();
-        for (offset, (stmt, prepared)) in batch.iter().zip(prepared).enumerate() {
+        for (offset, (stmt, mut prepared)) in batch.iter().zip(prepared).enumerate() {
             let mut r = prepared.reference;
             let graph_before = if self.transition_observer.is_some() {
                 s.fresh_tree().await.ok()
@@ -81,7 +81,7 @@ impl Executor {
                 None
             };
             let mut was_repaired = prepared.repaired;
-            let mut before = prepared.before;
+            let mut before = prepared.before.clone();
             if let Stmt::Click { target }
             | Stmt::Fill { target, .. }
             | Stmt::Select { target, .. } = stmt
@@ -113,17 +113,21 @@ impl Executor {
                 }
                 continue;
             }
-            if let (Some(reveal), Some(id)) = (
-                self.reveal_target.clone(),
-                prepared.native_click.as_ref().map(|(id, _)| *id).or(r),
-            ) {
-                // Reveal is a separate pre-dispatch operation. A later surface
-                // failure has unknown commit state and must never be retried.
-                self.env(reveal(id)).await?;
+            // All retries stay before the one surface action invocation.
+            prepared.reference = r;
+            let ready = self.prepare_dispatch(stmt, &mut prepared).await;
+            r = prepared.reference;
+            was_repaired |= prepared.repaired;
+            if was_repaired {
+                before = prepared.before.clone();
             }
-            let effect = self
-                .dispatch_once(stmt, r, prepared.native_click.as_ref(), prepared.option)
-                .await;
+            let effect = match ready {
+                Ok(()) => {
+                    self.dispatch_once(stmt, r, prepared.native_click.as_ref(), prepared.option)
+                        .await
+                }
+                Err(reason) => Err(reason),
+            };
             let (kind, target) = match stmt {
                 Stmt::Click { target } => ("click", target_text(target)),
                 Stmt::Fill { target, .. } => ("fill", target_text(target)),

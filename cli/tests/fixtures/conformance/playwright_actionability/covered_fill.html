@@ -1,0 +1,3 @@
+<!doctype html><meta charset="utf-8"><title>Actionability fixture</title>
+<input id="target" aria-label="Message"><div style="position:fixed;inset:0;background:#ddd;z-index:9"></div>
+<p id="report">UNCHANGED</p><script>window.audit={inputs:0};target.oninput=()=>{audit.inputs++;report.textContent=target.value};</script>
