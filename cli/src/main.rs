@@ -207,11 +207,7 @@ enum RegistryCmd {
 
 #[tokio::main]
 async fn main() -> std::process::ExitCode {
-    let matches = Cli::command()
-        .mut_subcommand("browser", |command| {
-            command.mut_subcommand("foreground", |command| command.hide(true))
-        })
-        .get_matches();
+    let matches = Cli::command().get_matches();
     let cli = Cli::from_arg_matches(&matches).unwrap_or_else(|error| error.exit());
     if cli.profile {
         profile::enable();
@@ -281,11 +277,7 @@ async fn go(cli: &Cli) -> Result<bool> {
             ));
             value
         }
-        Cmd::Browser { cmd } => {
-            anyhow::ensure!(!matches!(cmd,browser::BrowserCmd::Foreground{..}),
-                "Foreground retries are not implemented; use browser start --headed for owned Chrome or attach for background tabs");
-            browser::run(cmd).await?
-        }
+        Cmd::Browser { cmd } => browser::run(cmd).await?,
         Cmd::Mcp => return mcp::serve(ops, cli.session.clone()).await.map(|_| true),
         Cmd::Hook { cmd } => {
             hook::run(cmd, cli.cdp.as_deref(), name).await?;
