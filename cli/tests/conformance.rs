@@ -1940,7 +1940,7 @@ fn grounded_computation_cold_and_http_replay() {
         .replace("/latest?order=", "/index.html?order=")
         .replace("/latest.json?", "/derived.json?");
     let file = run.root.join("derived.py");
-    let registry = webjit_registry::Registry::open(run.root.join("data/webjit/registry"));
+    let registry = webjit_functions::Store::open(run.root.join("data/webjit/atlas"));
     let url = format!("{}/http_replay/index.html?order=created", run.server.base);
     fs::write(&file, source).unwrap();
     let task = "list newest topics and count their replies";
@@ -1953,7 +1953,8 @@ fn grounded_computation_cold_and_http_replay() {
     assert_eq!(answer[0]["replies"], 14);
     assert!(
         registry
-            .find(&format!("{}/ {task}", run.server.base))
+            .find_program(&format!("{}/ {task}", run.server.base))
+            .unwrap()
             .is_some(),
         "grounded program not stored"
     );
@@ -1978,7 +1979,7 @@ fn grounded_computation_rejects_fabricated_leaves() {
         .replace("/latest?order=", "/index.html?order=")
         .replace("/latest.json?", "/derived.json?");
     let file = run.root.join("derived.py");
-    let registry = webjit_registry::Registry::open(run.root.join("data/webjit/registry"));
+    let registry = webjit_functions::Store::open(run.root.join("data/webjit/atlas"));
     let url_expression = format!(
         "f\"{}/http_replay/t/{{t['slug']}}/{{t['id']}}\"",
         run.server.base
@@ -2009,7 +2010,8 @@ fn grounded_computation_rejects_fabricated_leaves() {
         );
         assert!(
             registry
-                .find(&format!("{}/ {task}", run.server.base))
+                .find_program(&format!("{}/ {task}", run.server.base))
+                .unwrap()
                 .is_none(),
             "fabrication was stored"
         );

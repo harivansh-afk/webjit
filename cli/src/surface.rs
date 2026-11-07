@@ -787,6 +787,7 @@ impl Surface for ChromeSurface {
     fn http_replay_surface(&self, url: &str) -> Option<Arc<dyn Surface>> {
         Some(Arc::new(webjit_program::http_replay::HttpSurface {
             session: self.page.clone(),
+            anonymous: false,
             url: url.to_owned(),
         }))
     }
