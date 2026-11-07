@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_version": 1,
+  "platform": "shopify",
+  "base": "parent-id",
+  "language": "py",
+  "contract_version": 4,
+  "proof_summary": {"price":"read","__webjit_runtime_contract:4":"guard","__webjit_write_contracts:[{\"identity\":\"abc\",\"effect\":{\"changed\":true}}]":"guard"},
+  "writes": ["fill"],
+  "site": "books.test",
+  "goal_template": "https://books.test/ Read {p1} price",
+  "program": "fill('textbox Search', '{p1}')\ndone(read('main'))",
+  "params": {"p1":"Dune"},
+  "created": "unix:100",
+  "ok": 3,
+  "fail": 1
+}

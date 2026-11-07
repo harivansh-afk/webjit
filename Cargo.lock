@@ -3796,6 +3796,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "webjit-functions"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "libc",
+ "monty",
+ "monty-types",
+ "ruff_python_parser",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "webjit-cdp",
+ "webjit-core",
+ "webjit-jit",
+ "webjit-program",
+ "webjit-sources",
+]
+
+[[package]]
 name = "webjit-graph"
 version = "0.1.0"
 dependencies = [
