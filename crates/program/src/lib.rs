@@ -8,10 +8,14 @@ mod target;
 mod write_kinds;
 pub use executor::reuse::{ReuseProgram, ReuseRegistry};
 pub use executor::{
-    effect_report, Capture, Executor, Outcome, ReadTree, RefMemory, RevealTarget, ScrollAction,
-    Status, StepEffect, TransitionObserver,
+    effect_report, Capture, DispatchPhase, Executor, FailureClass, Outcome, ReadTree, RefMemory,
+    RevealTarget, RuntimeFailure, ScrollAction, Status, StepEffect, TransitionObserver,
+    HOST_EVIDENCE_LIMIT,
 };
 pub use target::{parse_target, ParseError};
 pub use write_kinds::{write_kinds, WriteKind};
 
 pub mod replay;
+
+/// Fail closed for capabilities recorded before runtime effect classification.
+pub use executor::write_contract::replay_eligible as runtime_replay_eligible;

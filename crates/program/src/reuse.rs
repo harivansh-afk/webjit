@@ -61,6 +61,10 @@ impl Executor {
             return Err("reuse nesting exceeds eight calls; use a non-recursive program".into());
         }
         let bound = registry.resolve(&id, &slots)?;
+        if !write_contract::replay_eligible(&bound.proof) {
+            self.writes.failed = Some("stored program predates runtime write classification; inspect and run a new program".into());
+            return Err(self.writes.failed.clone().unwrap());
+        }
         let current = self.surface.url().await.map_err(surface_error)?;
         let host = url::Url::parse(&current).ok().and_then(|u| {
             u.host_str()

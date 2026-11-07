@@ -226,3 +226,63 @@ async fn ordinary_programs_grow_graph_without_seeding() -> Result<()> {
     server.abort();
     result
 }
+
+#[tokio::test]
+#[ignore = "requires disposable Chromium at WEBJIT_CDP and isolated XDG dirs; no model calls"]
+async fn javascript_post_is_saved_as_unknown_and_never_automatically_replayed() -> Result<()> {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let posts = Arc::new(AtomicUsize::new(0));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let root = format!("http://{}/", listener.local_addr()?);
+    let count = posts.clone();
+    let server = tokio::spawn(async move {
+        while let Ok((mut socket, _)) = listener.accept().await {
+            let count = count.clone();
+            tokio::spawn(async move {
+                let mut buf = [0; 4096];
+                let n = socket.read(&mut buf).await.unwrap_or(0);
+                if buf[..n].starts_with(b"POST ") {
+                    count.fetch_add(1, Ordering::SeqCst);
+                }
+                let body = "<title>Write fixture</title><main>changed</main>";
+                let response = format!("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+                let _ = socket.write_all(response.as_bytes()).await;
+            });
+        }
+    });
+    let browser = Arc::new(Browser::connect(&std::env::var("WEBJIT_CDP")?).await?);
+    let target = browser.new_target("about:blank", false).await?;
+    let result: Result<()> = async {
+        let surface = Arc::new(ChromeSurface::attach(&browser, &target, false).await?);
+        let source = format!("navigate({})\nsend=js\ndone(send(\"(async()=>{{await fetch('/write', {{method:'POST'}}); return 'changed'}})()\"))", serde_json::to_string(&root)?);
+        let task = format!("At {root} change the item");
+        let first = execute(browser.clone(), surface.clone(), &source, Some(&task), None, &[]).await?;
+        assert!(first.success, "{}", first.text());
+        assert_eq!(posts.load(Ordering::SeqCst), 1);
+        let registry = webjit_registry::Registry::open(webjit_registry::Registry::default_root());
+        let bound = registry.find(&task).context("JS program was not stored")?;
+        assert_eq!(bound.capability.writes, vec![webjit_registry::WriteKind::Unknown]);
+        // look and the hook both enter this same automatic replay path.
+        assert!(replay(&registry, browser.clone(), surface.clone(), &task).await?.is_none());
+        assert_eq!(posts.load(Ordering::SeqCst), 1);
+        // Even forged old read-only metadata is ineligible before any dispatch.
+        let mut stale = bound.clone();
+        stale.capability.writes.clear();
+        stale.capability.proof_summary.as_mut().unwrap().remove("__webjit_runtime_contract:4");
+        std::fs::write(&stale.path, serde_json::to_vec(&stale.capability)?)?;
+        assert!(replay(&registry, browser.clone(), surface.clone(), &task).await?.is_none());
+        let result = replay_bound(&registry, browser.clone(), surface.clone(), &task, stale, None).await?.unwrap();
+        assert!(!result.success && result.error.unwrap().contains("predates"));
+        assert_eq!(posts.load(Ordering::SeqCst), 1);
+        // Even confirmed JS cannot invent a replay effect contract.
+        let result = replay_bound(&registry, browser.clone(), surface, &task, bound.clone(), Some("confirmed")).await?.unwrap();
+        assert!(!result.success && result.error.unwrap().contains("JavaScript"));
+        assert_eq!(posts.load(Ordering::SeqCst), 1);
+        std::fs::remove_file(bound.path)?;
+        Ok(())
+    }.await;
+    let closed = browser.close_target(&target).await;
+    server.abort();
+    result?;
+    closed
+}

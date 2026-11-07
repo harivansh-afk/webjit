@@ -86,7 +86,7 @@ pub fn write_kinds(source: &str, reports: &[Value]) -> Vec<WriteKind> {
                             }
                         }
                         // A nested saved program can hide writes from the surrounding source.
-                        "reuse" => insert(WriteKind::Unknown),
+                        "reuse" | "js" => insert(WriteKind::Unknown),
                         _ => (),
                     }
                 }
@@ -106,6 +106,9 @@ pub fn write_kinds(source: &str, reports: &[Value]) -> Vec<WriteKind> {
     for report in reports {
         let effect = &report["effect"];
         match report["kind"].as_str() {
+            Some("js" | "reuse" | "unknown") => {
+                statements.kinds.insert(WriteKind::Unknown);
+            }
             Some("fill") => {
                 statements.kinds.insert(WriteKind::Fill);
             }

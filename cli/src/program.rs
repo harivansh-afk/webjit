@@ -29,6 +29,8 @@ pub struct ProgramResult {
     pub answer: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub failure: Option<webjit_program::RuntimeFailure>,
     pub url: String,
     pub wall_s: f64,
     pub replayed: bool,
@@ -483,6 +485,8 @@ pub async fn execute(
                 .map(|bound| (goal, bound))
         })
     {
+        anyhow::ensure!(bound.capability.writes.is_empty(),
+            "saved program has write effects; use reuse with confirm_writes=True or run an explicitly edited program");
         if let Some(mut result) = replay_bound(
             &registry,
             browser.clone(),
@@ -596,9 +600,11 @@ pub async fn execute(
     });
     let screenshots = captures.load(std::sync::atomic::Ordering::Relaxed);
     Ok(ProgramResult {
+        writes: webjit_program::write_kinds(src, &exec.action_outcomes),
         continuation,
         navigation_urls: exec.navigation_urls(),
         success,
+        failure: outcome.failure,
         answer: outcome.answer,
         unverified: exec.unverified.clone(),
         unverified_tokens: exec.unverified.clone(),
@@ -624,7 +630,13 @@ pub async fn replay(
     let Some(bound) = registry.find(goal) else {
         return Ok(None);
     };
-    if !bound.capability.writes.is_empty() {
+    if !bound.capability.writes.is_empty()
+        || !bound
+            .capability
+            .proof_summary
+            .as_ref()
+            .is_some_and(webjit_program::runtime_replay_eligible)
+    {
         return Ok(None);
     }
     replay_bound(registry, browser, surface, goal, bound, None).await
@@ -638,6 +650,19 @@ async fn replay_bound(
     bound: webjit_registry::Bound,
     variant: Option<&str>,
 ) -> Result<Option<ProgramResult>> {
+    if !bound
+        .capability
+        .proof_summary
+        .as_ref()
+        .is_some_and(webjit_program::runtime_replay_eligible)
+    {
+        return Ok(Some(ProgramResult {
+            error: Some("stored program predates runtime write classification; inspect the page and run a new program".into()),
+            deopts: 1,
+            url: surface.url().await?,
+            ..Default::default()
+        }));
+    }
     let start = Instant::now();
     let (exec, tabs) = executor(browser, surface.clone());
     let landing = webjit_registry::first_navigation_url(&bound.program).or_else(|| find_url(goal));
@@ -685,6 +710,7 @@ async fn replay_bound(
             outcome.brief
         };
         return Ok(Some(ProgramResult {
+            failure: outcome.failure,
             writes: bound.capability.writes.clone(),
             navigation_urls: exec.navigation_urls(),
             error: Some(format!(
@@ -710,6 +736,7 @@ async fn replay_bound(
         writes: bound.capability.writes,
         navigation_urls: exec.navigation_urls(),
         success: true,
+        failure: outcome.failure,
         answer: outcome.answer,
         replayed: true,
         unverified: exec.unverified.clone(),

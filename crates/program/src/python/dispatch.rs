@@ -1,0 +1,442 @@
+//! Python dispatch.
+use super::*;
+pub(super) fn arguments(name: &str) -> Option<&'static [&'static str]> {
+    Some(match name {
+        "find" => &["query", "by"],
+        "wait" => &["text", "url", "timeout", "ms"],
+        "_sdk_start" => &["id", "values"],
+        "_sdk_fetch" => &["id", "url", "method", "body"],
+        "_sdk_result" => &["id", "rows"],
+        "lift_html" => &["html", "url"],
+        "requests" => &["filter"],
+        "fetch" => &["url", "method", "body", "headers", "allow_write", "again"],
+        "js" => &["expr"],
+        "navigate" => &["url"],
+        "click" | "read" | "read_all" | "read_lines" | "table" | "exists" | "state" => &["target"],
+        "fill" => &["target", "text", "submit"],
+        "select" => &["target", "value"],
+        "key" | "press" => &["name"],
+        "parallel_read" => &["urls", "target"],
+        "scroll" => &["dy"],
+        "expect_url" => &["glob"],
+        "expect_text" => &["s", "present"],
+        "expect" => &["target", "present"],
+        "read_re" => &["pattern"],
+        "done" => &["answer", "proved"],
+        "require" => &["requirement"],
+        "brief" | "screenshot" => &[],
+        _ => return None,
+    })
+}
+impl Executor {
+    pub(super) async fn python_host(
+        &mut self,
+        name: &str,
+        args: &CallArgs,
+        vars: &mut HashMap<String, String>,
+    ) -> Result<Obj, String> {
+        self.host_budget.charge(4096)?;
+        for value in args.args() {
+            self.charge_object(value)?;
+        }
+        for (key, value) in args.kwargs() {
+            self.charge_object(key)?;
+            self.charge_object(value)?;
+        }
+        if matches!(
+            name,
+            "navigate"
+                | "click"
+                | "fill"
+                | "select"
+                | "press"
+                | "key"
+                | "scroll"
+                | "fetch"
+                | "_sdk_fetch"
+                | "js"
+        ) {
+            self.action_serial += 1;
+        }
+        // Runtime dispatch sees the original host name even through Python aliases.
+        // Arbitrary JavaScript has no verifiable effect contract, including fetch().
+        if name == "js" {
+            if self.writes.expected.is_some() {
+                let reason = "JavaScript has unclassified write effects; inspect the page and run a new program with explicit authorization".to_owned();
+                self.failure = Some(RuntimeFailure {
+                    class: FailureClass::Contract,
+                    phase: self.dispatch_phase,
+                    message: reason.clone(),
+                });
+                self.writes.failed = Some(reason.clone());
+                return Err(reason);
+            }
+            self.writes.attempted = true;
+            self.record_action(serde_json::json!({"kind":"js","write":true,"outcome":"unknown"}));
+        } else if name == "reuse" {
+            self.record_action(serde_json::json!({"kind":"reuse","outcome":"unknown"}));
+        } else if !FUNCTIONS.contains(&name) {
+            self.record_action(serde_json::json!({"kind":"unknown","outcome":"rejected"}));
+            self.writes.failed =
+                Some("unknown host effects; inspect the program before replay".into());
+            return Err(format!("NameError: unknown host function {name}"));
+        }
+        let dom_write = matches!(name, "click" | "fill" | "select" | "key" | "press");
+        let dom_contract = if dom_write {
+            let tree = self
+                .surface
+                .tree()
+                .await
+                .map_err(|e| self.failed_surface(e))?;
+            self.host_budget.tree(&tree)?;
+            let document = write_contract::node_digest(&tree.root);
+            let raw = arg(args, 0, "target")
+                .and_then(|v| v.as_str().map(str::to_owned))
+                .unwrap_or_default();
+            let resolved = crate::parse_target(&raw)
+                .ok()
+                .and_then(|t| self.resolve_write(&tree, &t).ok().map(|(n, _)| n.r#ref));
+            let resolved = if name == "fill" {
+                match resolved {
+                    Some(r) => Some(self.env(self.surface.clone().fill_control(r)).await?),
+                    None => None,
+                }
+            } else {
+                resolved
+            };
+            let target = resolved.and_then(|r| webjit_core::canonical(&tree, r));
+            if target.is_none() && !matches!(name, "key" | "press") {
+                if self.writes.expected.is_some() {
+                    let reason = "write target cannot be resolved on the live page; inspect the brief and repair the program".to_owned();
+                    self.writes.failed = Some(reason.clone());
+                    return Err(reason);
+                }
+                None
+            } else {
+                let identity = serde_json::json!([
+                    name,
+                    tree.url,
+                    document.clone(),
+                    target.as_ref().map(target_text).unwrap_or(raw),
+                    args.args()
+                        .skip(1)
+                        .map(|v| object_json(v, 0).unwrap_or_default())
+                        .collect::<Vec<_>>(),
+                    args.kwargs()
+                        .filter(|(k, _)| k.as_str() != Some("target"))
+                        .map(|(k, v)| (k.to_string(), object_json(v, 0).unwrap_or_default()))
+                        .collect::<std::collections::BTreeMap<_, _>>()
+                ]);
+                let before = target
+                    .as_ref()
+                    .and_then(|t| webjit_core::resolve(&tree, t).ok())
+                    .map(write_contract::node_value);
+                Some((
+                    self.before_write(identity, false)?,
+                    tree.url,
+                    target,
+                    before,
+                    document,
+                ))
+            }
+        } else {
+            None
+        };
+        let action_kind = if name == "press" { "key" } else { name };
+        let action_count = self.action_outcomes.len();
+        let observation_count = self.evidence_log.len();
+        let value = match self.python_host_inner(name, args, vars).await {
+            Ok(value) => {
+                if matches!(
+                    name,
+                    "navigate" | "click" | "fill" | "select" | "key" | "press" | "scroll"
+                ) {
+                    self.pending_action_error = None;
+                }
+                value
+            }
+            Err(error)
+                if matches!(
+                    name,
+                    "click" | "fill" | "select" | "key" | "press" | "scroll"
+                ) && self.action_outcomes.len() > action_count
+                    && self.action_outcomes.last().is_some_and(|o| {
+                        o["kind"] == action_kind && o["outcome"] == "no_effect"
+                    }) =>
+            {
+                self.pending_action_error = Some(error);
+                json_object(self.action_outcomes.last().unwrap())
+            }
+            Err(error) => {
+                if (error.contains("pending_render") || error.contains("reason=budget"))
+                    && self.evidence_log.len() == observation_count
+                {
+                    let target = arg(args, 0, "target")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("document");
+                    self.record_observation(
+                        name,
+                        target,
+                        "",
+                        Some(if error.contains("reason=budget") {
+                            "budget"
+                        } else {
+                            "pending_render"
+                        }),
+                    );
+                }
+                if self.writes.expected.is_some()
+                    && (name.starts_with("expect") || name == "require" || dom_write)
+                {
+                    self.writes.failed = Some(error.clone());
+                }
+                return Err(error);
+            }
+        };
+        if dom_write && dom_contract.is_none() {
+            // An off-tree target may be usable through CSS, but lacks a stable contract.
+            self.writes.attempted = true;
+            self.writes.reports.push(serde_json::json!({"effect":null}));
+        }
+        if let Some((key, url, target, before, document)) = dom_contract {
+            let tree = self
+                .surface
+                .tree()
+                .await
+                .map_err(|e| self.failed_surface(e))?;
+            self.host_budget.tree(&tree)?;
+            let document_after = write_contract::node_digest(&tree.root);
+            let after = target
+                .as_ref()
+                .and_then(|t| webjit_core::resolve(&tree, t).ok())
+                .map(write_contract::node_value);
+            if let Some(report) = self
+                .action_outcomes
+                .iter_mut()
+                .skip(action_count)
+                .find(|r| r["kind"] == action_kind)
+            {
+                report["control_changed"] = serde_json::json!(after != before);
+            }
+            let effect = if tree.url != url {
+                serde_json::json!({"url":tree.url})
+            } else if after != before {
+                serde_json::json!({"target":target.map(|t| target_text(&t)),"value_hash":write_contract::digest(&serde_json::json!(after))})
+            } else if document_after != document {
+                serde_json::json!({"document_hash":document_after})
+            } else {
+                serde_json::Value::Null
+            };
+            self.after_write(key, effect)?;
+        }
+        if matches!(
+            name,
+            "read"
+                | "read_all"
+                | "read_lines"
+                | "table"
+                | "read_re"
+                | "exists"
+                | "state"
+                | "fetch"
+                | "brief"
+                | "parallel_read"
+        ) {
+            self.charge_object(value.as_ref())?;
+            let json = object_json(value.as_ref(), 0)?;
+            let target = arg(args, 0, if name == "fetch" { "url" } else { "target" })
+                .and_then(|v| v.as_str().map(str::to_owned))
+                .unwrap_or_else(|| "document".into());
+            let text = if name == "exists" {
+                self.tree
+                    .as_ref()
+                    .map(|t| t.root.prose())
+                    .unwrap_or_default()
+            } else {
+                crate::grounding::text(&json)
+            };
+            let reason = if name == "fetch"
+                && (json["truncated"] == true || json["encoding_errors"] == true)
+            {
+                Some("budget")
+            } else if name == "brief" && text.contains("completeness=partial") {
+                Some(if text.contains("reason=partial_tree") {
+                    "partial_tree"
+                } else if text.contains("reason=pending_render") {
+                    "pending_render"
+                } else {
+                    "budget"
+                })
+            } else {
+                None
+            };
+            self.record_observation(name, &target, &text, reason);
+        }
+        if matches!(
+            name,
+            "read"
+                | "read_all"
+                | "read_lines"
+                | "table"
+                | "read_re"
+                | "parallel_read"
+                | "state"
+                | "exists"
+                | "fetch"
+                | "requests"
+                | "js"
+                | "brief"
+                | "_sdk_result"
+        ) {
+            self.charge_object(value.as_ref())?;
+            if let Ok(json) = object_json(value.as_ref(), 0) {
+                self.evidence.push(crate::grounding::text(&json));
+            }
+        }
+        Ok(value)
+    }
+
+    pub(super) async fn python_host_inner(
+        &mut self,
+        name: &str,
+        args: &CallArgs,
+        vars: &mut HashMap<String, String>,
+    ) -> Result<Obj, String> {
+        if name == "_write_guard" {
+            let passed = boolean(args, 0, "passed", false)?;
+            if !passed {
+                self.writes.failed = Some(
+                    "a preceding live assertion failed; inspect the brief and repair the program"
+                        .into(),
+                );
+            }
+            return Ok(json_object(&serde_json::json!(passed)));
+        }
+        if name == "reuse" {
+            return Box::pin(self.reuse_host(args)).await;
+        }
+        let names =
+            arguments(name).ok_or_else(|| format!("NameError: unknown host function {name}"))?;
+        if args.args().len() > names.len() {
+            return Err(format!("TypeError: too many arguments for {name}"));
+        }
+        for (key, _) in args.kwargs() {
+            let key = key.as_str().unwrap_or("");
+            if !names.contains(&key)
+                || names
+                    .iter()
+                    .position(|n| *n == key)
+                    .is_some_and(|i| args.arg(i).is_some())
+            {
+                return Err(format!("TypeError: unexpected or duplicate argument {key}"));
+            }
+        }
+        let s = |i| string(args, i, names[i]);
+        let target = || crate::parse_target(&s(0)?).map_err(|e| e.to_string());
+        if matches!(
+            name,
+            "click"
+                | "fill"
+                | "select"
+                | "read"
+                | "read_all"
+                | "read_lines"
+                | "table"
+                | "state"
+                | "expect"
+        ) {
+            self.failure_target = target().ok().map(|target| {
+                target
+                    .r#ref
+                    .and_then(|id| self.brief_refs.lock().unwrap().get(&id).cloned())
+                    .map(|(role, name)| Target {
+                        role: role.clone(),
+                        name: name.clone(),
+                        ..Default::default()
+                    })
+                    .unwrap_or(target)
+            });
+        } else if name == "read_re" {
+            self.failure_target = Some(Target {
+                name: s(0)?,
+                ..Default::default()
+            });
+        }
+        if name == "parallel_read" {
+            let urls: Vec<String> = serde_json::from_value(object_json(
+                arg(args, 0, "urls").ok_or("urls required")?,
+                0,
+            )?)
+            .map_err(|_| "urls must be a list of strings")?;
+            let target = crate::parse_target(&s(1)?).map_err(|e| e.to_string())?;
+            let values = self.parallel_read(&urls, &target).await?;
+            let key = format!(
+                "read{}",
+                vars.keys().filter(|k| k.starts_with("read")).count() + 1
+            );
+            vars.insert(key, serde_json::to_string(&values).unwrap());
+            return Ok(Obj::list(values.into_iter().map(Obj::string)));
+        }
+        if name == "find" {
+            let query = s(0)?;
+            let by = arg(args, 1, "by")
+                .map(|_| s(1))
+                .transpose()?
+                .unwrap_or_else(|| "text".into());
+            let refs = self.find_refs(&query, &by).await?;
+            return Ok(json_object(&serde_json::json!(refs
+                .iter()
+                .map(|r| format!("e{r}"))
+                .collect::<Vec<_>>())));
+        }
+        if name == "wait" {
+            return self.wait_host(args).await;
+        }
+        if name == "require" {
+            // Legacy declarations are context, never proof of a fact.
+            let _ = s(0)?;
+            return Ok(Obj::none());
+        }
+        if name == "done" {
+            let _profile = webjit_settle::profile::span("grounding");
+            if let Some(error) = &self.pending_action_error {
+                return Err(error.clone());
+            }
+            let value = arg(args, 0, "answer")
+                .map(|v| object_json(v, 0))
+                .transpose()?
+                .unwrap_or_default();
+            if value.is_null() {
+                return Err(
+                    "done requires a non-empty answer; provide the result from live reads".into(),
+                );
+            }
+            let answer = value
+                .as_str()
+                .map(str::to_owned)
+                .unwrap_or_else(|| value.to_string());
+            if answer.trim().is_empty() {
+                return Err(
+                    "done requires a non-empty answer; provide the result from live reads".into(),
+                );
+            }
+            self.count_evidence(&answer)?;
+            self.unverified =
+                crate::grounding::unverified(&answer, &self.task, &self.evidence, &self.guards);
+            if self.unverified.is_empty() {
+                self.proof_summary = Some(std::collections::BTreeMap::from([(
+                    "automatic grounding".into(),
+                    "read".into(),
+                )]));
+            }
+            return Ok(Obj::string(answer));
+        }
+        if name.starts_with("_sdk_") || name == "lift_html" {
+            return self.sdk_host(name, args, vars).await;
+        }
+        if matches!(name, "requests" | "fetch" | "js") {
+            return self.raw_host(name, args, vars).await;
+        }
+        self.dom_host(name, args, vars).await
+    }
+}
