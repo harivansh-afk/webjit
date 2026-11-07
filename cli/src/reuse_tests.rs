@@ -58,6 +58,7 @@ async fn books_price_reuse_with_a_different_title() -> Result<()> {
             reuse: Some(id.clone()),
             args: BTreeMap::from([("p1".into(), "Foundation".into())]),
             base: None,
+            confirm_writes: false,
         };
         let request = request_source("", &options)?;
         let task = format!("At {root} report the price of Foundation");
@@ -138,6 +139,7 @@ fn do_request_keeps_source_and_escaped_slots_separate() -> Result<()> {
         reuse: Some("id".into()),
         args: BTreeMap::from([("p1".into(), "quote'\"\\\nnew line".into())]),
         base: None,
+        confirm_writes: false,
     };
     let encoded = request_source(source, &options)?;
     let (header, actual) = encoded

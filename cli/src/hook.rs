@@ -149,6 +149,10 @@ async fn prompt(cdp: Option<&str>, session: &str) -> Result<Option<String>> {
         }
         return Ok(Some(format!("webjit is opening {url} in session {session}; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: {previous}. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.")));
     };
+    if !bound.capability.writes.is_empty() {
+        let id = webjit_registry::capability_id(&bound.path);
+        return Ok(Some(format!("webjit has a saved program for this task that performs writes ({}); it was not run. Call do(task=..., reuse='{id}') to run it under write contracts.", bound.capability.write_label())));
+    }
     if webjit_registry::first_navigation_url(&bound.program)
         .and_then(|u| reqwest::Url::parse(&u).ok())
         != reqwest::Url::parse(&url).ok()

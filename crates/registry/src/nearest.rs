@@ -63,7 +63,7 @@ fn tokens(text: &str) -> BTreeSet<String> {
         .collect()
 }
 
-fn id(path: &std::path::Path) -> String {
+pub fn id(path: &std::path::Path) -> String {
     path.file_stem()
         .unwrap_or_default()
         .to_string_lossy()
@@ -210,12 +210,17 @@ impl Registry {
                 .collect::<Vec<_>>()
                 .join("→");
             lines.push(format!(
-                "{} {} [{}] {} ok={}",
+                "{} {} [{}] {} ok={}{}",
                 item.id,
                 clip(&c.goal_template, 44),
                 clip(&slots, 32),
                 clip(&summary, 24),
-                c.ok
+                c.ok,
+                if c.writes.is_empty() {
+                    String::new()
+                } else {
+                    format!(" [writes: {}]", c.write_label())
+                }
             ));
         }
         Some(lines.join("\n"))
@@ -383,6 +388,7 @@ mod tests {
                 "https://books.test/ Read Foundation price",
                 "fill('textbox Search', 'Foundation')\ndone(read('main'))",
                 &BTreeMap::from([("price".into(), "read".into())]),
+                &[],
                 Some(&id(&path)),
             )
             .unwrap();
@@ -413,6 +419,7 @@ mod tests {
                 && brief.contains("p1=\"Dune\"")
                 && brief.contains("ok=1")
                 && brief.contains("fill→done")
+                && brief.contains("[writes: fill]")
         );
         assert!(reg.brief_section("empty.test", "price").is_none());
         std::fs::remove_dir_all(reg.root).unwrap();

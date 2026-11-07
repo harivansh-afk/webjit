@@ -640,6 +640,14 @@ impl Executor {
                 .as_ref()
                 .and_then(|t| webjit_core::resolve(&tree, t).ok())
                 .map(write_contract::node_value);
+            if let Some(report) = self
+                .action_outcomes
+                .iter_mut()
+                .skip(action_count)
+                .find(|r| r["kind"] == action_kind)
+            {
+                report["control_changed"] = serde_json::json!(after != before);
+            }
             let effect = if tree.url != url {
                 serde_json::json!({"url":tree.url})
             } else if after != before {
@@ -1071,7 +1079,7 @@ impl Executor {
                                 "fetch",
                                 fetch_url.as_str(),
                                 method.to_uppercase(),
-                                canonical_body
+                                canonical_body.clone()
                             ]),
                             boolean(args, 5, "again", false)?,
                         )?)
@@ -1100,6 +1108,26 @@ impl Executor {
                             serde_json::json!({"status":response["status"],"shape":write_contract::shape(&response["body"])})
                         } else { serde_json::Value::Null })?;
                     }
+                    let graph = if canonical_body.get("query").is_some() {
+                        canonical_body
+                    } else {
+                        crate::sdk_fetch::url_graphql(fetch_url.as_str())
+                    };
+                    let query = graph["query"].as_str().unwrap_or("");
+                    let mutation = graphql_parser::parse_query::<String>(query)
+                        .ok()
+                        .is_some_and(|doc| {
+                            doc.definitions.iter().any(|d| {
+                                matches!(
+                                    d,
+                                    graphql_parser::query::Definition::Operation(
+                                        graphql_parser::query::OperationDefinition::Mutation(_)
+                                    )
+                                )
+                            })
+                        });
+                    self.record_action(serde_json::json!({"kind":"fetch", "write":write,
+                        "allow_write":boolean(args, 4, "allow_write", false)?, "mutation":mutation}));
                     response
                 }
             };

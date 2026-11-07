@@ -70,6 +70,9 @@ enum Cmd {
         /// Replay a stored program with new slot values.
         #[arg(long, conflicts_with_all = ["base", "file"])]
         reuse: Option<String>,
+        /// Authorize reuse of a saved program that performs writes.
+        #[arg(long, requires = "reuse")]
+        confirm_writes: bool,
         /// Slot values as a JSON object, e.g. '{"p1":"Dune"}'.
         #[arg(long, requires = "reuse")]
         args: Option<String>,
@@ -287,6 +290,7 @@ async fn go(cli: &Cli) -> Result<bool> {
             file,
             task,
             reuse,
+            confirm_writes,
             args,
             base,
         } => {
@@ -300,6 +304,7 @@ async fn go(cli: &Cli) -> Result<bool> {
                     &src,
                     &program::DoOptions {
                         reuse: reuse.clone(),
+                        confirm_writes: *confirm_writes,
                         args: args
                             .as_deref()
                             .map(serde_json::from_str)

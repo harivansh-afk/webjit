@@ -322,7 +322,7 @@ impl ChromeSurface {
         Ok(effect)
     }
 
-    async fn finish(&self, mark: (u64, u64, String)) -> Result<Effect, SurfaceError> {
+    async fn finish(&self, mark: (u64, u64, String, u64, u64)) -> Result<Effect, SurfaceError> {
         self.invalidate().await;
         self.settler.restart_quiet_window().await.map_err(err)?;
         let quiet = self.wait().await.map_err(err)?;
