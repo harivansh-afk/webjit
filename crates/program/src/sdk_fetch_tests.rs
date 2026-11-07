@@ -4,7 +4,9 @@ use std::sync::{
     atomic::{AtomicUsize, Ordering},
     Arc, Mutex,
 };
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use webjit_cdp::transport::{cookie_header, set_cookie};
 
 struct Server {
     url: String,
@@ -119,7 +121,6 @@ impl Mock {
         }
     }
 }
-#[async_trait]
 impl Session for Mock {
     async fn command(&self, method: &str, p: Value) -> Result<Value, String> {
         self.calls.lock().unwrap().push((method.into(), p.clone()));
@@ -802,6 +803,49 @@ async fn graphql_parser_query_mutation_persisted_hash_and_typed_variables() {
     )
     .await
     .is_err());
+    let writes = Arc::new(AtomicUsize::new(0));
+    let count = writes.clone();
+    let redirect = server(move |request| {
+        if request.starts_with("GET /graphql?") {
+            count.fetch_add(1, Ordering::SeqCst);
+            let mut response = Reply::json(json!({"committed":true}));
+            response.status = 503;
+            response
+        } else {
+            let mut location = Url::parse("http://fixture.test/graphql").unwrap();
+            location
+                .query_pairs_mut()
+                .append_pair("query", "mutation Write { remove { id } }");
+            let mut response = Reply::json(json!({}));
+            response.status = 302;
+            response.headers.push_str(&format!(
+                "Location: {}?{}\r\n",
+                location.path(),
+                location.query().unwrap()
+            ));
+            response
+        }
+    })
+    .await;
+    for allow in [false, true] {
+        assert!(execute(
+            &Mock::new(&redirect.url),
+            &redirect.url,
+            "GET",
+            Value::Null,
+            Value::Null,
+            allow,
+            vec![],
+            json!({})
+        )
+        .await
+        .is_err());
+    }
+    assert_eq!(
+        writes.load(Ordering::SeqCst),
+        0,
+        "a read redirect must never dispatch or retry a GraphQL write"
+    );
 }
 #[tokio::test]
 async fn write_result_reports_change_and_cookies() {
@@ -1015,21 +1059,23 @@ async fn transient_http_failure_retries_only_get() {
 #[tokio::test]
 async fn schema_drift_is_structured_and_disables_host() {
     let s = server(|_| Reply::json(json!({"items":[{"id":"wrong"}]}))).await;
-    let file = std::env::temp_dir().join(format!(
-        "webjit-transport-drift-{}-{}.json",
+    let root = std::env::temp_dir().join(format!(
+        "webjit-transport-drift-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos()
     ));
+    std::fs::create_dir_all(&root).unwrap();
+    let file = root.join("disabled.json");
     let endpoint = json!({"function":"items","origin":s.url,"_disabled_file":file,"response_schema":{"type":"object","required":["items"],"properties":{"items":{"type":"array","items":{"type":"object","required":["id"],"properties":{"id":{"type":"integer"}}}}}},"row_path":["items"],"row_fields":[{"name":"id","path":["id"]}]});
     let response = get(&s, &Mock::new(&s.url), "/").await;
     let err = crate::sdk::rows(&endpoint, &response["body"]).unwrap_err();
     let err: Value = serde_json::from_str(&err).unwrap();
     assert_eq!(err["error"], "schema_drift");
     assert!(std::fs::read_to_string(&file).unwrap().contains("expected"));
-    std::fs::remove_file(file).unwrap();
+    std::fs::remove_dir_all(root).unwrap();
 }
 #[tokio::test]
 async fn post_graphql_auth_failure_is_not_retried() {
@@ -1060,4 +1106,77 @@ async fn post_graphql_auth_failure_is_not_retried() {
     assert_eq!(r["status"], 401);
     assert_eq!(r["body"]["error"], "expired");
     assert_eq!(hits.load(Ordering::SeqCst), 1);
+}
+
+#[tokio::test]
+async fn referer_two_origins_strips_sensitive_page_components() {
+    let first = server(echo).await;
+    let second = server(echo).await;
+    let mut session = Mock::new(&first.url);
+    session.url = format!(
+        "{}/private/path?token=secret#private-fragment",
+        first.url.replacen("http://", "http://user:password@", 1)
+    );
+    for (url, expected) in [
+        (first.url.clone(), format!("{}/private/path", first.url)),
+        (second.url.clone(), format!("{}/", first.url)),
+    ] {
+        let result = execute(
+            &session,
+            &url,
+            "GET",
+            Value::Null,
+            Value::Null,
+            false,
+            vec![second.url.clone()],
+            json!({}),
+        )
+        .await
+        .unwrap();
+        let request = result["body"]["request"].as_str().unwrap();
+        assert!(
+            request.contains(&format!("referer: {expected}\r\n")),
+            "{request}"
+        );
+        for secret in ["token=secret", "private-fragment", "user:password"] {
+            assert!(!request.contains(secret), "{request}");
+        }
+    }
+    let result = execute(
+        &session,
+        &second.url,
+        "GET",
+        Value::Null,
+        Value::Null,
+        false,
+        vec![second.url.clone()],
+        json!({"send_origin":false,"referrer":""}),
+    )
+    .await
+    .unwrap();
+    let request = result["body"]["request"].as_str().unwrap();
+    assert!(!request.contains("referer:"), "{request}");
+    assert!(!request.contains("origin:"), "{request}");
+}
+
+#[tokio::test]
+async fn referer_https_to_http_is_never_downgraded() {
+    let target = server(echo).await;
+    let mut session = Mock::new("https://secure.example.test");
+    session.url = "https://secure.example.test/private?token=secret#fragment".into();
+    let result = execute(
+        &session,
+        &target.url,
+        "GET",
+        Value::Null,
+        Value::Null,
+        false,
+        vec![target.url.clone()],
+        json!({"referrer":session.url}),
+    )
+    .await
+    .unwrap();
+    let request = result["body"]["request"].as_str().unwrap();
+    assert!(!request.contains("referer:"), "{request}");
+    assert!(!request.contains("token=secret"), "{request}");
 }
