@@ -4,6 +4,8 @@ impl Executor {
     pub fn new(surface: Arc<dyn Surface>) -> Self {
         Self {
             host_budget: Default::default(),
+            fetch_budget: Default::default(),
+            fetch_bodies: Vec::new(),
             dispatch_phase: Default::default(),
             failure: None,
             writes: Default::default(),
@@ -115,6 +117,7 @@ impl Executor {
         self.pending_action_error = None;
         self.collection_pages.clear();
         self.evidence.clear();
+        self.fetch_bodies.clear();
         self.unverified.clear();
         self.first_navigation = None;
         self.guards.clear();
@@ -125,18 +128,20 @@ impl Executor {
     /// A successful, complete fetch can ground an answer independently of page chrome.
     pub fn fetch_grounded_answer(&self, answer: &str) -> bool {
         let bodies: Vec<_> = self
-            .evidence_log
+            .fetch_bodies
             .iter()
-            .filter(|o| {
-                o["kind"] == "fetch"
-                    && o["completeness"]["complete"] == true
-                    && o["status"]
-                        .as_u64()
-                        .is_some_and(|s| (200..300).contains(&s))
-            })
-            .filter_map(|o| o["text"].as_str().map(str::to_owned))
+            .filter(|b| b.complete && b.status.is_some_and(|s| (200..300).contains(&s)))
+            .map(|b| b.text.clone())
             .collect();
         !bodies.is_empty() && crate::grounding::unverified(answer, "", &bodies, &[]).is_empty()
+    }
+    /// Lexical grounding corpus: host returns plus fetch bodies from the data store.
+    pub(super) fn grounding_corpus(&self) -> Vec<String> {
+        self.evidence
+            .iter()
+            .cloned()
+            .chain(self.fetch_bodies.iter().map(|b| b.text.clone()))
+            .collect()
     }
 
     pub fn proof_summary(&self) -> Option<&std::collections::BTreeMap<String, String>> {

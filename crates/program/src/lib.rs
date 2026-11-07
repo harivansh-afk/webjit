@@ -11,7 +11,7 @@ pub use executor::functions::{FunctionBody, FunctionLibrary, FunctionPlan};
 pub use executor::{
     effect_report, Capture, DispatchPhase, Executor, FailureClass, Outcome, PreparationError,
     PrepareTarget, ReadTree, RefMemory, RevealTarget, RuntimeFailure, ScrollAction, Status,
-    StepEffect, TransitionObserver, HOST_EVIDENCE_LIMIT,
+    StepEffect, TransitionObserver, FETCH_DATA_LIMIT, FETCH_EXCERPT, HOST_EVIDENCE_LIMIT,
 };
 pub use target::{parse_target, ParseError};
 pub use write_kinds::{write_kinds, WriteKind};

@@ -23,6 +23,7 @@ impl Executor {
         let transition_observer = self.transition_observer.clone();
         let wait = self.expect_wait;
         let host_budget = self.host_budget.clone();
+        let fetch_budget = self.fetch_budget.clone();
         let start = Instant::now();
         let results = join_all(urls.iter().map(|url| {
             let sem = &sem;
@@ -30,11 +31,13 @@ impl Executor {
             let policy = policy.clone();
             let transition_observer = transition_observer.clone();
             let host_budget = host_budget.clone();
+            let fetch_budget = fetch_budget.clone();
             async move {
                 let _permit = sem.acquire().await.unwrap();
                 let surface = free.lock().await.pop().unwrap();
                 let mut sub = Executor::new(surface.clone()).with_expect_wait(wait);
                 sub.host_budget = host_budget;
+                sub.fetch_budget = fetch_budget;
                 sub.navigation_policy = policy;
                 sub.transition_observer = transition_observer;
                 let result = async {
