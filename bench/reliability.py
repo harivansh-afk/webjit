@@ -201,7 +201,7 @@ def run(args):
     tasks = json.loads((ROOT / "bench/reliability-tasks.json").read_text())
     if args.command == "backfill":
         tasks = [t for t in tasks if t["backfill"]]
-    if args.tasks != "all":
+    if getattr(args, "tasks", "all") != "all":
         wanted = args.tasks.split(",")
         tasks = [t for t in tasks if t["id"] in wanted]
     arms = args.arms.split(",")
