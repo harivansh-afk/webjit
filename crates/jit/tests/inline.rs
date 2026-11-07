@@ -214,7 +214,7 @@ async fn document_platform_binding_precedes_ingestion_even_without_a_body() {
 }
 
 #[tokio::test]
-async fn oversized_legacy_atlas_is_skipped_then_rebuilt_by_ingest() {
+async fn oversized_legacy_atlas_is_preserved_with_a_repair_error() {
     let tmp = Temp::new();
     let dest = tmp.0.join("example.com");
     std::fs::create_dir_all(&dest).unwrap();
@@ -231,6 +231,16 @@ async fn oversized_legacy_atlas_is_skipped_then_rebuilt_by_ingest() {
             .is_none()
     );
     assert!(inline_functions_at(&tmp.0, &[], "https://example.com").is_empty());
+    let original = std::fs::read(dest.join("endpoints.json")).unwrap();
+    let error = webjit_jit::ingest::compile_host(&[record("/api/items", data())], &dest)
+        .await
+        .unwrap_err();
+    assert!(error.to_string().contains("exceeds"));
+    assert_eq!(
+        std::fs::read(dest.join("endpoints.json")).unwrap(),
+        original
+    );
+    std::fs::remove_file(dest.join("endpoints.json")).unwrap();
     webjit_jit::ingest::compile_host(&[record("/api/items", data())], &dest)
         .await
         .unwrap();

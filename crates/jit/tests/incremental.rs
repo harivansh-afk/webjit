@@ -119,12 +119,12 @@ fn query_type_tracks_all_observations() {
 fn mechanical_labels_preserve_parameter_types_and_recheck_evidence() {
     let mut es = template::templates(&[record("/api/items?q=1", data())]);
     es[0]["params"][0]["type"] = json!("str");
-    label::label(&mut es);
+    label::label(&mut es).unwrap();
     assert_eq!(es[0]["params"][0]["type"], "str");
     assert_eq!(es[0]["data"], true);
     es[0]["response_schema"] = json!({"type":"string"});
     es[0]["response_samples"] = json!(["unstructured"]);
-    label::label(&mut es);
+    label::label(&mut es).unwrap();
     assert_eq!(es[0]["data"], false);
 }
 #[tokio::test]

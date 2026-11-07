@@ -99,12 +99,13 @@ pub fn infer(e: &Value, row_path: &[String]) -> Value {
                 let mut vals = vals.clone();
                 let mut v = &mut vals[i];
                 for k in &path {
-                    v = &mut v[k];
+                    let child = v.get_mut(k)?;
+                    v = child;
                 }
                 *v = Value::Null;
-                vals
+                Some(vals)
             };
-            if mask(av) != mask(bv) {
+            if mask(av).is_none() || mask(av) != mask(bv) {
                 continue;
             }
             if let Some((p, _)) = leaves(ar).into_iter().find(|(p, v)| {

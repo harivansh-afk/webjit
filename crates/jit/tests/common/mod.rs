@@ -20,7 +20,7 @@ pub fn labelled(records: &[Value]) -> Vec<Value> {
 }
 pub fn generated(records: &[Value]) -> Vec<Value> {
     let mut es = labelled(records);
-    webjit_jit::generate::generate(&mut es);
+    webjit_jit::generate::generate(&mut es).unwrap();
     es
 }
 pub struct Temp(pub std::path::PathBuf);
@@ -40,9 +40,11 @@ pub fn detail() -> Value {
     json!({"id":"detail","function":"detail_item","generated":true,"semantics":"detail","origin":"https://example.com","template":"/api/item/{id}","params":[{"name":"id","python_name":"id","type":"int","location":"path","semantics":"id","example":1}]})
 }
 pub fn endpoints(dest: &std::path::Path) -> Vec<Value> {
-    serde_json::from_slice::<Value>(&std::fs::read(dest.join("endpoints.json")).unwrap())
-        .unwrap()
+    let value: Value =
+        serde_json::from_slice(&std::fs::read(dest.join("endpoints.json")).unwrap()).unwrap();
+    value
         .as_array()
+        .or_else(|| value["endpoints"].as_array())
         .unwrap()
         .clone()
 }

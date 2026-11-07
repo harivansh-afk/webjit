@@ -295,3 +295,74 @@ async fn changed_platform_does_not_publish_historical_routes() {
         .unwrap();
     assert!(endpoints(&tmp.0.join(".platforms/discourse")).is_empty());
 }
+
+#[tokio::test]
+async fn platform_caps_catalog_and_retires_obsolete_row_path_variants() {
+    let tmp = Temp::new();
+    let origin = "https://example.com";
+    let dest = tmp.0.join("example.com");
+    let source = vec![
+        page(origin, "WordPress"),
+        api(origin, "/api/items", json!({"results":[{"name":"first"}]})),
+    ];
+    compile_host(&source, &dest).await.unwrap();
+    let dir = tmp.0.join(".platforms/wordpress");
+    let path = dir.join("endpoints.json");
+    let before = endpoints(&dir);
+    assert_eq!(before.len(), 1);
+    let mut many = before.clone();
+    for i in 0..520 {
+        let mut e = before[0].clone();
+        e["id"] = json!(format!("p_old_{i}"));
+        e["function"] = json!(format!("old_function_{i}"));
+        e["signature"] = json!(format!("old_function_{i}() -> list[OldRow]"));
+        e["template"] = json!(format!("/old/{i}"));
+        many.push(e);
+    }
+    std::fs::write(&path, json!(many).to_string()).unwrap();
+    compile_host(&source, &dest).await.unwrap();
+    assert!(endpoints(&dir).len() <= 512);
+    let sdk = Sdk::load(&tmp.0, origin).unwrap().unwrap();
+    let e = sdk
+        .endpoints
+        .iter()
+        .find(|e| e["template"] == "/api/items")
+        .unwrap();
+    rows(e, &json!({"entries":[{"name":"changed"}]})).unwrap_err();
+    compile_host(
+        &[api(
+            origin,
+            "/api/items",
+            json!({"entries":[{"name":"changed"}]}),
+        )],
+        &dest,
+    )
+    .await
+    .unwrap();
+    let after = endpoints(&dir);
+    let variants: Vec<_> = after
+        .iter()
+        .filter(|e| e["template"] == "/api/items")
+        .collect();
+    assert_eq!(variants.len(), 1);
+    assert_eq!(variants[0]["row_path"], json!(["entries"]));
+    assert_eq!(variants[0]["function"], before[0]["function"]);
+}
+
+#[tokio::test]
+async fn platform_identity_observation_caps_origin_count_and_versions_the_map() {
+    let tmp = Temp::new();
+    for port in 8000..8023 {
+        let origin = format!("https://example.com:{port}");
+        webjit_jit::platform::observe_at(&tmp.0, &origin, &[page(&origin, "WordPress")])
+            .await
+            .unwrap();
+    }
+    let identities: Value =
+        serde_json::from_slice(&std::fs::read(tmp.0.join("example.com/platform.json")).unwrap())
+            .unwrap();
+    assert_eq!(identities["format_version"], 1);
+    assert_eq!(identities.as_object().unwrap().len(), 21);
+    assert!(identities.get("https://example.com:8000").is_none());
+    assert_eq!(identities["https://example.com:8022"]["id"], "wordpress");
+}

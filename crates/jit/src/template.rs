@@ -66,6 +66,9 @@ pub fn is_ssr(r: &Value) -> bool {
 }
 pub fn response_value(r: &Value) -> Value {
     let resp = &r["response"];
+    if resp["compiler_decoded_format"] == "webjit-response-v1" {
+        return resp["compiler_decoded"].clone();
+    }
     if is_ssr(r) && resp["body_lifted_format"] == "webjit-main-v1" {
         return resp["body_lifted"].clone();
     }
@@ -105,12 +108,28 @@ fn parts(r: &Value) -> Vec<String> {
         .collect()
 }
 pub fn templates(records: &[Value]) -> Vec<Value> {
+    let decoded: Vec<_> = records
+        .iter()
+        .map(|record| {
+            let mut record = record.clone();
+            if record["response"].is_object()
+                && record["response"]["compiler_decoded_format"] != "webjit-response-v1"
+            {
+                let value = response_value(&record);
+                record["response"]["compiler_decoded"] = value;
+                record["response"]["compiler_decoded_format"] = json!("webjit-response-v1");
+            }
+            record
+        })
+        .collect();
+    let records = decoded.as_slice();
     let origins: BTreeSet<_> = records
         .iter()
         .filter_map(url)
         .map(|u| u.origin().ascii_serialization())
         .collect();
     let mut buckets: Vec<(Value, Vec<Value>)> = vec![];
+    let mut bucket_index = std::collections::HashMap::new();
     for r in records {
         let Some(u) = url(r) else { continue };
         let g = gql(&r["request"]);
@@ -124,11 +143,11 @@ pub fn templates(records: &[Value]) -> Vec<Value> {
             !g.is_null(),
             is_ssr(r)
         ]);
-        if let Some((_, b)) = buckets.iter_mut().find(|(k, _)| *k == key) {
-            b.push(r.clone());
-        } else {
-            buckets.push((key, vec![r.clone()]));
-        }
+        let slot = *bucket_index.entry(sorted_json(&key)).or_insert_with(|| {
+            buckets.push((key, vec![]));
+            buckets.len() - 1
+        });
+        buckets[slot].1.push(r.clone());
     }
     let mut groups = vec![];
     for (_, bucket) in buckets {
@@ -250,9 +269,10 @@ pub fn templates(records: &[Value]) -> Vec<Value> {
             .map(response_value)
             .collect();
         let mut actions = vec![];
+        let mut seen_actions = BTreeSet::new();
         for r in &bucket {
             let a = sorted_json(&r["action"]);
-            if !actions.contains(&a) {
+            if seen_actions.insert(a.clone()) {
                 actions.push(a);
             }
         }
