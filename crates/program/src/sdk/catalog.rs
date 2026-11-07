@@ -27,6 +27,7 @@ impl Sdk {
             return Ok(None);
         };
         let dir = root.join(host);
+        validate_descriptor(&dir)?;
         let mut endpoints = Vec::new();
         let mut origins = vec![url.origin().ascii_serialization()];
         if dir.join("sdk.py").is_file() {
@@ -64,22 +65,14 @@ impl Sdk {
                 && id.chars().all(|c| c.is_ascii_lowercase() || c == '-')
                 && identity["confidence"].as_u64().unwrap_or(0) >= 90
         }) {
-            let shared = read_optional(
-                &root
-                    .join(".platforms")
-                    .join(platform)
-                    .join("endpoints.json"),
-            )?;
+            let shared_dir = root.join(".platforms").join(platform);
+            validate_descriptor(&shared_dir)?;
+            let shared_path = shared_dir.join("endpoints.json");
+            let shared = read_optional(&shared_path)?;
             let shared = if shared.is_null() {
                 Vec::new()
             } else {
-                endpoints_from(
-                    &shared,
-                    &root
-                        .join(".platforms")
-                        .join(platform)
-                        .join("endpoints.json"),
-                )?
+                endpoints_from(&shared, &shared_path)?
             };
             for e in &shared {
                 if e["generated"] != true
@@ -134,6 +127,9 @@ impl Sdk {
             return vec![];
         };
         let root = webjit_core::atlas_dir();
+        if validate_descriptor(&root.join(host)).is_err() {
+            return vec![];
+        }
         let path = root.join(host).join("endpoints.json");
         read_optional(&path)
             .ok()
@@ -254,6 +250,45 @@ pub(super) fn read_disabled(path: &Path) -> Result<Value, String> {
 fn malformed(path: &Path, at: &str, reason: &str) -> String {
     format!("{}: invalid SDK metadata at {at}: {reason}; preserve this file and recompile the host from fresh recordings", path.display())
 }
+// Compiler ABI: format.json is the detached envelope; maps, wrapped catalogs
+// and shared endpoint records may also carry these version fields. Missing
+// fields on legacy payloads are valid, but present fields must be known integers.
+fn validate_versions(value: &Value, path: &Path, at: &str) -> Result<(), String> {
+    for field in ["format_version", "sdk_abi"] {
+        if let Some(version) = value.get(field) {
+            if version.as_u64() != Some(1) {
+                return Err(malformed(
+                    path,
+                    &format!("{at}.{field}"),
+                    "unsupported format version or SDK ABI; expected 1",
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn validate_descriptor(dir: &Path) -> Result<(), String> {
+    let path = dir.join("format.json");
+    let descriptor = read_optional(&path)?;
+    if descriptor.is_null() {
+        return Ok(()); // Legacy catalogs have no detached descriptor.
+    }
+    validate_versions(&descriptor, &path, "$")?;
+    if !descriptor.is_object()
+        || descriptor["format_version"].as_u64() != Some(1)
+        || descriptor["sdk_abi"].as_u64() != Some(1)
+        || descriptor["metadata"] != "endpoints.json"
+    {
+        return Err(malformed(
+            &path,
+            "$",
+            "expected format_version=1, sdk_abi=1 and metadata=endpoints.json",
+        ));
+    }
+    Ok(())
+}
+
 fn validate_map(value: &Value, path: &Path, disabled: bool) -> Result<(), String> {
     if value.is_null() {
         return Ok(());
@@ -261,7 +296,11 @@ fn validate_map(value: &Value, path: &Path, disabled: bool) -> Result<(), String
     let entries = value
         .as_object()
         .ok_or_else(|| malformed(path, "$", "expected an origin map"))?;
+    validate_versions(value, path, "$")?;
     for (origin, v) in entries {
+        if matches!(origin.as_str(), "format_version" | "sdk_abi") {
+            continue;
+        }
         if disabled && !v.is_string() || !disabled && !v.is_object() {
             return Err(malformed(
                 path,
@@ -278,8 +317,9 @@ fn validate_map(value: &Value, path: &Path, disabled: bool) -> Result<(), String
 }
 
 pub(super) fn endpoints_from(metadata: &Value, path: &Path) -> Result<Vec<Value>, String> {
+    validate_versions(metadata, path, "$")?;
     if let Some(version) = metadata.get("version") {
-        if version != 1 {
+        if version.as_u64() != Some(1) {
             return Err(malformed(path, "version", "unsupported format version"));
         }
     }
@@ -314,6 +354,7 @@ pub(super) fn validate_endpoints(endpoints: &[Value], path: &Path) -> Result<(),
         let object = endpoint
             .as_object()
             .ok_or_else(|| malformed(path, &at, "expected an endpoint object"))?;
+        validate_versions(endpoint, path, &at)?;
         if object.get("generated").is_some_and(|v| !v.is_boolean()) {
             return Err(malformed(path, &at, "generated must be a boolean"));
         }
@@ -509,6 +550,144 @@ mod tests {
     impl Drop for Atlas {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn versioned_atlas() -> Atlas {
+        let atlas = Atlas::new();
+        let descriptor =
+            serde_json::json!({"format_version":1,"sdk_abi":1,"metadata":"endpoints.json"});
+        let shared_dir = atlas.0.join(".platforms/wordpress");
+        std::fs::create_dir_all(&shared_dir).unwrap();
+        for dir in [atlas.0.join("example.com"), shared_dir.clone()] {
+            std::fs::write(dir.join("format.json"), descriptor.to_string()).unwrap();
+        }
+        std::fs::write(
+            atlas.0.join("example.com/platform.json"),
+            serde_json::json!({"format_version":1,"sdk_abi":1,"https://example.com":{"id":"wordpress","confidence":100}}).to_string(),
+        ).unwrap();
+        let endpoints: Value =
+            serde_json::from_str(include_str!("../../tests/fixtures/endpoints.json")).unwrap();
+        let mut shared = endpoints[0].clone();
+        for key in ["origin", "page_origin", "observed_origins"] {
+            shared.as_object_mut().unwrap().remove(key);
+        }
+        shared["id"] = serde_json::json!("p_test");
+        shared["function"] = serde_json::json!("shared_items");
+        shared["response_format"] = serde_json::json!("json");
+        shared["format_version"] = serde_json::json!(1);
+        shared["sdk_abi"] = serde_json::json!(1);
+        std::fs::write(
+            shared_dir.join("endpoints.json"),
+            serde_json::json!([shared]).to_string(),
+        )
+        .unwrap();
+        atlas
+    }
+
+    #[test]
+    fn compiler_versioned_catalogs_preserve_host_and_shared_functions() {
+        let atlas = versioned_atlas();
+        let path = atlas.0.join("example.com/endpoints.json");
+        let endpoints = read_optional(&path).unwrap();
+        for payload in [
+            endpoints.clone(),
+            serde_json::json!({"format_version":1,"sdk_abi":1,"endpoints":endpoints,"origins":["https://api.example.com"]}),
+        ] {
+            let bytes = payload.to_string();
+            std::fs::write(&path, &bytes).unwrap();
+            let sdk = Sdk::load(&atlas.0, "https://example.com").unwrap().unwrap();
+            assert_eq!(sdk.endpoints.len(), 2);
+            assert!(sdk.source.contains("def search_e_test("));
+            assert!(sdk.source.contains("def shared_items("));
+            if payload.is_object() {
+                assert!(sdk
+                    .allowed_origins()
+                    .contains(&"https://api.example.com".into()));
+            }
+            assert_eq!(std::fs::read_to_string(&path).unwrap(), bytes);
+        }
+        let marker = atlas.0.join("example.com/disabled/e_test-https-443.json");
+        std::fs::create_dir_all(marker.parent().unwrap()).unwrap();
+        std::fs::write(&marker, serde_json::json!({"format_version":1,"sdk_abi":1,"https://example.com":"schema drift"}).to_string()).unwrap();
+        let sdk = Sdk::load(&atlas.0, "https://example.com").unwrap().unwrap();
+        assert!(sdk.endpoint("e_test").is_err());
+        assert!(sdk.endpoint("p_test").is_ok());
+        disable_platform(&marker, "https://example.com", "new drift").unwrap();
+        assert_eq!(read_disabled(&marker).unwrap()["format_version"], 1);
+    }
+
+    #[test]
+    fn atlas_versions_reject_future_and_malformed_metadata_without_rewriting() {
+        let fixture: Value =
+            serde_json::from_str(include_str!("../../tests/fixtures/endpoints.json")).unwrap();
+        let mut future_entry = fixture[0].clone();
+        future_entry["sdk_abi"] = serde_json::json!(2);
+        // Version checks must apply even to records that will not be generated.
+        future_entry["generated"] = serde_json::json!(false);
+        for (name, value) in [
+            (
+                "example.com/platform.json",
+                serde_json::json!({"format_version":2}),
+            ),
+            (
+                "example.com/platform.json",
+                serde_json::json!({"format_version":1,"sdk_abi":"1"}),
+            ),
+            (
+                "example.com/platform.json",
+                serde_json::json!({"format_version":1,"https://example.com":42}),
+            ),
+            (
+                "example.com/platform.json",
+                serde_json::json!({"format_version":1,"unknown_metadata":42}),
+            ),
+            (
+                "example.com/format.json",
+                serde_json::json!({"format_version":1,"sdk_abi":2,"metadata":"endpoints.json"}),
+            ),
+            (
+                "example.com/format.json",
+                serde_json::json!({"format_version":1,"sdk_abi":1,"metadata":"other.json"}),
+            ),
+            (
+                "example.com/format.json",
+                serde_json::json!({"format_version":1,"metadata":"endpoints.json"}),
+            ),
+            (
+                "example.com/endpoints.json",
+                serde_json::json!({"format_version":null,"endpoints":[]}),
+            ),
+            (
+                "example.com/endpoints.json",
+                serde_json::json!([future_entry.clone()]),
+            ),
+            (
+                ".platforms/wordpress/format.json",
+                serde_json::json!({"format_version":2,"sdk_abi":1,"metadata":"endpoints.json"}),
+            ),
+            (
+                ".platforms/wordpress/endpoints.json",
+                serde_json::json!([future_entry]),
+            ),
+            (
+                "example.com/disabled/e_test-https-443.json",
+                serde_json::json!({"format_version":2}),
+            ),
+            (
+                "example.com/disabled/e_test-https-443.json",
+                serde_json::json!({"format_version":1,"https://example.com":42}),
+            ),
+        ] {
+            let atlas = versioned_atlas();
+            let path = atlas.0.join(name);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            let bytes = value.to_string();
+            std::fs::write(&path, &bytes).unwrap();
+            let error = Sdk::load(&atlas.0, "https://example.com").unwrap_err();
+            assert!(error.contains(&path.display().to_string()), "{error}");
+            assert!(error.contains("recompile"), "{error}");
+            assert_eq!(std::fs::read_to_string(&path).unwrap(), bytes);
         }
     }
 
