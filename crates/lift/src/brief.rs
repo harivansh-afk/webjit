@@ -130,7 +130,12 @@ pub fn compact_observation(tree: &Tree, budget_tokens: usize, interactive_only: 
         "completeness=complete".to_owned()
     } else {
         format!(
-            "completeness=partial reason={} continuation={}",
+            "completeness={} reason={} continuation={}",
+            if tree.root.states.iter().any(|s| s == "budget") {
+                "incomplete"
+            } else {
+                "partial"
+            },
             status["reason"].as_str().unwrap_or("budget"),
             status["continuation"]["command"]
         )
@@ -170,7 +175,9 @@ pub fn completeness(tree: &Tree, brief: Option<&str>) -> Value {
 }
 fn content_status(tree: &Tree, omitted: bool) -> Value {
     let partial = tree.root.states.iter().any(|s| s == "partial");
-    let reason = if tree.root.states.iter().any(|s| s == "pending_render") {
+    let reason = if tree.root.states.iter().any(|s| s == "budget") {
+        Some("budget")
+    } else if tree.root.states.iter().any(|s| s == "pending_render") {
         Some("pending_render")
     } else if partial {
         Some("partial_tree")

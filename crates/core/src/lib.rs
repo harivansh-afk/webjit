@@ -453,6 +453,11 @@ impl Effect {
 /// Writes return effects after settling. Navigation and scrolling require explicit `settle`.
 #[async_trait::async_trait]
 pub trait Surface: Send + Sync {
+    /// An HTTP-only replay context sharing this browser's cookies, with no DOM access.
+    fn http_replay_surface(&self, _url: &str) -> Option<std::sync::Arc<dyn Surface>> {
+        None
+    }
+
     /// Fresh full typed tree of the page.
     async fn tree(&self) -> Result<Tree, SurfaceError>;
     async fn fresh_tree(&self) -> Result<Tree, SurfaceError> {
@@ -526,6 +531,23 @@ pub trait Surface: Send + Sync {
     }
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError>;
     async fn click(&self, r: Ref) -> Result<Effect, SurfaceError>;
+    /// Bounded request metadata for the active top-level frame. Null means unavailable;
+    /// no submission may be certified read-only without observed network evidence.
+    async fn submission_requests(&self) -> Result<serde_json::Value, SurfaceError> {
+        Ok(serde_json::Value::Null)
+    }
+    /// Stable form association for a write target. DOM backends include the submission
+    /// destination/method; refs, focus, input values and autocomplete IDs are not identity.
+    async fn form_identity(&self, r: Ref) -> Result<serde_json::Value, SurfaceError> {
+        let tree = self.tree().await?;
+        Ok(tree
+            .root
+            .walk()
+            .filter(|n| n.role == "form")
+            .find(|n| n.walk().any(|child| child.r#ref == r))
+            .map(|n| serde_json::json!({"role":n.role,"name":n.name}))
+            .unwrap_or(serde_json::Value::Null))
+    }
     /// Resolve an HTML label to its associated control; other nodes retain their identity.
     async fn fill_control(&self, r: Ref) -> Result<Ref, SurfaceError> {
         Ok(r)

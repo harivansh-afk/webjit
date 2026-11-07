@@ -80,10 +80,7 @@ fn browser_cleanup_is_explicit_confined_and_refuses_a_live_owner() {
     let doctor = value(cli(root.path(), &["doctor"]));
     let categories = &doctor["storage"]["categories_bytes"];
     assert_eq!(categories["browser profile (cookies/storage)"], 13);
-    assert_eq!(
-        categories["browser downloads (installed Chrome builds)"],
-        26
-    );
+    assert_eq!(categories["browser downloads"], 26);
     let state = root.path().join("state/webjit");
     fs::create_dir_all(&state).unwrap();
     let pid = std::process::id();

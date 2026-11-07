@@ -1,8 +1,8 @@
 # Functions
 
 A function is a typed callable owned by a host or a verified platform. The host
-agent chooses every call. webjit never calls a model provider or matches a task
-to executable code automatically.
+agent chooses named calls; look with a task can also replay a matching proven
+read program. webjit never calls a model provider.
 
 ## Saving and candidates
 
@@ -22,7 +22,8 @@ grounded answer. Executed data calls are linked by source position through
 assignments and the done expression. Unused traffic, a status-only answer,
 overwritten values and unsupported control flow do not promote endpoints.
 Conservative lineage can leave useful data as candidates for later inspection.
-Names derive from response field names, never URL path tokens. Passive
+Program fetches preserve task/resource compiler names; other endpoint names
+derive from operations or response fields. Passive
 hydration/JSON-LD extraction produces candidates; saved sample rows are never
 live return values. Sitemaps remain route discovery input.
 
@@ -80,7 +81,10 @@ existing SDK origin/method/body authorization and validates the complete respons
 schema before projecting rows. It uses CDP's existing process HTTP engine with
 session cookies, then in-page fetch on failure/drift/auth rejection. The working
 tier is persisted per function. Incompatible process responses cannot rewrite
-an existing browser-observed schema during later compilation. Program functions run their guarded body live.
+an existing browser-observed schema during later compilation. Data-only program functions use the HTTP plan without a document; other
+programs run their guarded body live. Exact task templates bind whole literal
+slots and structured contract identities. Authenticated writes never run through
+automatic look replay.
 Provider calls extract current page payloads and validate the stored row shape.
 
 Nested programs share the caller's tab/authority, wall deadline and cumulative
@@ -122,7 +126,9 @@ proof and counters are retained verbatim in `origin.registry`. Old/missing proof
 stays unproven. Malformed/future entries fail explicitly with their path.
 All scopes are staged and preflighted against caps; import never evicts data.
 It is idempotent across interrupted runs and preserves newer usage counters.
-The registry crate, commands, automatic replay and prompt hook have been removed.
+The registry crate, commands and prompt hook have been removed. Automatic
+read replay is implemented over the unified store, including unnamed candidates;
+candidates still do not appear in the functions hint.
 Prefetch alone did not justify maintaining another session handoff lifecycle.
 
 Samples use existing credential redaction, including nested payloads and URL

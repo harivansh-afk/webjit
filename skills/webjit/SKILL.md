@@ -6,7 +6,8 @@ description: Complete browser tasks with persistent Chrome and named, guarded Py
 # webjit
 
 Start with `look(url, task)`, passing the user's full request unchanged as task.
-The brief's `functions:` hint lists saved functions for this site. If one fits,
+A matching proven read task can return its live answer immediately; if so, the
+task is complete. Otherwise the brief's `functions:` hint lists saved functions for this site. If one fits,
 call `run(name, params)` to complete the task with live evidence. Use
 `functions(site, query)` for the full ranked list, signatures, docs, sample rows
 and statistics. Samples illustrate shape; only a live call supplies answers.
@@ -34,7 +35,7 @@ Related browser calls share an optional session. CLI equivalents:
 
 Inside a program, call `site.name(...)` with the displayed signature, or
 `functions("query")` to search. Stored programs run their guards on the live
-page. Endpoint functions try session HTTP then page fetch; the working tier is
+page, or use process HTTP for data-only programs. Endpoint functions try session HTTP then page fetch; the working tier is
 remembered. A successful run returns the answer or rows plus evidence.
 
 ```python
@@ -61,7 +62,9 @@ latest/earliest/sort_by(rows,key), where(rows,**eq), pick(rows,*fields),
 parse_date(s,locale='en-US'), parse_money(s,locale='en-US'). Check a control
 with `'checked' in state(target)['states']`. Keys: Return/ctrl+a; scroll: up/down.
 Python has re/json/math; imports work. read_re misses return None. No OS access.
-done requires a nonempty answer and ends immediately.
+fetch returns {status,headers,body,text,json}; body is parsed JSON or text,
+text is the raw string, json is the parsed value or None. json.loads also accepts
+already parsed dict/list values. done requires a nonempty answer and ends immediately.
 
 Actions settle; guards wait and fail closed. DEOPT includes fresh context:
 repair the remaining work in the same tab, never blindly repeat a write.

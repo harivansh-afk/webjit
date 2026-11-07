@@ -79,6 +79,79 @@ pub(super) fn node_value(node: &webjit_core::Node) -> Value {
     json!({"role":node.role,"name":node.name,"value":node.value,"href":node.href,
         "children":node.children.iter().map(node_value).collect::<Vec<_>>()})
 }
+fn requests_since<'a>(before: &Value, after: &'a Value) -> Option<Vec<&'a Value>> {
+    let cursor = before
+        .as_array()?
+        .iter()
+        .filter_map(|r| r["seq"].as_u64())
+        .max()
+        .unwrap_or(0);
+    Some(
+        after
+            .as_array()?
+            .iter()
+            .filter(|r| r["seq"].as_u64().is_some_and(|seq| seq > cursor))
+            .collect(),
+    )
+}
+pub(super) fn submission_read_only(page: &str, before: &Value, after: &Value) -> bool {
+    requests_since(before, after).is_some_and(|requests| {
+        requests.iter().all(|r| {
+            (r["resource_type"] != "Document" && r["page_url"] != page) || r["method"] == "GET"
+        })
+    })
+}
+pub(super) fn same_form(a: &Value, b: &Value) -> bool {
+    a.is_object()
+        && b.is_object()
+        && ["name", "action", "method", "target"]
+            .iter()
+            .all(|key| a[*key] == b[*key])
+}
+
+/// A declared GET is only a candidate. Certify the actual top-frame navigation,
+/// including redirect hops and old-document fetches issued during submission.
+/// POST telemetry from the resulting document is not the submission's effect.
+pub(super) fn search_submission(
+    form: &Value,
+    before_url: &str,
+    after_url: &str,
+    before: &Value,
+    after: &Value,
+) -> Option<String> {
+    let method = form["method"].as_str();
+    if method.is_some_and(|m| !m.eq_ignore_ascii_case("GET"))
+        || form["submit_method"]
+            .as_str()
+            .is_some_and(|m| !m.eq_ignore_ascii_case("GET"))
+    {
+        return None;
+    }
+    let destination = url::Url::parse(after_url).ok()?;
+    if before_url == after_url
+        || !matches!(destination.scheme(), "http" | "https")
+        || (method.is_none() && !(form["search_hint"] == true && destination.query().is_some()))
+    {
+        return None;
+    }
+    let requests = requests_since(before, after)?;
+    let mut destination = destination;
+    destination.set_fragment(None);
+    let mut navigated = false;
+    for request in requests {
+        let document = request["resource_type"] == "Document";
+        if (document || request["page_url"] == before_url) && request["method"] != "GET" {
+            return None;
+        }
+        if document && request["url"].as_str() == Some(destination.as_str()) {
+            navigated = true;
+        }
+    }
+    navigated
+        .then(|| webjit_core::url::site_key(before_url).ok())
+        .flatten()
+}
+
 impl Executor {
     /// Set even for an empty proof: legacy writes without a contract fail before dispatch.
     pub fn with_write_contracts(mut self, proof: &BTreeMap<String, String>) -> Self {
@@ -104,7 +177,7 @@ impl Executor {
             self.writes.failed.is_some() || expected.len() != self.writes.reports.len()
         })
     }
-    pub(super) fn before_write(&mut self, identity: Value, again: bool) -> Result<String, String> {
+    pub(super) fn before_write(&mut self, identity: Value, again: bool) -> Result<Value, String> {
         let key = digest(&identity);
         let replay = self.writes.expected.is_some();
         let failure = if let Some(reason) = &self.writes.failed {
@@ -115,7 +188,7 @@ impl Executor {
                 .expected
                 .as_ref()
                 .and_then(|v| v.get(self.writes.reports.len()))
-                .is_none_or(|c| c["identity"] != key || c["effect"].is_null())
+                .is_none_or(|c| c["identity"] != identity || c["effect"].is_null())
         {
             Some("write contract missing or target changed; inspect the live page and repair the program".into())
         } else if self.writes.seen.contains(&key) && (replay || !again) {
@@ -138,10 +211,10 @@ impl Executor {
             "write did not complete its effect check; inspect the live page before continuing"
                 .into(),
         );
-        Ok(key)
+        Ok(identity)
     }
-    pub(super) fn after_write(&mut self, key: String, effect: Value) -> Result<(), String> {
-        let report = json!({"identity":key,"effect":effect});
+    pub(super) fn after_write(&mut self, identity: Value, effect: Value) -> Result<(), String> {
+        let report = json!({"identity":identity,"effect":effect});
         let checked = self.writes.expected.is_some();
         let matches = self
             .writes
@@ -183,6 +256,14 @@ impl Executor {
         }
         if !self.writes.reports.is_empty() {
             if let Some(proof) = &mut self.proof_summary {
+                for site in self
+                    .writes
+                    .reports
+                    .iter()
+                    .filter_map(|r| r["effect"]["search"].as_str())
+                {
+                    proof.insert(format!("__webjit_search:{site}"), "guard".into());
+                }
                 proof.insert(
                     format!("{KEY}{}", json!(self.writes.reports)),
                     "guard".into(),
@@ -225,6 +306,59 @@ pub(super) fn instrument_assertions(source: &str, module: &ruff_python_ast::ModM
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn search_requires_observed_get_and_rejects_post_redirects() {
+        let page = "https://www.wikipedia.org/";
+        let dest = "https://en.wikipedia.org/wiki/Aardvark";
+        let get =
+            json!({"seq":1,"url":dest,"method":"GET","resource_type":"Document","page_url":dest});
+        let form = json!({"method":"get"});
+        assert_eq!(
+            search_submission(&form, page, dest, &json!([]), &json!([get.clone()])),
+            Some("wikipedia.org".into())
+        );
+        assert_eq!(
+            search_submission(&form, page, dest, &Value::Null, &json!([get.clone()])),
+            None
+        );
+        assert_eq!(
+            search_submission(&form, page, dest, &json!([]), &json!([])),
+            None
+        );
+        assert_eq!(
+            search_submission(
+                &json!({"method":"post"}),
+                page,
+                dest,
+                &json!([]),
+                &json!([get.clone()])
+            ),
+            None
+        );
+        assert_eq!(
+            search_submission(
+                &json!({"method":"get","submit_method":"post"}),
+                page,
+                dest,
+                &json!([]),
+                &json!([get.clone()])
+            ),
+            None
+        );
+        for kind in ["Document", "Fetch"] {
+            let post =
+                json!({"seq":2,"url":page,"method":"POST","resource_type":kind,"page_url":page});
+            assert_eq!(
+                search_submission(&form, page, dest, &json!([]), &json!([post, get.clone()])),
+                None
+            );
+        }
+        let telemetry = json!({"seq":2,"url":"https://en.wikipedia.org/telemetry","method":"POST","resource_type":"Fetch","page_url":dest});
+        assert!(
+            search_submission(&form, page, dest, &json!([]), &json!([get, telemetry])).is_some()
+        );
+    }
     #[test]
     fn response_shape_expansion_is_bounded_before_serialization() {
         let mut value = json!(1);

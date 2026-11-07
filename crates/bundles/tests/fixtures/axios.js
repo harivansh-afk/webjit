@@ -1,0 +1,1 @@
+const root='/api/v2',api=axios.create({baseURL:'https://app.example'+root});function load(id){return api.get('/products/'+id)}api.post('/products',{name:'new'});const edge=ky.create({prefixUrl:'/api/v3'});edge.get('offers');$http({method:'GET',url:'/api/stock'});const xhr=new XMLHttpRequest;xhr.open('GET','/api/xhr');

@@ -18,6 +18,7 @@ impl Executor {
             sdk_responses: HashMap::new(),
             sdk_calls: 0,
             sdk_events: Vec::new(),
+            fetch_records: Vec::new(),
             sdk_warnings: Vec::new(),
             navigation_policy: None,
             transition_observer: None,
@@ -33,6 +34,7 @@ impl Executor {
             read_tree: None,
             scroll_action: None,
             reveal_target: None,
+            prepare_target: None,
             evidence_log: Vec::new(),
             action_outcomes: Vec::new(),
             pending_action_error: None,
@@ -118,6 +120,23 @@ impl Executor {
         self.failure_target = None;
     }
     /// Present only after automatic grounding against this run's observations.
+    /// A successful, complete fetch can ground an answer independently of page chrome.
+    pub fn fetch_grounded_answer(&self, answer: &str) -> bool {
+        let bodies: Vec<_> = self
+            .evidence_log
+            .iter()
+            .filter(|o| {
+                o["kind"] == "fetch"
+                    && o["completeness"]["complete"] == true
+                    && o["status"]
+                        .as_u64()
+                        .is_some_and(|s| (200..300).contains(&s))
+            })
+            .filter_map(|o| o["text"].as_str().map(str::to_owned))
+            .collect();
+        !bodies.is_empty() && crate::grounding::unverified(answer, "", &bodies, &[]).is_empty()
+    }
+
     pub fn proof_summary(&self) -> Option<&std::collections::BTreeMap<String, String>> {
         self.proof_summary.as_ref()
     }
@@ -219,7 +238,9 @@ impl Executor {
                 .or_else(|| id.and_then(|id| self.canon.get(&id)))
             {
                 let mut value = format!("{} {}", target.role, webjit_core::quote(&target.name));
-                if target.index > 0 {
+                // A ref selected a specific match, including the first. Keep
+                // that choice explicit; unique label repairs remain unindexed.
+                if target.index > 0 || id.is_some() {
                     value.push_str(&format!(" @{}", target.index + 1));
                 }
                 source.replace_range(range, &serde_json::to_string(&value).unwrap());

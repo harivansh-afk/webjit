@@ -100,6 +100,29 @@ impl Executor {
                             boolean(args, 4, "allow_write", false)?,
                         ))
                         .await?;
+                    if !write
+                        && method.eq_ignore_ascii_case("GET")
+                        && response["truncated"] != true
+                        && response["encoding_errors"] != true
+                        && (200..300).contains(&response["status"].as_u64().unwrap_or(0))
+                        && (response["body"].is_object() || response["body"].is_array())
+                    {
+                        let page_url = self.env(surface.url()).await?;
+                        if page_url == "about:blank"
+                            || url::Url::parse(&page_url)
+                                .is_ok_and(|p| p.origin() == fetch_url.origin())
+                        {
+                            let record = serde_json::json!({
+                                "origin":fetch_url.origin().ascii_serialization(), "page_url":page_url,
+                                "task":self.task, "program_fetch":true,
+                                "request":{"url":fetch_url.as_str(),"method":"GET","transport":"process","resource_type":"Fetch","headers":{},"post_data":null},
+                                "response":{"status":response["status"],"mime":"application/json","body":response["body"].to_string(),"headers":{}},
+                                "action":{"kind":"fetch"}
+                            });
+                            self.host_budget.json(&record)?;
+                            self.fetch_records.push(record);
+                        }
+                    }
                     if let Some(key) = contract {
                         self.after_write(key, if response["status"].as_u64().is_some() && response["truncated"] != true {
                             serde_json::json!({"status":response["status"],"shape":write_contract::shape(&response["body"], &self.host_budget)?})

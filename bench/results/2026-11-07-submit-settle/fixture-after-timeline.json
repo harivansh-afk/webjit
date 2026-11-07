@@ -1,0 +1,509 @@
+{
+  "build": "Fixed loader-scoped settle",
+  "events": [
+    {
+      "at_s": 0.0021,
+      "event": "Runtime.executionContextCreated",
+      "params": {
+        "context": {
+          "id": 2,
+          "origin": "://",
+          "name": "",
+          "uniqueId": "358107849681590516.-4063113577559467132",
+          "auxData": {
+            "isDefault": true,
+            "type": "default",
+            "frameId": "FD3626F4B45A066DDA6F2E8AA3FD7916"
+          }
+        }
+      }
+    },
+    {
+      "at_s": 0.0538,
+      "event": "Page.frameStartedNavigating",
+      "params": {
+        "frameId": "FD3626F4B45A066DDA6F2E8AA3FD7916",
+        "url": "http://127.0.0.1:40971/submit_navigation/index.html?destination=http://127.0.0.1:36429/submit_navigation/article.html",
+        "loaderId": "939A0FF6775675C342910347EB35E260",
+        "navigationType": "differentDocument"
+      }
+    },
+    {
+      "at_s": 0.0556,
+      "event": "Network.requestWillBeSent",
+      "requestId": "939A0FF6775675C342910347EB35E260",
+      "type": "Document",
+      "frameId": "FD3626F4B45A066DDA6F2E8AA3FD7916",
+      "loaderId": "939A0FF6775675C342910347EB35E260",
+      "url": "http://127.0.0.1:40971/submit_navigation/index.html?destination=http://127.0.0.1:36429/submit_navigation/article.html"
+    },
+    {
+      "at_s": 0.0602,
+      "event": "Runtime.executionContextsCleared",
+      "params": {}
+    },
+    {
+      "at_s": 0.0642,
+      "event": "Runtime.executionContextsCleared",
+      "params": {}
+    },
+    {
+      "at_s": 0.0642,
+      "event": "Page.frameNavigated",
+      "params": {
+        "frame": {
+          "id": "FD3626F4B45A066DDA6F2E8AA3FD7916",
+          "loaderId": "939A0FF6775675C342910347EB35E260",
+          "url": "http://127.0.0.1:40971/submit_navigation/index.html?destination=http://127.0.0.1:36429/submit_navigation/article.html",
+          "domainAndRegistry": "",
+          "securityOrigin": "http://127.0.0.1:40971",
+          "securityOriginDetails": {
+            "isLocalhost": true
+          },
+          "mimeType": "text/html",
+          "adFrameStatus": {
+            "adFrameType": "none"
+          },
+          "secureContextType": "SecureLocalhost",
+          "crossOriginIsolatedContextType": "NotIsolated",
+          "gatedAPIFeatures": []
+        },
+        "type": "Navigation"
+      }
+    },
+    {
+      "at_s": 0.0722,
+      "event": "Runtime.executionContextCreated",
+      "params": {
+        "context": {
+          "id": 3,
+          "origin": "http://127.0.0.1:40971",
+          "name": "",
+          "uniqueId": "3835461218415255077.179951138670421692",
+          "auxData": {
+            "isDefault": true,
+            "type": "default",
+            "frameId": "FD3626F4B45A066DDA6F2E8AA3FD7916"
+          }
+        }
+      }
+    },
+    {
+      "at_s": 0.0738,
+      "event": "Network.loadingFinished",
+      "requestId": "939A0FF6775675C342910347EB35E260"
+    },
+    {
+      "at_s": 0.0791,
+      "event": "Page.domContentEventFired",
+      "params": {
+        "timestamp": 1618065.658422
+      }
+    },
+    {
+      "at_s": 0.0796,
+      "event": "Page.frameStoppedLoading",
+      "params": {
+        "frameId": "FD3626F4B45A066DDA6F2E8AA3FD7916"
+      }
+    },
+    {
+      "at_s": 0.0821,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1185850.2",
+      "type": "Other",
+      "frameId": "FD3626F4B45A066DDA6F2E8AA3FD7916",
+      "loaderId": "939A0FF6775675C342910347EB35E260",
+      "url": "http://127.0.0.1:40971/favicon.ico"
+    },
+    {
+      "at_s": 0.0846,
+      "event": "Network.loadingFinished",
+      "requestId": "1185850.2"
+    },
+    {
+      "at_s": 0.3745,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1185850.3",
+      "type": "XHR",
+      "frameId": "FD3626F4B45A066DDA6F2E8AA3FD7916",
+      "loaderId": "939A0FF6775675C342910347EB35E260",
+      "url": "http://127.0.0.1:40971/long_poll/never"
+    },
+    {
+      "at_s": 0.9073,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1185850.4",
+      "type": "Script",
+      "frameId": "FD3626F4B45A066DDA6F2E8AA3FD7916",
+      "loaderId": "939A0FF6775675C342910347EB35E260",
+      "url": "http://127.0.0.1:40971/submit_navigation/suggestions.js"
+    },
+    {
+      "at_s": 0.9095,
+      "event": "Page.frameStartedNavigating",
+      "params": {
+        "frameId": "FD3626F4B45A066DDA6F2E8AA3FD7916",
+        "url": "http://127.0.0.1:36429/submit_navigation/article.html?search=Aardvark&pending=true",
+        "loaderId": "41340B15DA9F6FE5A4B7B1E451B5542C",
+        "navigationType": "differentDocument"
+      }
+    },
+    {
+      "at_s": 0.9129,
+      "event": "Network.requestWillBeSent",
+      "requestId": "41340B15DA9F6FE5A4B7B1E451B5542C",
+      "type": "Document",
+      "frameId": "FD3626F4B45A066DDA6F2E8AA3FD7916",
+      "loaderId": "41340B15DA9F6FE5A4B7B1E451B5542C",
+      "url": "http://127.0.0.1:36429/submit_navigation/article.html?search=Aardvark&pending=true"
+    },
+    {
+      "at_s": 0.9205,
+      "event": "Runtime.executionContextsCleared",
+      "params": {}
+    },
+    {
+      "at_s": 0.9223,
+      "event": "Runtime.executionContextsCleared",
+      "params": {}
+    },
+    {
+      "at_s": 0.9225,
+      "event": "Page.frameNavigated",
+      "params": {
+        "frame": {
+          "id": "FD3626F4B45A066DDA6F2E8AA3FD7916",
+          "loaderId": "41340B15DA9F6FE5A4B7B1E451B5542C",
+          "url": "http://127.0.0.1:36429/submit_navigation/article.html?search=Aardvark&pending=true",
+          "domainAndRegistry": "",
+          "securityOrigin": "http://127.0.0.1:36429",
+          "securityOriginDetails": {
+            "isLocalhost": true
+          },
+          "mimeType": "text/html",
+          "adFrameStatus": {
+            "adFrameType": "none"
+          },
+          "secureContextType": "SecureLocalhost",
+          "crossOriginIsolatedContextType": "NotIsolated",
+          "gatedAPIFeatures": []
+        },
+        "type": "Navigation"
+      }
+    },
+    {
+      "at_s": 0.9323,
+      "event": "Runtime.executionContextCreated",
+      "params": {
+        "context": {
+          "id": 4,
+          "origin": "http://127.0.0.1:36429",
+          "name": "",
+          "uniqueId": "6016752919028146751.1791537806533364914",
+          "auxData": {
+            "isDefault": true,
+            "type": "default",
+            "frameId": "FD3626F4B45A066DDA6F2E8AA3FD7916"
+          }
+        }
+      }
+    },
+    {
+      "at_s": 0.9335,
+      "event": "Network.loadingFinished",
+      "requestId": "41340B15DA9F6FE5A4B7B1E451B5542C"
+    },
+    {
+      "at_s": 0.9371,
+      "event": "Page.domContentEventFired",
+      "params": {
+        "timestamp": 1618066.515803
+      }
+    },
+    {
+      "at_s": 0.9378,
+      "event": "Page.frameStoppedLoading",
+      "params": {
+        "frameId": "FD3626F4B45A066DDA6F2E8AA3FD7916"
+      }
+    },
+    {
+      "at_s": 0.9437,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1185850.6",
+      "type": "Other",
+      "frameId": "FD3626F4B45A066DDA6F2E8AA3FD7916",
+      "loaderId": "41340B15DA9F6FE5A4B7B1E451B5542C",
+      "url": "http://127.0.0.1:36429/favicon.ico"
+    },
+    {
+      "at_s": 0.9523,
+      "event": "Network.loadingFinished",
+      "requestId": "1185850.6"
+    }
+  ],
+  "samples": [
+    {
+      "at_s": 0.0134,
+      "state": {
+        "url": "about:blank",
+        "state": "complete",
+        "now": 244.09999990463257,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 232.10000014305115,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.1151,
+      "state": {
+        "url": "http://127.0.0.1:40971/submit_navigation/index.html?destination=http://127.0.0.1:36429/submit_navigation/article.html",
+        "state": "complete",
+        "now": 62.40000009536743,
+        "pending": 0,
+        "requests": [],
+        "reason": "dom-quiescence",
+        "ready": false,
+        "version": 5,
+        "certified": -1,
+        "age": 40.5,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.2194,
+      "state": {
+        "url": "http://127.0.0.1:40971/submit_navigation/index.html?destination=http://127.0.0.1:36429/submit_navigation/article.html",
+        "state": "complete",
+        "now": 166.59999990463257,
+        "pending": 0,
+        "requests": [],
+        "reason": "dom-quiescence",
+        "ready": false,
+        "version": 5,
+        "certified": -1,
+        "age": 144.69999980926514,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.321,
+      "state": {
+        "url": "http://127.0.0.1:40971/submit_navigation/index.html?destination=http://127.0.0.1:36429/submit_navigation/article.html",
+        "state": "complete",
+        "now": 268.09999990463257,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 5,
+        "certified": 5,
+        "age": 246.29999995231628,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.4226,
+      "state": {
+        "url": "http://127.0.0.1:40971/submit_navigation/index.html?destination=http://127.0.0.1:36429/submit_navigation/article.html",
+        "state": "complete",
+        "now": 369.7000000476837,
+        "pending": 1,
+        "requests": [
+          [
+            1,
+            {
+              "url": "/long_poll/never",
+              "expire": 8
+            }
+          ]
+        ],
+        "reason": "requests:/long_poll/never",
+        "ready": false,
+        "version": 8,
+        "certified": 5,
+        "age": 44.200000047683716,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.5242,
+      "state": {
+        "url": "http://127.0.0.1:40971/submit_navigation/index.html?destination=http://127.0.0.1:36429/submit_navigation/article.html",
+        "state": "complete",
+        "now": 471.40000009536743,
+        "pending": 1,
+        "requests": [
+          [
+            1,
+            {
+              "url": "/long_poll/never",
+              "expire": 8
+            }
+          ]
+        ],
+        "reason": "requests:/long_poll/never",
+        "ready": false,
+        "version": 8,
+        "certified": 5,
+        "age": 145.90000009536743,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.6305,
+      "state": {
+        "url": "http://127.0.0.1:40971/submit_navigation/index.html?destination=http://127.0.0.1:36429/submit_navigation/article.html",
+        "state": "complete",
+        "now": 575.5999999046326,
+        "pending": 1,
+        "requests": [
+          [
+            1,
+            {
+              "url": "/long_poll/never",
+              "expire": 8
+            }
+          ]
+        ],
+        "reason": "requests:/long_poll/never",
+        "ready": false,
+        "version": 8,
+        "certified": 5,
+        "age": 250.10000014305115,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.7339,
+      "state": {
+        "url": "http://127.0.0.1:40971/submit_navigation/index.html?destination=http://127.0.0.1:36429/submit_navigation/article.html",
+        "state": "complete",
+        "now": 681.0999999046326,
+        "pending": 1,
+        "requests": [
+          [
+            1,
+            {
+              "url": "/long_poll/never",
+              "expire": 8
+            }
+          ]
+        ],
+        "reason": "requests:/long_poll/never",
+        "ready": false,
+        "version": 8,
+        "certified": 5,
+        "age": 355.5,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.8352,
+      "state": {
+        "url": "http://127.0.0.1:40971/submit_navigation/index.html?destination=http://127.0.0.1:36429/submit_navigation/article.html",
+        "state": "complete",
+        "now": 782.5,
+        "pending": 1,
+        "requests": [
+          [
+            1,
+            {
+              "url": "/long_poll/never",
+              "expire": 8
+            }
+          ]
+        ],
+        "reason": "requests:/long_poll/never",
+        "ready": false,
+        "version": 8,
+        "certified": 5,
+        "age": 456.90000009536743,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.9434,
+      "state": {
+        "url": "http://127.0.0.1:36429/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 35,
+        "pending": 0,
+        "requests": [],
+        "reason": "dom-quiescence",
+        "ready": false,
+        "version": 3,
+        "certified": -1,
+        "age": 12.800000190734863,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.0472,
+      "state": {
+        "url": "http://127.0.0.1:36429/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 140.09999990463257,
+        "pending": 0,
+        "requests": [],
+        "reason": "dom-quiescence",
+        "ready": false,
+        "version": 3,
+        "certified": -1,
+        "age": 117.70000004768372,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.1496,
+      "state": {
+        "url": "http://127.0.0.1:36429/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 243.20000004768372,
+        "pending": 0,
+        "requests": [],
+        "reason": "dom-quiescence",
+        "ready": false,
+        "version": 4,
+        "certified": 3,
+        "age": 26.90000009536743,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.2512,
+      "state": {
+        "url": "http://127.0.0.1:36429/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 344.7000000476837,
+        "pending": 0,
+        "requests": [],
+        "reason": "dom-quiescence",
+        "ready": false,
+        "version": 4,
+        "certified": 3,
+        "age": 128.40000009536743,
+        "paragraphs": 0
+      },
+      "error": null
+    }
+  ]
+}

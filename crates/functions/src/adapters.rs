@@ -76,7 +76,7 @@ fn base(
         source_weight: 1.0,
     }
 }
-/// Recorded endpoint JSON, as stored in endpoints.json. Names never use URL paths.
+/// Recorded endpoint JSON. Program fetches retain their task/resource compiler name.
 pub fn from_endpoint(endpoint: &Value) -> Result<Function> {
     ensure!(
         endpoint.is_object(),
@@ -90,16 +90,27 @@ pub fn from_endpoint(endpoint: &Value) -> Result<Function> {
         .get("response_schema")
         .filter(|v| v.is_object())
         .context("endpoint lacks response_schema; recompile the recording")?;
-    let (path, row_schema) = webjit_jit::generate::row_shape(schema);
+    let (path, row_schema) = webjit_jit::generate::endpoint_row_shape(endpoint);
+    let op = endpoint["graphql"]["operationName"]
+        .as_str()
+        .or(endpoint["operation"].as_str())
+        .filter(|op| !op.trim().is_empty());
     let keys = fields(&row_schema);
-    let name = snake(&format!(
-        "get_{}",
-        if keys.is_empty() {
-            "value".into()
-        } else {
-            keys.iter().take(4).cloned().collect::<Vec<_>>().join("_")
-        }
-    ));
+    let op = endpoint["program_fetch"]
+        .as_bool()
+        .filter(|b| *b)
+        .and_then(|_| endpoint["function"].as_str())
+        .or(op);
+    let name = snake(&op.map(str::to_owned).unwrap_or_else(|| {
+        format!(
+            "get_{}",
+            if keys.is_empty() {
+                "value".into()
+            } else {
+                keys.iter().take(4).cloned().collect::<Vec<_>>().join("_")
+            }
+        )
+    }));
     let task = endpoint["task"].as_str().unwrap_or_default().to_owned();
     let returns = if row_schema["type"] == "object" || !path.is_empty() || schema["type"] == "array"
     {
@@ -334,10 +345,12 @@ pub fn from_program(
         && !f.contract.write_kinds.contains(&WriteKind::Unknown)
         && (f.contract.write_kinds.is_empty()
             || (!f.contract.post_effect.is_empty()
-                && f.contract
-                    .post_effect
-                    .iter()
-                    .all(|effect| effect["identity"].is_string() && !effect["effect"].is_null())));
+                && f.contract.post_effect.iter().all(|effect| {
+                    (effect["identity"].is_string()
+                        || effect["identity"].is_object()
+                        || effect["identity"].is_array())
+                        && !effect["effect"].is_null()
+                })));
     f.page_types = evidence.page_types.clone();
     if let Some(result) = evidence
         .result

@@ -14,6 +14,7 @@ struct Page {
     drift: AtomicUsize,
     submitted: AtomicUsize,
     inert: AtomicUsize,
+    focused: AtomicUsize,
     action_error: std::sync::Mutex<Option<&'static str>>,
     message: std::sync::Mutex<String>,
 }
@@ -24,11 +25,21 @@ impl Surface for Page {
             url: "https://example.test/".into(),
             root: webjit_core::Node {
                 role: "document".into(),
+                states: if self.focused.load(Ordering::SeqCst) > 0 {
+                    vec!["focused".into()]
+                } else {
+                    vec![]
+                },
                 children: vec![
                     webjit_core::Node {
                         r#ref: 3,
                         role: "textbox".into(),
                         name: "Message".into(),
+                        states: if self.focused.load(Ordering::SeqCst) > 0 {
+                            vec!["focused".into()]
+                        } else {
+                            vec![]
+                        },
                         value: Some(self.message.lock().unwrap().clone()),
                         ..Default::default()
                     },
@@ -42,7 +53,11 @@ impl Surface for Page {
                         r#ref: 2,
                         role: "main".into(),
                         name: if self.submitted.load(Ordering::SeqCst) == 0 {
-                            "Ready"
+                            if self.drift.load(Ordering::SeqCst) == 0 {
+                                "Ready"
+                            } else {
+                                "New unrelated announcement"
+                            }
                         } else {
                             "Submitted"
                         }
@@ -115,8 +130,23 @@ impl Surface for Page {
     async fn select(&self, _: Ref, _: &str) -> Result<Effect, SurfaceError> {
         unreachable!()
     }
-    async fn key(&self, _: &str) -> Result<Effect, SurfaceError> {
-        unreachable!()
+    async fn form_identity(&self, target: Ref) -> Result<Value, SurfaceError> {
+        if self.focused.load(Ordering::SeqCst) > 0 {
+            assert_eq!(
+                target, 3,
+                "Enter must bind the focused control, not the document"
+            );
+        }
+        Ok(Value::Null)
+    }
+    async fn key(&self, key: &str) -> Result<Effect, SurfaceError> {
+        assert_eq!(key, "Enter");
+        assert_eq!(self.focused.load(Ordering::SeqCst), 1);
+        self.submitted.store(1, Ordering::SeqCst);
+        Ok(Effect {
+            dom_mutated: true,
+            ..Default::default()
+        })
     }
     async fn scroll(&self, _: i64) -> Result<(), SurfaceError> {
         unreachable!()
@@ -567,4 +597,43 @@ async fn large_peer_errors_are_bounded_after_a_single_dispatch() {
         webjit_program::FailureClass::Budget
     );
     assert!(result.replay_prefix.is_none());
+}
+
+#[tokio::test]
+async fn stable_fill_contract_survives_unrelated_page_content() {
+    let page = Arc::new(Page::default());
+    let source = "fill('textbox Message', 'Hello')\ndone(read('textbox Message'))";
+    let proof = recorded(page.clone(), source).await;
+    *page.message.lock().unwrap() = String::new();
+    page.drift.store(1, Ordering::SeqCst);
+    let mut replay = Executor::new(page.clone())
+        .with_sdk(None)
+        .with_write_contracts(&proof);
+    let outcome = replay.run_python(source).await;
+    assert_eq!(outcome.status, Status::Done, "{}", outcome.reason);
+    assert!(replay.action_outcomes.iter().any(|r| r["checked"] == true));
+    *page.message.lock().unwrap() = String::new();
+    let outcome = Executor::new(page.clone())
+        .with_sdk(None)
+        .with_write_contracts(&proof)
+        .run_python(&source.replace("Hello", "Different request"))
+        .await;
+    assert_eq!(outcome.status, Status::Deopt);
+    assert_eq!(
+        page.writes.load(Ordering::SeqCst),
+        2,
+        "unbound changed request must not dispatch"
+    );
+}
+
+#[tokio::test]
+async fn enter_contract_uses_focused_control_when_document_is_also_focused() {
+    let page = Arc::new(Page::default());
+    page.focused.store(1, Ordering::SeqCst);
+    let result = Executor::new(page.clone())
+        .with_sdk(None)
+        .run_python("key('Enter')\ndone(read('main'))")
+        .await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    assert_eq!(page.submitted.load(Ordering::SeqCst), 1);
 }

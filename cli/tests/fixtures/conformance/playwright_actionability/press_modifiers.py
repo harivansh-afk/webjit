@@ -1,0 +1,7 @@
+navigate('{{base}}/playwright_actionability/press_modifiers.html')
+fill('textbox Message', 'seed')
+press('Control+Shift+K')
+expect_text('MODIFIED')
+press('k')
+expect_text('RELEASED')
+done(read('paragraph'))

@@ -119,7 +119,7 @@ fn endpoint_rows_must_contribute_and_working_page_tier_is_remembered() {
     )
     .unwrap();
     run.cli(&["do", file.to_str().unwrap(), "--task", &task]);
-    let cold = run.cli(&["look", &url, "--task", &task]);
+    let cold = run.cli(&["look", &url]);
     assert!(
         cold["text"].as_str().unwrap().contains("functions: none"),
         "{cold}"
@@ -137,7 +137,7 @@ fn endpoint_rows_must_contribute_and_working_page_tier_is_remembered() {
             .contains("FUNCTION-ROW-17"),
         "{answered}"
     );
-    let hint = run.cli(&["look", &url, "--task", &task]);
+    let hint = run.cli(&["look", &url]);
     assert!(
         hint["text"].as_str().unwrap().contains("get_price_title("),
         "{hint}"

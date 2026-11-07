@@ -1,0 +1,690 @@
+{
+  "tasks": [
+    {
+      "id": "005be9dd91c95669d6ddde9ae667125c",
+      "task_id": "005be9dd91c95669d6ddde9ae667125c",
+      "goal": "Go to https://www.qatarairways.com/ and Find the weight of baggage allowance for economy class on Qatar Airways.",
+      "website": "https://www.qatarairways.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "0632e496d37badee0350dad358f047c5",
+      "task_id": "0632e496d37badee0350dad358f047c5",
+      "goal": "Go to https://cookpad.com/ and Browse recipes for gluten-free chocolate chip cookies that can be made without nuts.",
+      "website": "https://cookpad.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "16200f51d63f0a47a58fa17acd49e368",
+      "task_id": "16200f51d63f0a47a58fa17acd49e368",
+      "goal": "Go to https://cookpad.com/ and Find a recipe that includes eggplant and mushrooms.",
+      "website": "https://cookpad.com/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "180ed2ec377ef3a4af9035a21522091a",
+      "task_id": "180ed2ec377ef3a4af9035a21522091a",
+      "goal": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.",
+      "website": "https://umich.edu/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "1fc28d91d25ccd1c6ba268101326a654",
+      "task_id": "1fc28d91d25ccd1c6ba268101326a654",
+      "goal": "Go to https://www.google.com/finance/ and Find the 5-day price chart for Bitcoin.",
+      "website": "https://www.google.com/finance/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "20a460a8fe1971b84411c5b1e6ac4186",
+      "task_id": "20a460a8fe1971b84411c5b1e6ac4186",
+      "goal": "Go to https://www.stubhub.com/ and Show theatre events for Las Vegas and select one.",
+      "website": "https://www.stubhub.com/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "2207bb4f21786690cfed20b37253fb8b",
+      "task_id": "2207bb4f21786690cfed20b37253fb8b",
+      "goal": "Go to https://www.theweathernetwork.com/ and Check the current wind speed in Calgary, Alberta.",
+      "website": "https://www.theweathernetwork.com/",
+      "level": "easy",
+      "reference_length": 2
+    },
+    {
+      "id": "23204728192da9f73197a613d9681c18",
+      "task_id": "23204728192da9f73197a613d9681c18",
+      "goal": "Go to https://www.mayoclinic.org/ and What are the Symptoms and causes of fever?",
+      "website": "https://www.mayoclinic.org/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "246d654fab7c31d9651007e39e75f74f",
+      "task_id": "246d654fab7c31d9651007e39e75f74f",
+      "goal": "Go to https://www.recreation.gov/ and Open the most helpful 5-star reviews of Alpine Ridge.",
+      "website": "https://www.recreation.gov/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "2532fd402d3c741b79894e6ff2269f53",
+      "task_id": "2532fd402d3c741b79894e6ff2269f53",
+      "goal": "Go to https://www.thumbtack.com/ and find electricians near 10203.",
+      "website": "https://www.thumbtack.com/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "26810ed9c123a62992e3eed31db3c5ee",
+      "task_id": "26810ed9c123a62992e3eed31db3c5ee",
+      "goal": "Go to https://www.accuweather.com/ and Show daily weather for New York City.",
+      "website": "https://www.accuweather.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "26a0e5c21c145dd8448aa92f35bec5ea",
+      "task_id": "26a0e5c21c145dd8448aa92f35bec5ea",
+      "goal": "Go to https://www.healthgrades.com/ and Browse optometrists who offer telehealth services in Columbus, OH.",
+      "website": "https://www.healthgrades.com/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "271b36efd4346721b5542488ff997042",
+      "task_id": "271b36efd4346721b5542488ff997042",
+      "goal": "Go to https://www.bestbuy.com/ and Browse 8K Samsung TVs that are open box.",
+      "website": "https://www.bestbuy.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "29526b17a32485742b5ab63507e99417",
+      "task_id": "29526b17a32485742b5ab63507e99417",
+      "goal": "Go to https://www.drugs.com/ and Browse Humira dosage information.",
+      "website": "https://www.drugs.com/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "29b7372d5a3884a2ba831af2d117af3c",
+      "task_id": "29b7372d5a3884a2ba831af2d117af3c",
+      "goal": "Go to https://www.google.com/finance/ and Browse the first top news of Microsoft stock on Google Finance.",
+      "website": "https://www.google.com/finance/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "34992feb69eb8e788faa06868b365c49",
+      "task_id": "34992feb69eb8e788faa06868b365c49",
+      "goal": "Go to https://www.dmv.virginia.gov/ and Submit a request for vehicle registration renewal with title number X123456 and last 4 digits of VIN is 1234.",
+      "website": "https://www.dmv.virginia.gov/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "34ccd15a8ea8fd3895af83f5ccf62369",
+      "task_id": "34ccd15a8ea8fd3895af83f5ccf62369",
+      "goal": "Go to https://us.megabus.com/ and Find out what to do when I lose an item on a bus on us.megabus.",
+      "website": "https://us.megabus.com/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "3621b099326c7aebd2e2dac6be3b52d1",
+      "task_id": "3621b099326c7aebd2e2dac6be3b52d1",
+      "goal": "Go to https://www.nvidia.com/ and Open the profile page of the leader of the Nvidia Learning and Perception Lab.",
+      "website": "https://www.nvidia.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "3dca7cbe7d086619d837ff9f5312cebc",
+      "task_id": "3dca7cbe7d086619d837ff9f5312cebc",
+      "goal": "Go to https://us.shein.com/ and Can you show me products under the category path 'Automotive' -> 'Car Jack', with an additional filter for the color pink?",
+      "website": "https://us.shein.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "3ec0f6138d37fadcb989347a6088ec45",
+      "task_id": "3ec0f6138d37fadcb989347a6088ec45",
+      "goal": "Go to https://www.bbb.org/ and Open the page to learn more about how to get accredited.",
+      "website": "https://www.bbb.org/",
+      "level": "easy",
+      "reference_length": 2
+    },
+    {
+      "id": "3f312ae3efc3c3e90ababe050dd4e7ae",
+      "task_id": "3f312ae3efc3c3e90ababe050dd4e7ae",
+      "goal": "Go to https://www.nfl.com/ and Find the current NFL standings for the AFC East division on NFL.com and go to the page on which team is in first place.",
+      "website": "https://www.nfl.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "4091bdd3fa64a5b0d912bc08eaf9c824",
+      "task_id": "4091bdd3fa64a5b0d912bc08eaf9c824",
+      "goal": "Go to https://new.mta.info/ and Find the list of neighborhood maps for Brooklyn on new.mta.info.",
+      "website": "https://new.mta.info/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "461ab9b0c7b20ac5f912704480979c65",
+      "task_id": "461ab9b0c7b20ac5f912704480979c65",
+      "goal": "Go to https://www.nyse.com/ and Find the NYSE Rule 605 Market Center Files data for July 2024.",
+      "website": "https://www.nyse.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "47186fac8e7c7277af01144644eb4e0b",
+      "task_id": "47186fac8e7c7277af01144644eb4e0b",
+      "goal": "Go to https://www.parkers.co.uk/ and What is the ownership cost of the first car in the list \"top buys 2025\"?",
+      "website": "https://www.parkers.co.uk/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "47b93b9e649eadeb8d96a6e3df715c2d",
+      "task_id": "47b93b9e649eadeb8d96a6e3df715c2d",
+      "goal": "Go to https://www.mayoclinic.org/ and Show me Diagnoses & Treatment for Female infertility.",
+      "website": "https://www.mayoclinic.org/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "4c572a627b53b0f9a734ab37f21819b8",
+      "task_id": "4c572a627b53b0f9a734ab37f21819b8",
+      "goal": "Go to https://craigslist.org/ and Browse apartments with at least 2 bedrooms and 2 bathrooms and a max price of $4000 per month.",
+      "website": "https://craigslist.org/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "4e0f5561a76478da87995dee00b09572",
+      "task_id": "4e0f5561a76478da87995dee00b09572",
+      "goal": "Go to https://www.accuweather.com/ and Show me the monthly weather forecast for Florida City.",
+      "website": "https://www.accuweather.com/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "4e3f6a538cc1f7321cfc50260db9545d",
+      "task_id": "4e3f6a538cc1f7321cfc50260db9545d",
+      "goal": "Go to https://www.theweathernetwork.com/ and Look up the current temperature for zip code 10019.",
+      "website": "https://www.theweathernetwork.com/",
+      "level": "easy",
+      "reference_length": 2
+    },
+    {
+      "id": "4f903626f632586fe4728d6664947bab",
+      "task_id": "4f903626f632586fe4728d6664947bab",
+      "goal": "Go to https://www.justice.gov/ and Find press releases by the antitrust division in 2022.",
+      "website": "https://www.justice.gov/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "52efbab520734ef9bf7c09ba0f62cdc8",
+      "task_id": "52efbab520734ef9bf7c09ba0f62cdc8",
+      "goal": "Go to https://www.recreation.gov/ and Find the app for iOS.",
+      "website": "https://www.recreation.gov/",
+      "level": "easy",
+      "reference_length": 2
+    },
+    {
+      "id": "561693d6eec7bbfba3fefe9e4b26decb",
+      "task_id": "561693d6eec7bbfba3fefe9e4b26decb",
+      "goal": "Go to https://www.marriott.com/ and Browse Marriott Bonvoy credit cards on Marriott.",
+      "website": "https://www.marriott.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "5c00e9561eae94789443f405525a5869",
+      "task_id": "5c00e9561eae94789443f405525a5869",
+      "goal": "Go to https://www.healthline.com/ and Find the recommended dosage for Vivitrol.",
+      "website": "https://www.healthline.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "5e1b8254c123c80178cc28e0afdb14f0",
+      "task_id": "5e1b8254c123c80178cc28e0afdb14f0",
+      "goal": "Go to https://seatgeek.com/ and Find a help page about buying tickets on seatgeek.",
+      "website": "https://seatgeek.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "627f7a18d85f29a687234f1ade4585c2",
+      "task_id": "627f7a18d85f29a687234f1ade4585c2",
+      "goal": "Go to https://www.nba.com/ and Find the current league leader in total blocked shots.",
+      "website": "https://www.nba.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "662ae0f2d3ac851dbcdd245f908277e3",
+      "task_id": "662ae0f2d3ac851dbcdd245f908277e3",
+      "goal": "Go to https://wanderlog.com/ and What is the second stop among the best stops along the road trip from Yellowstone National Park to Las Vegas?",
+      "website": "https://wanderlog.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "6b5be1764692d1dc8f17dc4375b2daa8",
+      "task_id": "6b5be1764692d1dc8f17dc4375b2daa8",
+      "goal": "Go to https://finance.yahoo.com/ and Show me historical data for EUR/USD.",
+      "website": "https://finance.yahoo.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "6db4a0e346976f2729ba9afcd3208941",
+      "task_id": "6db4a0e346976f2729ba9afcd3208941",
+      "goal": "Go to https://www.fedex.com/en-us/home.html and Look up tracking information for shipment #3023858502.",
+      "website": "https://www.fedex.com/en-us/home.html",
+      "level": "easy",
+      "reference_length": 2
+    },
+    {
+      "id": "73d08420706ae205a9c5be28b6d4e80f",
+      "task_id": "73d08420706ae205a9c5be28b6d4e80f",
+      "goal": "Go to https://www.recreation.gov/ and Show me the rules and cancellation for Alley Spring.",
+      "website": "https://www.recreation.gov/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "75a1b5dcd2c28508a971d98d51fe5767",
+      "task_id": "75a1b5dcd2c28508a971d98d51fe5767",
+      "goal": "Go to https://www.allrecipes.com/ and Open the reviews of a recipe with beef sirloin.",
+      "website": "https://www.allrecipes.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "783ce6a3499fa7cf25bc12f8f0ecbbbb",
+      "task_id": "783ce6a3499fa7cf25bc12f8f0ecbbbb",
+      "goal": "Go to https://www.mayoclinic.org/ and Find Florida internship programs in the Mayo Clinic College of Medicine and Science.",
+      "website": "https://www.mayoclinic.org/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "7b182a5087347d494b48a29dbc0f1d3e",
+      "task_id": "7b182a5087347d494b48a29dbc0f1d3e",
+      "goal": "Go to https://www.adoptapet.com/ and Find a shelter or rescue group near zip code 90011.",
+      "website": "https://www.adoptapet.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "828c2d98616a9478d5864d847d5a1b28",
+      "task_id": "828c2d98616a9478d5864d847d5a1b28",
+      "goal": "Go to https://www.justice.gov/ and Browse the list of Civil Division forms.",
+      "website": "https://www.justice.gov/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "82eb3bfedd78456a0230b389f4e7a938",
+      "task_id": "82eb3bfedd78456a0230b389f4e7a938",
+      "goal": "Go to https://coinmarketcap.com/ and Open the XRP yearly chart.",
+      "website": "https://coinmarketcap.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "853afd530c72f4b00ffc32ae854efaf8",
+      "task_id": "853afd530c72f4b00ffc32ae854efaf8",
+      "goal": "Go to https://www.accuweather.com/ and Show me the wind flow map for Belo Horizonte.",
+      "website": "https://www.accuweather.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "871e7771cecb989972f138ecc373107b",
+      "task_id": "871e7771cecb989972f138ecc373107b",
+      "goal": "Go to https://www.theweathernetwork.com/ and Find the weather for Vancouver, British Columbia for the next seven days.",
+      "website": "https://www.theweathernetwork.com/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "8f80e64e44e1fada018997b2fe869683",
+      "task_id": "8f80e64e44e1fada018997b2fe869683",
+      "goal": "Go to https://www.reddit.com/ and What are the top posts of all time on Reddit?",
+      "website": "https://www.reddit.com/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "92160852a6bbbc165cee4e14ab0b1d59",
+      "task_id": "92160852a6bbbc165cee4e14ab0b1d59",
+      "goal": "Go to https://www.ups.com/ and Find the shipping cost of a Common medium-sized box in flat-rate shipping and compare it with other parcel services.",
+      "website": "https://www.ups.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "95cad96f2e43f3c0d8efad1331c77c8c",
+      "task_id": "95cad96f2e43f3c0d8efad1331c77c8c",
+      "goal": "Go to https://www.rottentomatoes.com/ and View the list of the Most Popular TV on rotten tomatoes.",
+      "website": "https://www.rottentomatoes.com/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "96afb3c51146b0c2a9c55f039a5ea6d6",
+      "task_id": "96afb3c51146b0c2a9c55f039a5ea6d6",
+      "goal": "Go to https://www.merriam-webster.com/ and Find the most frequent word that rhymes with \"thought\" and has three syllables.",
+      "website": "https://www.merriam-webster.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "9829f3087ab1f9c8eba6b6dd2b831d25",
+      "task_id": "9829f3087ab1f9c8eba6b6dd2b831d25",
+      "goal": "Go to https://www.nba.com/ and Play the latest video from NBA TV.",
+      "website": "https://www.nba.com/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "99daaed9a83c266341d28aa40067d376",
+      "task_id": "99daaed9a83c266341d28aa40067d376",
+      "goal": "Go to https://boardgamegeek.com/ and Find the most popular board game on the 'The Hotness' list that has a rating above 7.5 and is suitable for 2 players.",
+      "website": "https://boardgamegeek.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "9bb63ad0e38d5691a618932a8b31c05a",
+      "task_id": "9bb63ad0e38d5691a618932a8b31c05a",
+      "goal": "Go to https://www.google.com/shopping?udm=28 and Look for reviews of a Nest Hello Video Doorbell and filter by 1-star ratings.",
+      "website": "https://www.google.com/shopping?udm=28",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "9c97bab9c2abfb90a426cbe9addae8d0",
+      "task_id": "9c97bab9c2abfb90a426cbe9addae8d0",
+      "goal": "Go to https://www.macys.com/ and Check the details of order 12345 with email 12345@gmail.com.",
+      "website": "https://www.macys.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "9ef1a8972f375db59c0e6329e11b7939",
+      "task_id": "9ef1a8972f375db59c0e6329e11b7939",
+      "goal": "Go to https://www.landwatch.com/ and Find Farms land in Wilkes County, NC with the lowest price.",
+      "website": "https://www.landwatch.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "9f1cba613830ca1c6a58f9498c06e679",
+      "task_id": "9f1cba613830ca1c6a58f9498c06e679",
+      "goal": "Go to https://www.redfin.com/ and Find a premier real estate agent in St Augustine, FL.",
+      "website": "https://www.redfin.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "a11ecdff735b51372d536c866011af6f",
+      "task_id": "a11ecdff735b51372d536c866011af6f",
+      "goal": "Go to https://www.coursera.org/ and Explore courses related to Psychology.",
+      "website": "https://www.coursera.org/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "a172a5d9ffaf5ef02bd550ec4fe24e6d",
+      "task_id": "a172a5d9ffaf5ef02bd550ec4fe24e6d",
+      "goal": "Go to https://www.drugs.com/ and Browse the natural products database.",
+      "website": "https://www.drugs.com/",
+      "level": "easy",
+      "reference_length": 2
+    },
+    {
+      "id": "a6f0434ce6aff5f9b03681241b03ad82",
+      "task_id": "a6f0434ce6aff5f9b03681241b03ad82",
+      "goal": "Go to https://finance.yahoo.com/ and Find the closing stock price for Tesla on March 17, 2023.",
+      "website": "https://finance.yahoo.com/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "a96fca87a17d792644e736d1d10d3cbe",
+      "task_id": "a96fca87a17d792644e736d1d10d3cbe",
+      "goal": "Go to https://mega.io/ and View the pricing plan for 'Business'. Specifically, we have 100 users. We need a 1PB storage quota and a 50 TB transfer quota.",
+      "website": "https://mega.io/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "ade4c09ad3fdb1607209750924cd232f",
+      "task_id": "ade4c09ad3fdb1607209750924cd232f",
+      "goal": "Go to https://www.flightaware.com/ and Compare available plans for the AeroAPI on Flightaware.",
+      "website": "https://www.flightaware.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "b6d10e9bd19b4009a02dea0e98f4e1ae",
+      "task_id": "b6d10e9bd19b4009a02dea0e98f4e1ae",
+      "goal": "Go to https://www.foxsports.com/ and Check the current standings for MLS on Fox Sports.",
+      "website": "https://www.foxsports.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "bb314cb80f0f8489135cbf59074d11e2",
+      "task_id": "bb314cb80f0f8489135cbf59074d11e2",
+      "goal": "Go to https://iclr.cc/ and Open the page for the first Best Paper Award video recording of talks from ICLR 2016.",
+      "website": "https://iclr.cc/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "bb518416a786fdb9b9bbf0c78515595e",
+      "task_id": "bb518416a786fdb9b9bbf0c78515595e",
+      "goal": "Go to https://www.osu.edu/ and Browse the class schedule of graduate-level computer science courses.",
+      "website": "https://www.osu.edu/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "bbbc243b4f18a7a897f0bc84e11d293f",
+      "task_id": "bbbc243b4f18a7a897f0bc84e11d293f",
+      "goal": "Go to https://www.nba.com/ and Find out how many assists Chris Paul has been averaging in the current season.",
+      "website": "https://www.nba.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "bd1e3770b7181f6fce9c35e18caa9785",
+      "task_id": "bd1e3770b7181f6fce9c35e18caa9785",
+      "goal": "Go to https://craigslist.org/ and Browse service listings for a solar panel installer and hide duplicates.",
+      "website": "https://craigslist.org/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "bf3b311cc8dce16d3de844f4b5875dfd",
+      "task_id": "bf3b311cc8dce16d3de844f4b5875dfd",
+      "goal": "Go to https://www.apple.com/ and Compare Apple watches and  learn more about the ultra version on apple.",
+      "website": "https://www.apple.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "c09721cc937d4dcfb391a0bc2c574b28",
+      "task_id": "c09721cc937d4dcfb391a0bc2c574b28",
+      "goal": "Go to https://www.recreation.gov/ and Find the next available date for Albion Basin.",
+      "website": "https://www.recreation.gov/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "c2153fc053112e89c2f103869c4d6890",
+      "task_id": "c2153fc053112e89c2f103869c4d6890",
+      "goal": "Go to https://www.thumbtack.com/ and Find a house cleaning service in 10001 on a weekly basis.",
+      "website": "https://www.thumbtack.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "c3307a70bb12ebf56cc9ec926b368f15",
+      "task_id": "c3307a70bb12ebf56cc9ec926b368f15",
+      "goal": "Go to https://www.drugs.com/ and Find the interactions between Eulexin and hepatic dysfunction.",
+      "website": "https://www.drugs.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "c521933dad9c0ef9f1dfa2f38b8e4405",
+      "task_id": "c521933dad9c0ef9f1dfa2f38b8e4405",
+      "goal": "Go to https://www.accuweather.com/ and See the monthly forecast for Atlanta, GA.",
+      "website": "https://www.accuweather.com/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "c698ff3fc0f6cbce39947c597ab5749b",
+      "task_id": "c698ff3fc0f6cbce39947c597ab5749b",
+      "goal": "Go to https://www.eventbrite.com/ and Browse the page with event planning tips on Eventbrite.",
+      "website": "https://www.eventbrite.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "c8d7f2aa7eb5dd074c48c9f76f8659ad",
+      "task_id": "c8d7f2aa7eb5dd074c48c9f76f8659ad",
+      "goal": "Go to https://www.dmv.virginia.gov/ and Show Teen Driver Safety program information.",
+      "website": "https://www.dmv.virginia.gov/",
+      "level": "easy",
+      "reference_length": 2
+    },
+    {
+      "id": "cad62d2be0c53f08a416457486b3db23",
+      "task_id": "cad62d2be0c53f08a416457486b3db23",
+      "goal": "Go to https://www.adoptapet.com/ and Search for adoptable dogs near 21122 zip code.",
+      "website": "https://www.adoptapet.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "d5c34bf39eb6096ae5d439325cde4d32",
+      "task_id": "d5c34bf39eb6096ae5d439325cde4d32",
+      "goal": "Go to https://www.dmv.virginia.gov/ and Find a DMV center in Richmond.",
+      "website": "https://www.dmv.virginia.gov/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "d71be72aa25c3eab8eea47a0e60382e2",
+      "task_id": "d71be72aa25c3eab8eea47a0e60382e2",
+      "goal": "Go to https://www.apple.com/ and Find technical specs for the latest Macbook Air on Apple.",
+      "website": "https://www.apple.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "d7c955b47af68e01766fa86d0bee08a7",
+      "task_id": "d7c955b47af68e01766fa86d0bee08a7",
+      "goal": "Go to https://www.apartments.com/ and Add Elevate at Chicago, IL, to favorites and show a virtual tour.",
+      "website": "https://www.apartments.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "db1ffb5e60578597d1c3aa3c389ac7b1",
+      "task_id": "db1ffb5e60578597d1c3aa3c389ac7b1",
+      "goal": "Go to https://www.google.com/shopping?udm=28 and Search for smart TVs with a screen size of 55 to 65 inches and filter the results to show only those that have an LED display.",
+      "website": "https://www.google.com/shopping?udm=28",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "e24662008c3be5d56f986f232fcec447",
+      "task_id": "e24662008c3be5d56f986f232fcec447",
+      "goal": "Go to https://www.google.com/finance/ and Find the stock price for WWE over the last month.",
+      "website": "https://www.google.com/finance/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "e3ab665e01e7632ce33ac1aeca14aff6",
+      "task_id": "e3ab665e01e7632ce33ac1aeca14aff6",
+      "goal": "Go to https://www.recreation.gov/ and Find the next available dates for Alley Creek Camp.",
+      "website": "https://www.recreation.gov/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "e7f6cca9a8875f98fee3b711ead3a444",
+      "task_id": "e7f6cca9a8875f98fee3b711ead3a444",
+      "goal": "Go to https://www.reddit.com/ and Find the comments made by the user Separate-Camp7202.",
+      "website": "https://www.reddit.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "f00e7accfb4a5e09680bdb326e6274ad",
+      "task_id": "f00e7accfb4a5e09680bdb326e6274ad",
+      "goal": "Go to https://www.accuweather.com/ and Check the hourly forecast for Boston.",
+      "website": "https://www.accuweather.com/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "f2097f92a10d42a842c14179f422311e",
+      "task_id": "f2097f92a10d42a842c14179f422311e",
+      "goal": "Go to https://www.bestbuy.com/ and Add a $50 Uber gift card to the cart.",
+      "website": "https://www.bestbuy.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "f389398d2eeb29e5571e00439c57eb76",
+      "task_id": "f389398d2eeb29e5571e00439c57eb76",
+      "goal": "Go to https://www.theweathernetwork.com/ and Find the latest climate news.",
+      "website": "https://www.theweathernetwork.com/",
+      "level": "easy",
+      "reference_length": 3
+    }
+  ],
+  "arms": [
+    "webjit-real",
+    "agent-browser-real"
+  ],
+  "repeats": 1,
+  "prompt": "task goal verbatim",
+  "git_commit": "432584ed4c10e32b419055eac63687c1a7db418e",
+  "webjit_sha256": "64a9ef6c6088156dde367cbdb1d7ea0415609a896ba12af3849b66d8b2f298af",
+  "harness_sha256": "7307dcde60bae3b68c0f81285343f5aa4d0a58ac54c67162c18ce6cd60348313",
+  "claude": "2.1.319 (Claude Code)",
+  "agent_browser": "agent-browser 0.41.2",
+  "chromium": "/run/current-system/sw/bin/chromium",
+  "chromium_version": "Chromium 149.0.7827.114",
+  "parallel": 3,
+  "guidance_sha256": {
+    "webjit-real": "8d2cf71490ef7edb2e578153f5ffec5af0b88b4efcf8ad7cc1bc50acf94473bf",
+    "agent-browser-real": "f9c4de3074b668b41d01f8d275aac2e10c287d8eec73615a13dba6a7f33ae92a"
+  },
+  "display_method": "xvfb",
+  "xvfb": "/nix/store/axv9b538bhvs2mi14i3k0b1g6xcci6js-xvfb-21.1.22/bin/Xvfb",
+  "webjit_binary": "/home/rathi/Documents/Git/webjit/.local/bench/2026-11-06-omw-real-v2/webjit",
+  "suite": "omw-easy"
+}

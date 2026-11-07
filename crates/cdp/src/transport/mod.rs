@@ -346,7 +346,17 @@ pub async fn execute(
             .unwrap_or("")
             .to_owned();
         let protocol = format!("{:?}", response.version());
-        let response::Decoded { data, encoding_errors, truncated, bytes_read } = match response::read(&mut response, status, &method, &mime).await {
+        let headers: HashMap<_, _> = response
+            .headers()
+            .iter()
+            .map(|(k, v)| {
+                (
+                    k.as_str().to_owned(),
+                    String::from_utf8_lossy(v.as_bytes()).into_owned(),
+                )
+            })
+            .collect();
+        let response::Decoded { data, text, json, encoding_errors, truncated, bytes_read } = match response::read(&mut response, status, &method, &mime).await {
             Ok(decoded) => decoded,
             Err(_) if method == Method::GET && !write && retries < 1 => {
                 retries += 1;
@@ -354,7 +364,7 @@ pub async fn execute(
             }
             Err((error, bytes_read)) => return Err(format!("response body failed after {bytes_read} decoded bytes: {error:?}; request a smaller result")),
         };
-        let mut result = json!({"status":status,"url":target.as_str(),"body":data,"content_type":mime,"transport":if refreshed{"process-storage-refresh"}else{"process"},"protocol":protocol,"truncated":truncated,"bytes_read":bytes_read,"encoding_errors":encoding_errors,"redirects":hops,"retries":retries,"set_cookie_applied":cookies_applied,"set_cookie_errors":cookie_errors});
+        let mut result = json!({"status":status,"url":target.as_str(),"body":data,"text":text,"json":json,"headers":headers,"content_type":mime,"transport":if refreshed{"process-storage-refresh"}else{"process"},"protocol":protocol,"truncated":truncated,"bytes_read":bytes_read,"encoding_errors":encoding_errors,"redirects":hops,"retries":retries,"set_cookie_applied":cookies_applied,"set_cookie_errors":cookie_errors});
         if truncated {
             result["truncation"] = json!({"limit":BODY_LIMIT,"reason":"decoded response exceeds 1 MiB; request a smaller result"});
         }
@@ -384,7 +394,7 @@ async fn in_page(
         .collect();
     // redirect:error prevents page fetch from escaping the checked origin policy.
     let expression = format!(
-        r#"(async()=>{{if(location.origin!=={})throw Error('page origin changed');const r=await fetch({},{{method:{},headers:{},body:{},credentials:'include',redirect:'error',referrer:{},referrerPolicy:'strict-origin-when-cross-origin',signal:AbortSignal.timeout(30000)}});let chunks=[],size=0,truncated=false;if(r.body){{const rd=r.body.getReader();while(true){{const c=await rd.read();if(c.done)break;const n=Math.min(c.value.length,{}-size);chunks.push(c.value.slice(0,n));size+=n;if(n<c.value.length){{truncated=true;await rd.cancel();break}}}}}}let b=new Uint8Array(size),i=0;for(const c of chunks){{b.set(c,i);i+=c.length}}const type=r.headers.get('content-type')||'';let body=null;if(![204,304].includes(r.status)){{if(/^(text\/)|json|xml|javascript/.test(type)){{const m=/charset\s*=\s*["']?([^;"'\s]+)/i.exec(type);const text=new TextDecoder(m?m[1]:'utf-8').decode(b);body=text;try{{if(!truncated)body=JSON.parse(text)}}catch{{}}}}else body={{binary:true,size:truncated?null:size,type}}}}return{{status:r.status,url:r.url,body,content_type:type,transport:'page-fetch',truncated,bytes_read:size,set_cookie_applied:{},set_cookie_managed_by_browser:true,...(truncated?{{truncation:{{limit:{},reason:'decoded response exceeds 1 MiB'}}}}:{{}})}}}})()"#,
+        r#"(async()=>{{if(location.origin!=={})throw Error('page origin changed');const r=await fetch({},{{method:{},headers:{},body:{},credentials:'include',redirect:'error',referrer:{},referrerPolicy:'strict-origin-when-cross-origin',signal:AbortSignal.timeout(30000)}});let chunks=[],size=0,truncated=false;if(r.body){{const rd=r.body.getReader();while(true){{const c=await rd.read();if(c.done)break;const n=Math.min(c.value.length,{}-size);chunks.push(c.value.slice(0,n));size+=n;if(n<c.value.length){{truncated=true;await rd.cancel();break}}}}}}let b=new Uint8Array(size),i=0;for(const c of chunks){{b.set(c,i);i+=c.length}}const type=r.headers.get('content-type')||'';const m=/charset\s*=\s*["']?([^;"'\s]+)/i.exec(type);const text=new TextDecoder(m?m[1]:'utf-8').decode(b);let body=null,parsed=null;if(![204,304].includes(r.status)){{if(/^(text\/)|json|xml|javascript/.test(type)){{body=text;try{{if(!truncated)body=parsed=JSON.parse(text)}}catch{{}}}}else body={{binary:true,size:truncated?null:size,type}}}}return{{status:r.status,url:r.url,body,text,json:parsed,headers:Object.fromEntries(r.headers),content_type:type,transport:'page-fetch',truncated,bytes_read:size,set_cookie_applied:{},set_cookie_managed_by_browser:true,...(truncated?{{truncation:{{limit:{},reason:'decoded response exceeds 1 MiB'}}}}:{{}})}}}})()"#,
         json!(base.origin().ascii_serialization()),
         json!(target.as_str()),
         json!(method.as_str()),

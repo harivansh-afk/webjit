@@ -1,0 +1,152 @@
+{
+  "task": "Go to https://www.google.com/finance/ and Find the stock price for WWE over the last month.",
+  "action_history": [
+    {
+      "step": 1,
+      "id": "toolu_01RzwrYndvpVp8f65XjCe7gh",
+      "tool": "mcp__webjit__look",
+      "input": {
+        "url": "https://www.google.com/finance/",
+        "task": "Go to https://www.google.com/finance/ and Find the stock price for WWE over the last month."
+      },
+      "results": [
+        {
+          "content": "url: https://www.google.com/finance/\ntitle: Google Finance - Stock Market Prices, Real-time Quotes & Business News\nstructure: banner, contentinfo x2, main, region x2, search x2 | tables: 1 (11 rows) | headings: 7\n\ne1227 main\n  e1235 button \"US\"\n  e1245 button \"Europe\"\n  e1255 button \"Asia\"\n  e67 button \"Latin America\"\n  e73 button \"Currencies\"\n  e79 button \"Crypto\"\n  e85 button \"Futures\"\n  e1287 link \"Dow Jones 51,285.73 (-237.33) -0.46%\" -> https://www.google.com/finance/quote/.DJI:INDEXDJX\n  e1312 link \"S&P 500 7,376.86 (+23.13) +0.31%\" -> https://www.google.com/finance/quote/.INX:INDEXSP\n  e1336 link \"Nasdaq 24,579.42 (+264.43) +1.09%\" -> https://www.google.com/finance/quote/.IXIC:INDEXNASDAQ\n  e1360 link \"Russell 2,754.11 (+24.22) +0.89%\" -> https://www.google.com/finance/quote/RUT:INDEXRUSSELL\n  e1384 link \"VIX 25.64 (-2.54) -9.01%\" -> https://www.google.com/finance/quote/VIX:INDEXCBOE\n  e2246 button \"Yahoo! Finance Canada Bloomberg.com CNBC 4 sites\" [hasPopup=dialog]\n    e124 image \"Yahoo! Finance Canada\" -> https://encrypted-tbn2.gstatic.com/faviconV2?url=https://ca.finance.yahoo.com&client=FINANCE_HUB&si…\n    e125 image \"Bloomberg.com\" -> https://encrypted-tbn1.gstatic.com/faviconV2?url=https://www.bloomberg.com&client=FINANCE_HUB&size=…\n    e126 image \"CNBC\" -> https://encrypted-tbn0.gstatic.com/faviconV2?url=https://www.cnbc.com&client=FINANCE_HUB&size=32&ty…\n  e2286 button \"Collapse\"\n  e102 button \"Expand\"\n  e105 button \"Expand\"\n  e108 button \"Expand\"\n  e2341 heading \"Latest updates Live\"\n  e112 image \"Benzinga\" -> https://encrypted-tbn3.gstatic.com/faviconV2?url=https://www.benzinga.com&client=FINANCE_HUB&size=3…\n  e2351 link \"Dentist Graduated 18 Months Ago With $250K In Student Loans. Now He Wants A Boat, But Is He Catching What Dave Ramsey C…\" -> https://www.benzinga.com/personal-finance/management/26/11/63016332/dentist-graduated-18-months-ago…\n  e113 image \"News Corp\" -> https://encrypted-tbn1.gstatic.com/faviconV2?url=https://www.barrons.com&client=FINANCE_HUB&size=32…\n  e2361 link \"Group 1 Automotive and 4 More Stocks See Action From Activist Investors\" -> https://www.barrons.com/articles/group-1-automotive-and-4-more-stocks-see-action-from-activist-inve…\n  e114 image \"Benzinga\" -> https://encrypted-tbn3.gstatic.com/faviconV2?url=https://www.benzinga.com&client=FINANCE_HUB&size=3…\n  e2371 link \"Here's How Much $1000 Invested In Gilead Sciences 20 Years Ago Would Be Worth Today\" -> https://www.benzinga.com/news/26/11/63016255/here-s-how-much-1000-invested-gilead-sciences-20-years…\n  e115 image \"News Corp\" -> https://encrypted-tbn1.gstatic.com/faviconV2?url=https://www.wsj.com&client=FINANCE_HUB&size=32&typ…\n  e2381 link \"A Berkshire Hathaway Electric Utility Wants a Historic Rate Hike in California\" -> https://www.wsj.com/business/energy-oil/a-berkshire-hathaway-electric-utility-wants-a-historic-rate…\n  e2393 button \"Show more\"\n  e2398 heading \"Upcoming events\"\n  e2400 tablist\n    e2405 tab \"Earnings\" [selected]\n    e2412 tab \"IPOs\"\n    e2419 tab \"Economic\"\n  e2426 tabpanel \"Earnings\"\n    e2431 link \"FRI 6 Moderna Inc Released • 1:00 PM UTC Period Fiscal Q3 2026 EPS $0.38 Beat +128.12% Rev 1.31B Beat +47.49%\" -> https://www.google.com/finance/quote/MRNA:NASDAQ?tab=earnings#entity_detail\n      ... 11 more text\n    e2458 link \"FRI 6 Enbridge Inc Released • 2:00 PM UTC Period Fiscal Q3 2026 EPS $0.49 Miss -0.73% Rev 21.08B Beat +57.85%\" -> https://www.google.com/finance/quote/ENB:NYSE?tab=earnings#entity_detail\n      ... 11 more text\n    e2485 link \"FRI 6 Brookfield Asset Management Ltd Released • 3:00 PM UTC Period Fiscal Q3 2026 EPS $1.64 Beat +252.54% Rev 2.15B Be…\" -> https://www.google.com/finance/quote/BAM:NYSE?tab=earnings#entity_detail\n      ... 11 more text\n    e2511 link \"SAT 7 Berkshire Hathaway Inc 1:00 PM UTC Period Fiscal Q3 2026 EPS est. $9,092.32 Rev est. 104.3B\" -> https://www.google.com/finance/quote/BRK.A:NYSE?tab=earnings#entity_detail\n    e2532 link \"SAT 7 Berkshire Hathaway Inc 1:00 PM UTC Period Fiscal Q3 2026 EPS est. $6.14 Rev est. 104.3B\" -> https://www.google.com/finance/quote/BRK.B:NYSE?tab=earnings#entity_detail\n    e2563 link \"More upcoming earnings\" -> https://www.google.com/finance/earnings\n  e2682 heading \"More news stories\"\n  e116 image \"Benzinga\" -> https://encrypted-tbn3.gstatic.com/faviconV2?url=https://www.benzinga.com&client=FINANCE_HUB&size=3…\n  e2695 link \"Dentist Graduated 18 Months Ago With $250K In Student Loans. Now He Wants A Boat, But Is He Catching What Dave Ramsey C…\" -> https://www.benzinga.com/personal-finance/management/26/11/63016332/dentist-graduated-18-months-ago…\n  e117 image \"News Corp\" -> https://encrypted-tbn1.gstatic.com/faviconV2?url=https://www.barrons.com&client=FINANCE_HUB&size=32…\n  e2703 link \"Group 1 Automotive and 4 More Stocks See Action From Activist Investors\" -> https://www.barrons.com/articles/group-1-automotive-and-4-more-stocks-see-action-from-activist-inve…\n  e118 image \"Benzinga\" -> https://encrypted-tbn3.gstatic.com/faviconV2?url=https://www.benzinga.com&client=FINANCE_HUB&size=3…\n  e2712 link \"Here's How Much $1000 Invested In Gilead Sciences 20 Years Ago Would Be Worth Today\" -> https://www.benzinga.com/news/26/11/63016255/here-s-how-much-1000-invested-gilead-sciences-20-years…\n  e119 image \"News Corp\" -> https://encrypted-tbn1.gstatic.com/faviconV2?url=https://www.wsj.com&client=FINANCE_HUB&size=32&typ…\n  e2720 link \"A Berkshire Hathaway Electric Utility Wants a Historic Rate Hike in California\" -> https://www.wsj.com/business/energy-oil/a-berkshire-hathaway-electric-utility-wants-a-historic-rate…\n  e120 image \"Benzinga\" -> https://encrypted-tbn3.gstatic.com/faviconV2?url=https://www.benzinga.com&client=FINANCE_HUB&size=3…\n... 116 more lines (use focus or full)\ncompleteness=partial reason=pending_render continuation=[\"get\",\"text\"]\ndata:\nGET https://www.google.com/finance/_/FinHubUi/manifest.json | fields: sizes, src, type | rows: 7\nsdk:\n  site.list_manifest() -> list[ListManifestRow]; rows {src:str | None,type:str | None,sizes:str | None,purpose:str | None}; e.g. site.list_manifest()",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "toolu_01GfjwyZnbHL6yijFeRzazBT",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://www.google.com/finance/ and Find the stock price for WWE over the last month.",
+        "program": "navigate(\"https://www.google.com/finance/quote/WWE:NYSE?window=1M\")\nwait(timeout=5)\nlines = read_lines('main')\nout = [ (l.get('role'), l.get('name'), l.get('value')) for l in lines[:80]]\ndone({\"url\": js(\"location.href\"), \"lines\": out})"
+      },
+      "results": [
+        {
+          "content": "DEOPT at step 2: line 2: Traceback (most recent call last):\n  File \"<python-input-2>\", line 2, in <module>\n    wait(timeout=5)\n    ~~~~~~~~~~~~~~~\nTypeError: wait requires exactly one of text or url\nstatement:\nwait(timeout=5)\n\nurl https://www.google.com/finance/quote/WWE:NYSE?window=1M\ntitle \"Google Finance\"\ne5105 link \"Google Finance Beta\" -> https://www.google.com/finance/\n  e5107 image\n  e5109 heading \"Google Finance Beta\"\ne5230 region \"Lists\"\n  e5237 heading \"Lists\"\n  e5242 button \"Select list\"\ne5230 region \"Lists\"\n  e5307 button \"Create a portfolio\"\n  e5323 heading \"Equity sectors\"\n  e5324 button \"Collapse list Equity sectors\"\ne6358 region \"Research panel\"\n  e6364 heading \"Research\"\n  e6366 button \"New thread\"\ne6428 search\n  e6437 combobox \"Ask anything\" [hasPopup=listbox]\n  e6440 button \"Voice Search\"\nevidence:\nnavigate https://www.google.com/finance/quote/WWE:NYSE?window=1M kind=navigation state=unavailable",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "toolu_01Ar6eVhmswdCfskagnpjYEh",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://www.google.com/finance/ and Find the stock price for WWE over the last month.",
+        "program": "t = js(\"document.body.innerText.slice(0,3000)\")\ndone({\"url\": js(\"location.href\"), \"text\": t})"
+      },
+      "results": [
+        {
+          "content": "{\"url\":\"https://www.google.com/finance/quote/WWE:NYSE?window=1M\",\"text\":\"Finance\\nAll\\nStock\\nIndex\\nMutual fund\\nCurrency\\nFutures\\nPrediction markets\\nPrivate markets\\n.DJI\\nDow Jones Industrial Average · INDEXDJX\\n51,285.73\\n-0.46%\\narrow_downward\\nNIFTY_50\\nNIFTY 50 · INDEXNSE\\n25,030.35\\n+2.01%\\narrow_upward\\nTrending questions\\nprompt_suggestion\\nWhat's going on with the markets today?\\nprompt_suggestion\\nCompare the S&P 500 to the Dow Jones Industrial Average\\nsearch_spark\\nSearch for stocks, ETFs, and more\\nmic\\nVoice Search\\nsettings\\nSettings\\nfeedback\\nSend feedback\\nSign in\\nLists\\narrow_drop_down\\nSelect list\\nplaylist_add\\nNew list\\nexpand_content\\nExpand\\nPortfolios\\nadd\\nCreate a portfolio\\nkeyboard_arrow_up\\nCollapse\\nadd\\nCreate a portfolio\\nEquity sectors\\nkeyboard_arrow_up\\nCollapse\\nSIXB\\nMaterials\\n\\t—\\t\\n1,104.64\\n-0.74%\\narrow_downward\\n\\n\\nSIXC\\nCommunications\\n\\t—\\t\\n547.57\\n+0.41%\\narrow_upward\\n\\n\\nSIXE\\nEnergy\\n\\t—\\t\\n1,296.84\\n-0.09%\\narrow_downward\\n\\n\\nSIXI\\nIndustrials\\n\\t—\\t\\n1,640.47\\n+0.13%\\narrow_upward\\n\\n\\nSIXM\\nFinancials\\n\\t—\\t\\n704.26\\n-0.68%\\narrow_downward\\n\\n\\nSIXR\\nStaples\\n\\t—\\t\\n910.24\\n-1.28%\\narrow_downward\\n\\n\\nSIXRE\\nReal estate\\n\\t—\\t\\n216.08\\n-0.72%\\narrow_downward\\n\\n\\nSIXT\\nTechnology\\n\\t—\\t\\n3,319.90\\n+1.56%\\narrow_upward\\n\\n\\nSIXU\\nUtilities\\n\\t—\\t\\n873.20\\n-0.42%\\narrow_downward\\n\\n\\nSIXV\\nHealth care\\n\\t—\\t\\n1,866.80\\n-0.11%\\narrow_downward\\n\\n\\nSIXY\\nDiscretionary\\n\\t—\\t\\n2,376.83\\n-0.06%\\narrow_downward\\narrow_back\\nHome\\n|\\nPage Not Found\\nWe couldn't find any match for your search.\\nResearch\\nedit_square\\nNew thread\\nnotes_spark\\nThread history\\nCollapse\\nexpand_content\\nExpand\\nWhat's on your mind?\\nGive me an overview of WWE\\nsearch_spark\\nExplore what’s possible\\nadd\\nCreate a portfolio\\ntask_spark\\nCreate a task\\ntravel_explore\\nDeep Search\\nmic\\nVoice Search\\nadd\\nAdd Tool\\narrow_upward\\nAsk AI\\nAI content may include mistakes. Learn more\\nHelp\\nSend feedback\\nPrivacy\\nTerms\\nDisclaimer\\nThinking ...\"}\nurl: https://www.google.com/finance/quote/WWE:NYSE?window=1M\nunverified: 285.73, 030.35, 104.64, 57, 296.84, 640.47, 26, 24, 08, 319.90, 20, 866.80, 376.83, url, text\nevidence:",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "toolu_01PCr5BHQVnEoP5u2u6hyGKm",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://www.google.com/finance/ and Find the stock price for WWE over the last month.",
+        "program": "navigate(\"https://www.google.com/finance/\")\nfill('combobox \"Search for stocks, ETFs & more\"', \"WWE\")\nimport time\nt = js(\"new Promise(r=>setTimeout(()=>r([...document.querySelectorAll('[role=listbox] [role=option]')].map(e=>e.innerText.replace(/\\\\n/g,' | ')).join('\\\\n')),2500))\")\ndone({\"suggestions\": t})"
+      },
+      "results": [
+        {
+          "content": "DEOPT at step 1: ImportError: only re, json and math are allowed (got time)\nurl https://www.google.com/finance/quote/WWE:NYSE?window=1M\ntitle \"Google Finance\"\ne5105 link \"Google Finance Beta\" -> https://www.google.com/finance/\n  e5107 image\n  e5109 heading \"Google Finance Beta\"\ne5110 search\n  e6804 listbox \"Suggestions\"\n  e6838 heading \"Trending questions\"\n  e6839 group \"Trending questions\"\ne6804 listbox \"Suggestions\"\n  e6806 option \".DJI Dow Jones Industrial Average · INDEXDJX 51,285.73 -0.46%\"\n  e6822 option \"NIFTY_50 NIFTY 50 · INDEXNSE 25,030.35 +2.01%\"\ne6804 listbox \"Suggestions\"\n  e6806 option \".DJI Dow Jones Industrial Average · INDEXDJX 51,285.73 -0.46%\"\n  e6822 option \"NIFTY_50 NIFTY 50 · INDEXNSE 25,030.35 +2.01%\"\ne5230 region \"Lists\"\n  e5237 heading \"Lists\"\n  e5242 button \"Select list\"\nevidence:",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "toolu_015cComVzu9qyKrfV5EGWGDN",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://www.google.com/finance/ and Find the stock price for WWE over the last month.",
+        "program": "navigate(\"https://www.google.com/finance/\")\ncb = find('input[type=text], input[role=combobox], textarea', by='css')\nfill(cb[0], \"WWE\")\nt = js(\"new Promise(r=>setTimeout(()=>r([...document.querySelectorAll('[role=listbox] [role=option]')].map(e=>e.innerText.replace(/\\\\n/g,' | ')).join('\\\\n')),3000))\")\ndone({\"inputs\": cb, \"suggestions\": t})"
+      },
+      "results": [
+        {
+          "content": "DEOPT at step 5: line 5: Traceback (most recent call last):\n  File \"<python-input-5>\", line 5, in <module>\n    done({\"inputs\": cb, \"suggestions\": t})\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nRuntimeError: action failed: target did not become stable and visible\nstatement:\ndone({\"inputs\": cb, \"suggestions\": t})\n\nurl https://www.google.com/finance/\ntitle \"Google Finance - Stock Market Prices, Real-time Quotes & Business News\"\ne7554 row\n  e7555 rowheader \"SIXB Materials Materials\"\n  e7638 cell \"—\"\n  e7639 cell \"1,104.64 -0.74%\"\ne7679 row\n  e7680 rowheader \"SIXC Communications Communications\"\n  e7701 cell \"—\"\n  e7702 cell \"547.57 +0.41%\"\ne7742 row\n  e7743 rowheader \"SIXE Energy Energy\"\n  e7764 cell \"—\"\n  e7765 cell \"1,296.84 -0.09%\"\nevidence:\nfill e10521 kind=none state=unavailable\nnavigate https://www.google.com/finance/ kind=navigation state=unavailable",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "id": "toolu_01WRWYm96vZ2VWruW99RoG7e",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://www.google.com/finance/ and Find the stock price for WWE over the last month.",
+        "program": "navigate(\"https://www.google.com/finance/\")\nlines = [l for l in read_lines('banner')] \ncbs = [l for l in lines if l.get('role') in ('combobox','searchbox','textbox')]\ndone({\"cbs\": cbs})"
+      },
+      "results": [
+        {
+          "content": "DEOPT at step 2: line 2: Traceback (most recent call last):\n  File \"<python-input-2>\", line 2, in <module>\n    lines = [l for l in read_lines('banner')] \n                        ~~~~~~~~~~~~~~~~~~~~\nRuntimeError: action failed: CDP DOM.getFrameOwner failed: Frame with the given id was not found.; refresh the page and retry; if Chrome disconnected, run `webjit browser stop` first\nstatement:\nlines = [l for l in read_lines('banner')] \n\nurl https://www.google.com/finance/\ntitle \"Google Finance - Stock Market Prices, Real-time Quotes & Business News\"\nevidence:\nread banner completeness=partial excerpt=\nnavigate https://www.google.com/finance/ kind=navigation state=unavailable",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "id": "toolu_01GAnf8Xcnsk3zu1aXVQoRDv",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://www.google.com/finance/ and Find the stock price for WWE over the last month.",
+        "program": "lines = read_lines('search @1')\ndone({\"l\": [(l.get('role'), l.get('name')) for l in lines[:20]]})"
+      },
+      "results": [
+        {
+          "content": "{\"l\":[[\"group\",\"Asset Class Filters\"],[\"button\",\"All\"],[\"text\",\"All\"],[\"button\",\"Stock\"],[\"text\",\"Stock\"],[\"button\",\"Index\"],[\"text\",\"Index\"],[\"button\",\"Mutual fund\"],[\"text\",\"Mutual fund\"],[\"button\",\"Currency\"],[\"text\",\"Currency\"],[\"button\",\"Futures\"],[\"text\",\"Futures\"],[\"button\",\"Prediction markets\"],[\"text\",\"Prediction markets\"],[\"button\",\"Private markets\"],[\"text\",\"Private markets\"],[\"listbox\",\"Suggestions\"],[\"option\",\".DJI Dow Jones Industrial Average · INDEXDJX 51,285.73 -0.46%\"],[\"text\",\".DJI\"]]}\nurl: https://www.google.com/finance/\nunverified: l\nevidence:\nread search @1 completeness=complete excerpt=role: group name: Asset Class Filters value: null href: null states: role: button name: All value: null href: null stat…",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "id": "toolu_01CgwoHgobAbsXUdzEja9RjE",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://www.google.com/finance/ and Find the stock price for WWE over the last month.",
+        "program": "fill('combobox @1', \"WWE\")\nt = js(\"new Promise(r=>setTimeout(()=>r([...document.querySelectorAll('[role=listbox] [role=option]')].map(e=>e.innerText.replace(/\\\\n/g,' | ')).join('\\\\n')),3000))\")\ndone({\"suggestions\": t})"
+      },
+      "results": [
+        {
+          "content": "{\"suggestions\":\".DJI | Dow Jones Industrial Average · INDEXDJX | 51,285.73 | -0.46% | arrow_downward\\nNIFTY_50 | NIFTY 50 · INDEXNSE | 25,030.35 | +2.01% | arrow_upward\"}\naction: fill combobox: value changed, focus moved\nwrite contract: recorded\nurl: https://www.google.com/finance/\nunverified: suggestions\nevidence:\nfill combobox \"Ask anything\" (e17056) kind=value+focus states=[\"focused\",\"hasPopup=listbox\"] value=\"WWE\"",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 9,
+      "id": "toolu_016ESdzk9ffr2dpzTKzALE4y",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://www.google.com/finance/ and Find the stock price for WWE over the last month.",
+        "program": "navigate(\"https://www.google.com/finance/quote/TKO:NYSE?window=1M\")\nt = js(\"new Promise(r=>setTimeout(()=>r(document.querySelector('main')?document.querySelector('main').innerText.slice(0,3500):document.body.innerText.slice(0,3500)),3000))\")\ndone({\"text\": t})"
+      },
+      "results": [
+        {
+          "content": "{\"text\":\"youtube_live\\nQ3 2026 earnings\\n• EPS beat +214.95%\\n• Revenue miss -1.34%\\nSee results\\nchevron_right\\narrow_back\\nHome\\n|\\nTKO:NYSE\\nadd\\nAdd to list\\nTKO Group Holdings Inc\\n$191.00\\narrow_upward\\n+8.24%\\n(+14.54) 1M\\nClosed: Nov 6, 4:00:03 PM UTC-5  ·   USD\\n$191.00\\n0.00%\\n(0.00)\\nbedtime\\nAfter hours  ·  5:00 PM\\narea_chart\\nArea\\nstacked_line_chart\\nCompare\\nmonitoring\\nIndicators\\n170\\n175\\n180\\n185\\n190\\n195\\nOct 12\\nOct 19\\nOct 26\\nNov 2\\n1D\\n5D\\n1M\\n6M\\nYTD\\n1Y\\n5Y\\nMAX\\nOverview\\nAnalysis\\nEarnings\\nFinancials\\nHoldings\\nEvents\\ninsights_auto\\nTKO Group Holdings Inc surged over the past week following strong third-quarter earnings. Positive momentum was primarily driven by record-breaking UFC live events and a significant upward revision in full-year financial guidance. For the next quarter, market consensus indicates that analysts project accelerated growth across major entertainment portfolios and aggressive shareholder returns via stock repurchases.\\nkeyboard_arrow_down\\nTKO Group Holdings Inc surged over the past week following strong third-quarter earnings. Positive momentum was primarily driven by record-breaking UFC live events and a significant upward revision in full-year financial guidance. For the next quarter, market consensus indicates that analysts project accelerated growth across major entertainment portfolios and aggressive shareholder returns via stock repurchases.\\nOutlook\\nFrom TipRanks news sentiment reports\\n78.3% bullish\\n21.7% neutral\\ntrending_upBullish view\\nStrong Q3 Earnings Beat and Raised Guidance: The company delivered adjusted EPS of $1.33 for the third quarter, handily outperforming the analyst consensus estimate of approximately $1.20. Following these robust results, management raised its fiscal 2026 revenue guidance to a range between $5.79 billion and $5.83 billion, alongside higher adjusted EBITDA projections.\\nExplosive Growth in UFC Media and Partnerships: UFC segment revenue surged roughly 60% year-over-year to $519 million, heavily powered by a lucrative new Skydance media distribution agreement. Additionally, record-setting live gates—including UFC 329, which generated a massive $26 million gate—substantially improved overall operational profit margins.\\nAggressive Share Buyback Execution: Management announced intentions to aggressively utilize cash on hand and debt capital to complete share repurchases under its existing $3 billion authorization. With over $900 million remaining in the program, this major capital allocation strategy is highly supportive of immediate shareholder value.\\ntrending_downBearish view\\nRevenue Estimate Miss and Mixed Segments: Despite recording solid annual growth of over 21%, consolidated third-quarter revenue of $1.36 billion marginally underperformed Wall Street consensus expectations of approximately $1.38 billion. This top-line shortfall reflected minor weaknesses and a quarterly decline within specific WWE operations.\\nGeopolitical Risks for Global Live Events: Wall Street analysts have expressed near-term caution regarding macroeconomic and geopolitical headwinds, specifically monitoring escalating regional tensions in the Middle East. Management acknowledged that if premium live events scheduled for Riyadh and Doha face disruption, the current financial outlook would be negatively impacted.\\nOpen\\n$183.81\\nHigh\\n$191.05\\nLow\\n$182.21\\nMkt. cap\\n36.15B\\nAvg. vol.\\n1.06M\\nVolume\\n1.67M\\nDividend\\n1.65%\\nQuarterly dividend\\n$0.79\\nEx-dividend date\\nSep 15, 2026\\nP/E ratio\\n50.44\\n52-wk high\\n$226.94\\n52-wk low\\n$170.14\\nEPS\\n$3.79\\nBeta\\n0.65\\nS\"}\naction: navigate https://www.google.com/finance/quote/TKO:NYSE?window=1M: navigation\nurl: https://www.google.com/finance/quote/TKO:NYSE?window=1M\nunverified: 7, 65, 44, text\nevidence:\nnavigate https://www.google.com/finance/quote/TKO:NYSE?window=1M kind=navigation state=unavailable",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    }
+  ],
+  "final_answer": "Google Finance has no quote for WWE anymore. The page for WWE:NYSE says \"Page Not Found.\" WWE stopped trading under its own ticker in September 2023, when it merged with UFC to form TKO Group Holdings. TKO (TKO:NYSE) is the stock that covers WWE today, so I pulled its 1-month view instead.\n\n**TKO Group Holdings Inc (TKO:NYSE), last month:**\n- **Price now:** $191.00 USD at the close on Nov 6, 4:00 PM (UTC-5). After-hours trading left it unchanged.\n- **Change over the month:** up $14.54 (+8.24%), so it was about $176.46 a month ago.\n- **Chart range:** the 1-month chart runs from about Oct 12 to Nov 6, with prices roughly between $170 and $195.\n- **Last trading day (Nov 6):** opened at $183.81, high $191.05, low $182.21, volume 1.67M.\n- **Other figures:** market cap $36.15B, 52-week range $170.14–$226.94, P/E 50.44.\n\nGoogle's summary says the recent rise came after a strong third-quarter earnings report. Earnings per share beat estimates and the company raised its full-year revenue forecast, although revenue came in slightly below expectations.",
+  "execution_error": null,
+  "completed": true
+}

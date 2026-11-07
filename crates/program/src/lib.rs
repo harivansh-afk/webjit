@@ -2,15 +2,16 @@
 mod executor;
 mod glob;
 mod grounding;
+pub mod http_replay;
 pub mod sdk;
 pub mod sdk_fetch;
 mod target;
 mod write_kinds;
 pub use executor::functions::{FunctionBody, FunctionLibrary, FunctionPlan};
 pub use executor::{
-    effect_report, Capture, DispatchPhase, Executor, FailureClass, Outcome, ReadTree, RefMemory,
-    RevealTarget, RuntimeFailure, ScrollAction, Status, StepEffect, TransitionObserver,
-    HOST_EVIDENCE_LIMIT,
+    effect_report, Capture, DispatchPhase, Executor, FailureClass, Outcome, PreparationError,
+    PrepareTarget, ReadTree, RefMemory, RevealTarget, RuntimeFailure, ScrollAction, Status,
+    StepEffect, TransitionObserver, HOST_EVIDENCE_LIMIT,
 };
 pub use target::{parse_target, ParseError};
 pub use write_kinds::{write_kinds, WriteKind};

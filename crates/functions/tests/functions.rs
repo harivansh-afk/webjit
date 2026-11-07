@@ -64,7 +64,7 @@ fn endpoint_adapter_uses_fields_and_operations_and_real_redacted_samples() {
     assert_eq!(f.contract.idempotency, Idempotency::ReadOnly);
     e["graphql"] = json!({"operationName":"SearchBooks","query":"query SearchBooks { books { title price } }"});
     e["method"] = json!("POST");
-    assert_eq!(from_endpoint(&e).unwrap().name, "get_price_title");
+    assert_eq!(from_endpoint(&e).unwrap().name, "search_books");
     assert!(from_endpoint(&e).unwrap().contract.proven);
     e["graphql"]["query"] = json!("mutation SearchBooks { removeBook(id: 1) }");
     assert!(!from_endpoint(&e).unwrap().contract.proven);
@@ -819,5 +819,27 @@ fn named_functions_own_their_name_and_saved_dependencies_keep_their_id() {
             )
             .unwrap(),
         "site=custom\nsite.read_price()"
+    );
+}
+
+#[test]
+fn program_endpoint_retains_task_name_and_topic_rows_in_ranked_brief() {
+    let task = "titles of the five newest topics in the support category";
+    let data = json!({"users":[{"username":"Alice"}],"topic_list":{"topics":[{"title":"Newest","id":7,"created_at":"2026-11-07"}]}});
+    let e = json!({"id":"latest","origin":"https://books.test","method":"GET","template":"/latest.json?order={order}","program_fetch":true,"task":"titles of the five newest topics","function":"latest_topics","params":[{"name":"order","python_name":"order","type":"str"}],"response_schema":webjit_jit::schema::build(std::slice::from_ref(&data)),"response_samples":[data]});
+    let mut f = from_endpoint(&e).unwrap();
+    f.evidence_linked = true;
+    assert_eq!(f.name, "latest_topics");
+    assert_eq!(f.sample.as_ref().unwrap()["title"], "Newest");
+    assert_eq!(f.signature.params[0].name, "order");
+    let catalog = catalog(vec![function("hot", "list_hot_users", host()), f]);
+    let brief = catalog.brief_section("https://books.test", task, None, 800);
+    assert!(
+        brief
+            .lines()
+            .next()
+            .unwrap()
+            .contains("latest_topics(order:str)"),
+        "{brief}"
     );
 }

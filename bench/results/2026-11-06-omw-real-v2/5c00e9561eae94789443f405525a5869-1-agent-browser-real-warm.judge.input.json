@@ -1,0 +1,120 @@
+{
+  "task": "Go to https://www.healthline.com/ and Find the recommended dosage for Vivitrol.",
+  "action_history": [
+    {
+      "step": 1,
+      "id": "toolu_011WEAsWhnQTpwHZk8y9ByPo",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open https://www.healthline.com/health/drugs/vivitrol 2>&1 | head; agent-browser get title",
+        "description": "Open Healthline Vivitrol page"
+      },
+      "results": [
+        {
+          "content": "⚠ Chrome 149.0.7827.114 is behind the current stable release 157.0.8103.38, which fixes 1100 CVEs (CVE-2026-102299, CVE-2026-102300, CVE-2026-102301, +1097 more). Update the browser; for agent-browser's Chrome, run `agent-browser install`.\n✓ Vivitrol Injection: Side Effects, Cost, Uses, Dosage, and More\n  https://www.healthline.com/health/drugs/vivitrol\nVivitrol Injection: Side Effects, Cost, Uses, Dosage, and More",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "toolu_01YWeB9fNR7sZLGtNsXsunPG",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser read --filter dosage 2>&1 | head -80",
+        "description": "Read dosage section"
+      },
+      "results": [
+        {
+          "content": "### Recommended dosage\n\nMost people get a Vivitrol injection once every 4 weeks, or once each month. You can see this article for more in-depth information about Vivitrol’s recommended dosage.\n\n### Questions about Vivitrol’s dosage\n\nBelow are some common questions about Vivitrol’s dosage.\n\n- What if I miss a dose of Vivitrol? If you miss a Vivitrol injection, call your doctor’s office to reschedule your appointment as soon as possible. It’s very important to get your Vivitrol doses on schedule, because levels in your body start to drop about 2 weeks after each dose.\n\n- Will I need to use Vivitrol long term? If you and your doctor agree Vivitrol is working well for you, you’ll likely use the drug long term.\n\n- How long does Vivitrol take to work? Vivitrol may start working as soon as 2 hours after you get an injection. The drug releases slowly into your body over 4 weeks. But after 2 weeks, Vivitrol levels in your body begin to drop.\n\n##\n\nHow is Vivitrol given?\n\nYour doctor will explain how Vivitrol will be given to you. They will also explain how much you’ll be given and how often.",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "toolu_014fnKeSyudoDvgYr97xwntm",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser read 2>&1 | grep -i -n -B2 -A8 \"380\\|form and strength\\|Vivitrol’s form\" | head -60",
+        "description": "Find strength details"
+      },
+      "results": [
+        {
+          "content": "(Bash completed with no output)",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "toolu_01Ybp26B3Nk5jRco65tD3hsb",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser read 2>&1 | grep -i -n \"mg\\|strength\\|dosage\" | head -30",
+        "description": "Search for mg and strength"
+      },
+      "results": [
+        {
+          "content": "205:- Dosage\n303:Keep reading to learn more about Vivitrol’s side effects, uses, dosage, and more.\n669:DosageInteractionsSide EffectsCost\n703:What is Vivitrol’s dosage?\n705:Your doctor will recommend the dosage of Vivitrol that’s right for you. Below are common dosages, but the dosage you receive will be determined by your doctor.\n711:### Recommended dosage\n713:Most people get a Vivitrol injection once every 4 weeks, or once each month. You can see this article for more in-depth information about Vivitrol’s recommended dosage.\n715:### Questions about Vivitrol’s dosage\n717:Below are some common questions about Vivitrol’s dosage.\n777:- Is there an oral dosage of naltrexone that’s equal to Vivitrol?\n901:Learn about uses, side effects, dosage, cost, and more for Zepbound, a prescription drug used for weight loss in certain adults.\n907:Learn about uses, side effects, dosage, and more for Ohtuvayre. It's a prescription drug that treats COPD in adults.\n917:Rezdiffra: Uses, Side Effects, Coupons, and Dosage\n923:Keytruda Qlex Overview: Side Effects, Uses, Dosage, and More\n925:Keytruda Qlex is a prescription injection that treats certain types of cancer in adults. Learn about dosage, side effects, and more.",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "toolu_01QrMAYSiCyfuic5VvsDboz2",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser read 2>&1 | sed -n 700,712p",
+        "description": "Read dosage intro"
+      },
+      "results": [
+        {
+          "content": "##\n\nWhat is Vivitrol’s dosage?\n\nYour doctor will recommend the dosage of Vivitrol that’s right for you. Below are common dosages, but the dosage you receive will be determined by your doctor.\n\n### Form\n\nVivitrol comes as a liquid solution. You’ll receive it as an injection into a muscle of your buttock.\n\n### Recommended dosage",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "id": "toolu_01CkLjEBhR1wKXbgF3tLQaBY",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser eval \"Array.from(document.querySelectorAll('a')).filter(a=>a.textContent.trim()==='this article').map(a=>a.href)\"",
+        "description": "Find in-depth dosage article link"
+      },
+      "results": [
+        {
+          "content": "[\n  \"https://www.healthline.com/health/drugs/vivitrol-side-effects\",\n  \"https://www.healthline.com/health/drugs/vivitrol-dosage\"\n]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "id": "toolu_01KAo4iQWdRkzkbShAScdWNk",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open https://www.healthline.com/health/drugs/vivitrol-dosage >/dev/null 2>&1; agent-browser read 2>&1 | grep -n -i \"mg\\|every 4\\|once a month\" | head -30",
+        "description": "Open dosage article and search mg"
+      },
+      "results": [
+        {
+          "content": "229:powder in a vial that is mixed with a liquid to make a solution380 milligrams (mg) per vial 380-mg injection every 4 weeks\n243:Vivitrol comes in one strength of 380 milligrams (mg) in a single-dose vial.\n249:The recommended dosage of Vivitrol is one 380-mg injection about once per month. This is given by a healthcare professional.\n269:Naltrexone is the active drug in Vivitrol, and it comes as a tablet that you swallow. The recommended dosage of naltrexone tablets is 50 milligrams (mg) daily for opioid or alcohol dependence.\n359:No, the dosage of Vivitrol is the same for the treatment of alcohol dependence and for the prevention of a recurrence of opioid dependence. The recommended dosage is 380 milligrams (mg) about once per month.\n361:In studies, the same 380-mg dose was given to people with either opioid or alcohol dependence. Opioid and alcohol dependence involve the same system that controls reward, pain, and addiction in your body. Vivitrol works by blocking the effects of opioids. Exactly how Vivitrol works to treat alcohol dependence isn’t known for certain.",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    }
+  ],
+  "final_answer": "Healthline says the recommended dose of Vivitrol (naltrexone) is **one 380 mg injection about once a month (every 4 weeks)**.\n\n- **How it's given:** A healthcare professional injects it into a muscle in the buttock.\n- **Form and strength:** It comes in one strength, a 380 mg single-dose vial of powder that is mixed with a liquid before the injection.\n- **Same dose for both uses:** The dose is the same whether it's for alcohol dependence or for preventing a relapse of opioid dependence.\n- **Missed dose:** Call your doctor to reschedule as soon as possible. Levels in the body start to drop about 2 weeks after each injection.\n- **Your actual dose:** Your doctor decides the dose that's right for you.\n\nSources: the [Vivitrol overview](https://www.healthline.com/health/drugs/vivitrol) and its linked [dosage article](https://www.healthline.com/health/drugs/vivitrol-dosage), which is where the 380 mg figure comes from. I went straight to the Vivitrol page rather than searching from the homepage.",
+  "execution_error": null,
+  "completed": true
+}

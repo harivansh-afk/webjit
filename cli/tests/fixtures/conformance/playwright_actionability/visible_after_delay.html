@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>Actionability fixture</title>
+<button id="target">Becomes visible</button><p id="report">UNCHANGED</p><script>
+window.audit={clicks:0,armed:false,ready:false};
+window.arm=()=>{target.style.visibility='hidden';audit.armed=true;setTimeout(()=>{target.style.visibility='visible';audit.ready=true},250);return true};
+target.onclick=()=>{audit.clicks++;report.textContent=audit.ready?'VISIBLE':'EARLY'};
+</script>

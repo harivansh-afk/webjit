@@ -32,6 +32,21 @@ cargo build --release
 cargo test --release --test conformance -- --ignored --test-threads=1
 ```
 
+The long-poll readiness regressions can also run alone:
+
+```sh
+cargo test --release --test conformance readiness_ -- --ignored --test-threads=1
+```
+
+`readiness_long_poll_and_interval_settle_under_one_second` requires navigation
+and a complete five-item read in less than one second while an XHR receives no
+response and a harmless interval remains alive. The background-transports case
+also keeps response bodies open after headers, opens EventSource/WebSocket
+connections, and polls a local JSON endpoint every 40 ms. The fixture server
+retains these sockets without blocking other requests and closes them on teardown.
+Neither case needs public network access. The existing continuous-DOM-activity
+case must still report incomplete budget evidence.
+
 The audit counted 61 cases. This branch already had 69 before slice 8 (eight
 execution-error regressions were added after the audit). Slice 8 preserves them,
 adds one browser cleanup acceptance case and the strict T7–T11 audit group. Two
@@ -539,3 +554,177 @@ The [Justice specimen](../cli/tests/fixtures/conformance/justice_forms/SOURCE.md
 | [i5_prevent_default_click_is_no_effect](../cli/tests/fixtures/conformance/no_effect/i5_prevent_default_click_is_no_effect.py) | I5 | no_effect | FAIL | preventDefault handler/focus counts as success despite unchanged content; no no_effect outcome. |
 | [i5_reverted_fill_is_no_effect](../cli/tests/fixtures/conformance/no_effect/i5_reverted_fill_is_no_effect.py) | I5 | no_effect | FAIL | Reverted fill is rejected by value validation, but structured no_effect outcome is missing. |
 | [i5_reverted_select_is_no_effect](../cli/tests/fixtures/conformance/no_effect/i5_reverted_select_is_no_effect.py) | I5 | no_effect | FAIL | Select immediately reverted by onchange is accepted as success; no no_effect outcome. |
+
+## Playwright actionability contract
+
+`playwright_actionability::` specifies action behavior through the current CLI
+`do FILE --task TASK` surface (the same program executor used by MCP `do`). The
+[tests](../cli/tests/support/playwright_actionability.rs) serve minimal local
+[HTML and Python fixtures](../cli/tests/fixtures/conformance/playwright_actionability/)
+using the conformance harness above. No Playwright dependency or model is used.
+These 33 browser cases are ignored in the hermetic workspace suite; they are real
+assertions, not expected-failure exceptions.
+
+Sources checked on 2026-11-07: [actionability](https://playwright.dev/docs/actionability),
+[locator resolution, strictness and shadow DOM](https://playwright.dev/docs/locators),
+and [locator actions](https://playwright.dev/docs/api/class-locator).
+The actionability page defines visibility by a nonempty box and computed visibility:
+`display:none`, `visibility:hidden` and zero-size targets fail; opacity zero passes.
+Click stability requires identical boxes in two consecutive animation frames.
+Click hit testing accepts the target or a descendant at the action point.
+Disabled controls include native disabled controls, disabled fieldsets and ARIA
+disabled ancestry. Fill additionally requires editability (including readonly and
+ARIA readonly), but does not require click stability or hit testing.
+
+The locator action reference specifies scrolling before click and restarting the
+checks when a node detaches. Selection supports option values and labels, emits
+input/change, and checkbox operations return immediately when already in the
+requested state. Fill accepts contenteditable. Modifier chords must reach the
+focused control and release modifiers afterward. Locator resolution is fresh for
+each action; single-target ambiguity is rejected. The scope cases exercise a
+same-origin frame and nested open shadow roots.
+
+The tests assert these webjit contracts and surface differences:
+
+- A blocked or ineffective action yields a structured `no_effect` report with a
+  target, cause and observed effect flags; the unresolved failure rejects `done` and
+  leaves the program answer empty. Playwright raises exceptions for blocked
+  actions. A click handler or focus change alone is insufficient evidence of
+  effect for webjit, even though Playwright can complete that click successfully.
+- A stationary overlay may be rejected after repeated stable, settled hit tests,
+  rather than exhausting Playwright's configurable timeout. The case requires
+  frames to elapse, a named interceptor, and no dispatch to either element.
+- There are no native `check`/`uncheck` host functions. The fixtures define small
+  Python helpers using `state` and conditional `click`; a second call must leave
+  checkedness unchanged and produce no additional click report or change event.
+  These cases specify the supported composition, not an unimplemented host API.
+- `select(target, string)` accepts either value or label; there is no Playwright
+  options object. `press(chord)` acts on the focused element, established by fill,
+  rather than taking a locator. Frame/shadow targets use role/name resolution in
+  webjit's lifted tree rather than Playwright's locator objects.
+- Unlike Playwright, webjit requires fill targets to receive pointer events and
+  have stable geometry as well as being visible, enabled and editable. A covered
+  input fails with an interception `no_effect` report and emits no input event.
+  The moving-fill fixture starts a finite animation during scrolling and requires
+  completion plus identical boxes across at least two frames before input. The
+  original perpetual-animation fixture could never satisfy this contract.
+- Strict ambiguity fails before dispatch: candidates must have distinct refs and
+  names in the error. It need not invent a dispatched `no_effect` action report.
+  An explicit `@index` or ref selects one control; an unindexed role/name never
+  silently selects the first duplicate. Unique normalization repairs remain
+  available, with ambiguity checked before any write.
+- Detachment recovery is restricted to a typed preparation result before dispatch.
+  The replacement must uniquely match the original role/name. A surface error
+  after dispatch never authorizes a retry, regardless of its message.
+
+Each successful case checks the exact action sequence, effect flags, answer and
+independent fixture evidence. Blocked cases require false effect flags; the
+dispatched no-effect case allows focus movement alone. Negative cases probe the page in a separate `do`
+invocation so program rejection cannot hide an unintended write. The animation,
+overlay removal and detachment fixtures start their race when the action scrolls;
+page-load settling cannot consume the race before the test starts. Animation
+samples record boxes in real `requestAnimationFrame` callbacks. Retry checks also
+require one committed click, never a duplicated write. The delayed visibility/enabled
+cases arm a timer after navigation, so click preparation must wait for the transition. JS in programs only arms
+or observes fixture evidence; click/fill/select/press perform the interactions.
+
+Run from this worktree:
+
+```sh
+cargo test --release --test conformance -- --ignored --test-threads=1 playwright_actionability
+```
+
+Observed on 2026-11-07 with stock Chromium 149.0.7827.114 on Linux aarch64,
+against unmodified product code at baseline `94aa85e1`: the original tests had
+**24 PASS, 9 FAIL**. With the runtime fixes and the explicit webjit fill contracts
+above, the current module passes **33/33**. The table below describes the current
+behavior; all assertions remain enabled when the ignored module is selected.
+
+| Case (`playwright_actionability::`) | Status | Observed behavior / reason |
+|---|---|---|
+| [aria_disabled_click](../cli/tests/fixtures/conformance/playwright_actionability/aria_disabled_click.py) | **PASS** | ARIA-disabled ancestry blocks dispatch with a disabled no_effect report. |
+| [aria_readonly_fill](../cli/tests/fixtures/conformance/playwright_actionability/aria_readonly_fill.py) | **PASS** | ARIA-readonly input stays unchanged with zero input events and a readonly no_effect report. |
+| [check_idempotent](../cli/tests/fixtures/conformance/playwright_actionability/check_idempotent.py) | **PASS** | State/click helper checks once; repeat emits no click report or change event. |
+| [contenteditable_fill](../cli/tests/fixtures/conformance/playwright_actionability/contenteditable_fill.py) | **PASS** | Replaces contenteditable text and reports value_changed. |
+| [covered_click](../cli/tests/fixtures/conformance/playwright_actionability/covered_click.py) | **PASS** | Waits across frames; names Blocking overlay; reports no_effect without dispatching. |
+| [covered_fill](../cli/tests/fixtures/conformance/playwright_actionability/covered_fill.py) | **PASS** | Deliberate webjit contract: covered fill reports interception/no_effect and emits no input event. |
+| [descendant_hit](../cli/tests/fixtures/conformance/playwright_actionability/descendant_hit.py) | **PASS** | The span is the actual hit target; one click reaches its button. |
+| [detached_reresolve](../cli/tests/fixtures/conformance/playwright_actionability/detached_reresolve.py) | **PASS** | Typed pre-dispatch detachment re-resolves the unique role/name replacement; exactly one replacement click, no old-node click. |
+| [disabled_click](../cli/tests/fixtures/conformance/playwright_actionability/disabled_click.py) | **PASS** | Disabled button stays untouched; disabled no_effect report. |
+| [disabled_input_fill](../cli/tests/fixtures/conformance/playwright_actionability/disabled_input_fill.py) | **PASS** | Disabled input stays original; no input event; disabled no_effect report. |
+| [disabled_textarea_fill](../cli/tests/fixtures/conformance/playwright_actionability/disabled_textarea_fill.py) | **PASS** | Disabled textarea stays original; no input event; disabled no_effect report. |
+| [display_none](../cli/tests/fixtures/conformance/playwright_actionability/display_none.py) | **PASS** | CSS-hidden target is rejected before input with a not-visible no_effect report. |
+| [enabled_after_delay](../cli/tests/fixtures/conformance/playwright_actionability/enabled_after_delay.py) | **PASS** | Click waits for the timer armed after navigation to enable the button. |
+| [fieldset_disabled_click](../cli/tests/fixtures/conformance/playwright_actionability/fieldset_disabled_click.py) | **PASS** | Disabled fieldset blocks its button and reports the disabled cause. |
+| [fieldset_disabled_fill](../cli/tests/fixtures/conformance/playwright_actionability/fieldset_disabled_fill.py) | **PASS** | Disabled fieldset blocks fill, leaving value/events untouched. |
+| [frame_target](../cli/tests/fixtures/conformance/playwright_actionability/frame_target.py) | **PASS** | Same-origin frame fill/click report value/DOM changes in the managed page without inventing URL changes or navigation. |
+| [moving_fill](../cli/tests/fixtures/conformance/playwright_actionability/moving_fill.py) | **PASS** | Deliberate webjit contract: finite animation finishes and geometry is stable across frames before input. |
+| [no_visible_effect](../cli/tests/fixtures/conformance/playwright_actionability/no_visible_effect.py) | **PASS** | Invokes one handler; focus alone is no_effect and done rejects the answer. |
+| [opacity_zero](../cli/tests/fixtures/conformance/playwright_actionability/opacity_zero.py) | **PASS** | Opacity-zero button remains actionable; exactly one click and DOM effect. |
+| [overlay_removed](../cli/tests/fixtures/conformance/playwright_actionability/overlay_removed.py) | **PASS** | Removal during action scrolling is retried; exactly one target click, zero overlay clicks. |
+| [press_modifiers](../cli/tests/fixtures/conformance/playwright_actionability/press_modifiers.py) | **PASS** | Control+Shift reaches the key event; next key has released modifiers; effects reported. |
+| [readonly_fill](../cli/tests/fixtures/conformance/playwright_actionability/readonly_fill.py) | **PASS** | Native readonly input remains original with zero input events and a readonly no_effect report. |
+| [scroll_into_view](../cli/tests/fixtures/conformance/playwright_actionability/scroll_into_view.py) | **PASS** | Scrolls both axes before dispatch; handler observes the target in the viewport. |
+| [select_by_label](../cli/tests/fixtures/conformance/playwright_actionability/select_by_label.py) | **PASS** | Selects Canada by label; one input/change pair; value_changed and selected state. |
+| [select_by_value](../cli/tests/fixtures/conformance/playwright_actionability/select_by_value.py) | **PASS** | Selects CA by value; one input/change pair; value_changed and selected state. |
+| [self_hit](../cli/tests/fixtures/conformance/playwright_actionability/self_hit.py) | **PASS** | The button itself is the actual hit target; exactly one click and DOM effect. |
+| [shadow_target](../cli/tests/fixtures/conformance/playwright_actionability/shadow_target.py) | **PASS** | Fill and descendant-hit click reach nested open shadow roots with correct effects. |
+| [stable_animation](../cli/tests/fixtures/conformance/playwright_actionability/stable_animation.py) | **PASS** | Scroll starts animation; click records its completion and identical boxes across two frames. |
+| [strict_ambiguity](../cli/tests/fixtures/conformance/playwright_actionability/strict_ambiguity.py) | **PASS** | Unindexed duplicate role/name is rejected before dispatch with both named refs; explicit indices remain supported. |
+| [uncheck_idempotent](../cli/tests/fixtures/conformance/playwright_actionability/uncheck_idempotent.py) | **PASS** | State/click helper unchecks once; repeat emits no click report or change event. |
+| [visibility_hidden](../cli/tests/fixtures/conformance/playwright_actionability/visibility_hidden.py) | **PASS** | Computed visibility:hidden is rejected before input with a not-visible no_effect report. |
+| [visible_after_delay](../cli/tests/fixtures/conformance/playwright_actionability/visible_after_delay.py) | **PASS** | Click waits for the timer armed after navigation to reveal the target. |
+| [zero_size](../cli/tests/fixtures/conformance/playwright_actionability/zero_size.py) | **PASS** | Zero-size target stays untouched; visible-content-quad no_effect report. |
+
+Historical verification of the spec-only baseline (before the runtime fixes):
+
+| Command | Result |
+|---|---|
+| `cargo build --release` | PASS. |
+| `cargo test --release --test conformance -- --ignored --test-threads=1 playwright_actionability` | 24 passed, 9 failed; exit 101 (historical baseline). |
+| `cargo test --workspace --release` | INCONSISTENT: one complete default run passed (496 passed, 175 ignored); other parallel runs failed unchanged retention unit tests, including the latest attempt (details below). |
+| `cargo test --workspace --release -- --test-threads=1` | PASS: 496 passed, 175 ignored, zero failures. |
+| `cargo clippy --workspace --all-targets -- -D warnings` | PASS. |
+| `cargo fmt --all -- --check` / `git diff --check` | PASS. |
+
+Default parallel workspace attempts intermittently failed unchanged unit
+tests: `jit::tests::active_byte_reservations_prevent_overcommit_and_creation_caps_count`
+("full of active recordings") and
+`screenshot::retention_tests::managed_age_rotation_preserves_explicit_files_even_in_same_directory`
+("retention is busy"). A complete default run passed, but the latest default
+attempt again failed the JIT retention test. Both tests pass in the serial workspace run; no retention
+implementation or unit test was changed. Cargo also emits its existing
+manifest warning that `webjit` and `wj` share `cli/src/main.rs`.
+
+Raw final logs and the exact machine-readable case list are in
+`.local/actionability-spec/` (`conformance-verified.log`, `summary.json`,
+`workspace-attempt4.log`, `workspace-serial.log`, `clippy-final.log`). Per-command JSON,
+exit status, stderr and private browser state remain under `.local/conformance/`.
+
+
+Runtime actionability verification (slice1, 2026-11-07):
+
+| Command | Result |
+|---|---|
+| `cargo build --release` | PASS, exit 0. |
+| `cargo test --workspace --release` | PASS with default threads (`RUST_TEST_THREADS` unset): 501 passed, 0 failed, 175 ignored across all targets. |
+| `cargo clippy --workspace --all-targets -- -D warnings` | PASS, exit 0. |
+| `cargo fmt --all -- --check` | PASS, exit 0. |
+| `cargo test --release --test conformance -- --ignored --test-threads=1 playwright_actionability` | `33 passed; 0 failed; 0 ignored; 0 measured; 96 filtered out; finished in 174.09s`. |
+| `cargo test --release --test conformance -- --ignored --test-threads=1` | `127 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 987.80s`. Includes all 33 actionability cases and 94 existing cases. |
+
+The first default-thread workspace attempt reproduced
+`jit::tests::active_byte_reservations_prevent_overcommit_and_creation_caps_count`
+at `cli/src/jit.rs:343` with “full of active recordings”; the complete default-thread
+rerun passed. This is package `webjit`, slice 3 ownership. The previously reported
+`screenshot::retention_tests::managed_age_rotation_preserves_explicit_files_even_in_same_directory`
+is also package `webjit`, slice 7 ownership; it did not fail in these final attempts.
+Neither retention implementation was changed; the concurrency cause remains unverified.
+The full conformance run logged 22 browser-stop timeouts, each with successful
+fallback cleanup, and exited 0. These cleanup warnings are not evidence of a
+uniformly reliable normal stop path.
+
+Exact command output is retained locally under `.local/actionability/`:
+`verification.txt`, `build-final.log`, `workspace-final.log`,
+`workspace-default-failure.log`, `clippy-final.log`, `fmt-final.log`,
+`module-final.log`, and `conformance-final.log`.

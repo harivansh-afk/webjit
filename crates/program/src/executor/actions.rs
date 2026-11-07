@@ -73,7 +73,7 @@ impl Executor {
         let (previous_url, prepared) = self.prepare_actions(batch).await?;
         self.tree = None;
         let s = self.surface.clone();
-        for (offset, (stmt, prepared)) in batch.iter().zip(prepared).enumerate() {
+        for (offset, (stmt, mut prepared)) in batch.iter().zip(prepared).enumerate() {
             let mut r = prepared.reference;
             let graph_before = if self.transition_observer.is_some() {
                 s.fresh_tree().await.ok()
@@ -81,7 +81,7 @@ impl Executor {
                 None
             };
             let mut was_repaired = prepared.repaired;
-            let mut before = prepared.before;
+            let mut before = prepared.before.clone();
             if let Stmt::Click { target }
             | Stmt::Fill { target, .. }
             | Stmt::Select { target, .. } = stmt
@@ -113,17 +113,21 @@ impl Executor {
                 }
                 continue;
             }
-            if let (Some(reveal), Some(id)) = (
-                self.reveal_target.clone(),
-                prepared.native_click.as_ref().map(|(id, _)| *id).or(r),
-            ) {
-                // Reveal is a separate pre-dispatch operation. A later surface
-                // failure has unknown commit state and must never be retried.
-                self.env(reveal(id)).await?;
+            // All retries stay before the one surface action invocation.
+            prepared.reference = r;
+            let ready = self.prepare_dispatch(stmt, &mut prepared).await;
+            r = prepared.reference;
+            was_repaired |= prepared.repaired;
+            if was_repaired {
+                before = prepared.before.clone();
             }
-            let effect = self
-                .dispatch_once(stmt, r, prepared.native_click.as_ref(), prepared.option)
-                .await;
+            let effect = match ready {
+                Ok(()) => {
+                    self.dispatch_once(stmt, r, prepared.native_click.as_ref(), prepared.option)
+                        .await
+                }
+                Err(reason) => Err(reason),
+            };
             let (kind, target) = match stmt {
                 Stmt::Click { target } => ("click", target_text(target)),
                 Stmt::Fill { target, .. } => ("fill", target_text(target)),
@@ -223,7 +227,12 @@ impl Executor {
             Stmt::Navigate { url } => {
                 let surface = self.surface.clone();
                 let graph_before = if self.transition_observer.is_some() {
-                    surface.tree().await.ok()
+                    // Optional graph context cannot spend a navigation's budget
+                    // waiting for the page we are about to leave.
+                    tokio::time::timeout(std::time::Duration::from_millis(250), surface.tree())
+                        .await
+                        .ok()
+                        .and_then(Result::ok)
                 } else {
                     None
                 };
@@ -352,6 +361,9 @@ impl Executor {
                             }
                         },
                         Stmt::Fill { text, submit, .. } => {
+                            // Popup dismissal and the single value-repair attempt
+                            // belong inside fill, before submission. Never replay
+                            // this dispatch: Enter may already have submitted.
                             s.fill(r.unwrap(), text, *submit).await.map(Some)
                         }
                         Stmt::Select { value, .. } => s.select(r.unwrap(), value).await.map(Some),

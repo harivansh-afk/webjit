@@ -1,0 +1,184 @@
+{
+  "task": "Go to https://www.thumbtack.com/ and Find a house cleaning service in 10001 on a weekly basis.",
+  "action_history": [
+    {
+      "step": 1,
+      "id": "toolu_01UMoCTRTeB7oEapC3dLtzX1",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open https://www.thumbtack.com/ && agent-browser snapshot -i",
+        "description": "Open Thumbtack and snapshot"
+      },
+      "results": [
+        {
+          "content": "⚠ Chrome 149.0.7827.114 is behind the current stable release 157.0.8103.38, which fixes 1100 CVEs (CVE-2026-102299, CVE-2026-102300, CVE-2026-102301, +1097 more). Update the browser; for agent-browser's Chrome, run `agent-browser install`.\n✓ Thumbtack | Care for Your Home | Find Local Pros & Reviews\n  https://www.thumbtack.com/\n- link \"Thumbtack Home\" [ref=e33]\n- link \"Explore\" [ref=e34]\n- generic \"Join as a pro\" [ref=e35] clickable [onclick]\n  - link \"Join as a pro\" [ref=e71]\n- link \"Log in\" [ref=e36]\n  - button \"Log in\" [ref=e72]\n- link \"Sign up\" [ref=e37]\n  - button \"Sign up\" [ref=e73]\n- heading \"For everything home could be.\" [level=1, ref=e89]\n- combobox \"Describe your project or problem — be as detailed as you’d like!\" [expanded=false, ref=e97]\n- textbox \"Zip code\" [ref=e96]: 22903\n- button \"Find a pro\" [ref=e95]\n- link \"PORCH REFRESH Covered porch, modern railing, built-in lighting\" [ref=e90]\n- heading \"Skip the search and book instead\" [level=2, ref=e38]\n- button \"How it works\" [ref=e74]\n- heading \"See your price before you book\" [level=4, ref=e86]\n- heading \"Pick a day and time\" [level=4, ref=e87]\n- heading \"Get matched with a top-rated, background-checked pro\" [level=4, ref=e88]\n- heading \"Choose a service\" [level=3, ref=e39]\n- button \"TV mounting $164 and up\" [ref=e40]\n- button \"Junk removal $120 and up\" [ref=e41]\n- button \"More jobs on Thumbtack\" [ref=e75]\n- button \"Trust module card Get to a hire faster.\" [ref=e76]\n- button \"Trust module card Only see local, trusted pros.\" [ref=e77]\n- button \"Trust module card A job done right—guaranteed.\" [ref=e78]\n  - link \"Terms apply.\" [ref=e91]\n- heading \"Explore more projects.\" [level=2, ref=e7]\n- button \"Home Maintenance\" [ref=e8]\n- button \"Home Remodeling\" [ref=e9]\n- button \"Outdoor Upkeep\" [ref=e10]\n- button \"Essential Home Services\" [ref=e11]\n- link \"Meta image These annoying chores used to eat up your entire weekend. Not anymore. See all home maintenance projects.\" [ref=e12]\n  - generic \"<img src=\\\"https://production-next-images-cdn.thumbtack.com/i/561599135490899986/width/1024.jpeg\\\" alt\" [ref=e42] clickable [cursor:pointer, onclick]\n- link \"House Cleaning\" [ref=e13]\n- link \"Interior Painting\" [ref=e14]\n- link \"Handyman\" [ref=e15]\n- region \"Partner logos section\" [ref=e16]\n  - heading \"Powering home projects everywhere.\" [level=2, ref=e43]\n  - region \"Scrolling carousel\" [ref=e44]\n- heading \"Resources for your home.\" [level=2, ref=e17]\n- link \"Cost guides Estimate costs for all your home projects.\" [ref=e18]\n  - heading \"Cost guides\" [level=3, ref=e79]\n- link \"Maintenance tips Tips to keep your home in great shape all year long.\" [ref=e19]\n  - heading \"Maintenance tips\" [level=3, ref=e80]\n- link \"Project guides How to guides for DIY and hiring pros.\" [ref=e20]\n  - heading \"Project guides\" [level=3, ref=e81]\n- heading \"Trusted pros, coast to coast.\" [level=2, ref=e21]\n- link \"Atlanta\" [ref=e22]\n- link \"Boston\" [ref=e23]\n- link \"Dallas\" [ref=e24]\n- link \"Denver\" [ref=e25]\n- link \"Houston\" [ref=e26]\n- link \"Miami\" [ref=e27]\n- link \"Phoenix\" [ref=e28]\n- link \"San Francisco\" [ref=e29]\n- link \"Seattle\" [ref=e30]\n- link \"Washington DC\" [ref=e31]\n- link \"Find your town\" [ref=e32]\n- heading \"The one app you need to get everything done.\" [level=1, ref=e92]\n- button \"Download on the Apple App Store Icon\" [ref=e93]\n- button \"Download on the Google Play Store Icon\" [ref=e94]\n- generic \"ThumbtackConsider it done.\" [ref=e1] clickable [onclick]\n- link \"About\" [ref=e45]\n- link \"Partner with us\" [ref=e46]\n- link \"For developers\" [ref=e47]\n- link \"Careers\" [ref=e48]\n- link \"Press\" [ref=e49]\n- link \"Blog\" [ref=e50]\n- link \"Instagram\" [ref=e82]\n- link \"Twitter\" [ref=e83]\n- link \"Pinterest\" [ref=e84]\n- link \"Facebook\" [ref=e85]\n- generic \"Customers\" [ref=e2] clickable [onclick]\n- link \"How to use Thumbtack\" [ref=e51]\n- link \"Sign up\" [ref=e52]\n- link \"Get the app\" [ref=e53]\n- link \"Services near me\" [ref=e54]\n- link \"Cost estimates\" [ref=e55]\n- link \"Home resource center\" [ref=e56]\n- generic \"Pros\" [ref=e3] clickable [onclick]\n- link \"Thumbtack for pros\" [ref=e57]\n- link \"Sign up as a pro\" [ref=e58]\n- link \"Community\" [ref=e59]\n- link \"Pro Resources\" [ref=e60]\n- link \"Pro reviews\" [ref=e61]\n- link \"iPhone app for pros\" [ref=e62]\n- link \"Android app for pros\" [ref=e63]\n- generic \"Support\" [ref=e4] clickable [onclick]\n- link \"Help\" [ref=e64]\n- link \"Safety\" [ref=e65]\n- link \"Terms of Use\" [ref=e66]\n- link \"Privacy Policy\" [ref=e67]\n- link \"Patents\" [ref=e68]\n- link \"CA Notice at Collection\" [ref=e69]\n- link \"Do not Sell or Share My Personal Information\" [ref=e70]\n- link \"logo © 2026 Thumbtack, Inc.\" [ref=e5]\n- link \"Thumbtack Guarantee\" [ref=e6]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "toolu_01JZpmGxZjk6bAS8AmMhUeyc",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser fill @e97 \"House cleaning\" && agent-browser fill @e96 \"10001\" && agent-browser snapshot -i | head -30",
+        "description": "Fill search and zip"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n✓ Done\n- link \"Thumbtack Home\" [ref=e33]\n- link \"Explore\" [ref=e34]\n- generic \"Join as a pro\" [ref=e35] clickable [onclick]\n  - link \"Join as a pro\" [ref=e71]\n- link \"Log in\" [ref=e36]\n  - button \"Log in\" [ref=e72]\n- link \"Sign up\" [ref=e37]\n  - button \"Sign up\" [ref=e73]\n- heading \"For everything home could be.\" [level=1, ref=e89]\n- combobox \"Describe your project or problem — be as detailed as you’d like!\" [expanded=true, ref=e97]: House cleaning\n- listbox [ref=e98]\n  - option \"House Cleaning\" [ref=e99]\n  - option \"Residential Construction Cleaning Services\" [ref=e100]\n  - option \"Apartment Cleaning\" [ref=e101]\n  - option \"Garage, Basement or Attic Cleaning\" [ref=e102]\n  - option \"Residential Power Washing\" [ref=e103]\n- textbox \"Zip code\" [ref=e96]: 10001\n- button \"Find a pro\" [ref=e95]\n- link \"PORCH REFRESH Covered porch, modern railing, built-in lighting\" [ref=e90]\n- heading \"Skip the search and book instead\" [level=2, ref=e38]\n- button \"How it works\" [ref=e74]\n- heading \"See your price before you book\" [level=4, ref=e86]\n- heading \"Pick a day and time\" [level=4, ref=e87]\n- heading \"Get matched with a top-rated, background-checked pro\" [level=4, ref=e88]\n- heading \"Choose a service\" [level=3, ref=e39]\n- button \"TV mounting $164 and up\" [ref=e40]\n- button \"Junk removal $120 and up\" [ref=e41]\n- button \"More jobs on Thumbtack\" [ref=e75]\n- button \"Trust module card Get to a hire faster.\" [ref=e76]\n- button \"Trust module card Only see local, trusted pros.\" [ref=e77]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "toolu_01MWEAcyPzrAfaLYHxMUcXWL",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e99 && agent-browser get value @e96; agent-browser snapshot -i | head -30",
+        "description": "Select House Cleaning option"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n10001\n- link \"Thumbtack Home\" [ref=e33]\n- link \"Explore\" [ref=e34]\n- generic \"Join as a pro\" [ref=e35] clickable [onclick]\n  - link \"Join as a pro\" [ref=e71]\n- link \"Log in\" [ref=e36]\n  - button \"Log in\" [ref=e72]\n- link \"Sign up\" [ref=e37]\n  - button \"Sign up\" [ref=e73]\n- heading \"For everything home could be.\" [level=1, ref=e89]\n- combobox \"Describe your project or problem — be as detailed as you’d like!\" [expanded=false, ref=e97]: House Cleaning\n- textbox \"Zip code\" [ref=e96]: 10001\n- button \"Find a pro\" [ref=e95]\n- link \"PORCH REFRESH Covered porch, modern railing, built-in lighting\" [ref=e90]\n- heading \"Skip the search and book instead\" [level=2, ref=e38]\n- button \"How it works\" [ref=e74]\n- heading \"See your price before you book\" [level=4, ref=e86]\n- heading \"Pick a day and time\" [level=4, ref=e87]\n- heading \"Get matched with a top-rated, background-checked pro\" [level=4, ref=e88]\n- heading \"Choose a service\" [level=3, ref=e39]\n- button \"TV mounting $164 and up\" [ref=e40]\n- button \"Junk removal $120 and up\" [ref=e41]\n- button \"More jobs on Thumbtack\" [ref=e75]\n- button \"Trust module card Get to a hire faster.\" [ref=e76]\n- button \"Trust module card Only see local, trusted pros.\" [ref=e77]\n- button \"Trust module card A job done right—guaranteed.\" [ref=e78]\n  - link \"Terms apply.\" [ref=e91]\n- heading \"Explore more projects.\" [level=2, ref=e7]\n- button \"Home Maintenance\" [ref=e8]\n- button \"Home Remodeling\" [ref=e9]\n- button \"Outdoor Upkeep\" [ref=e10]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "toolu_01THzcLoHeeJUGqxE54kideN",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e95 && sleep 3 && agent-browser get url && agent-browser snapshot -i | head -60",
+        "description": "Click Find a pro"
+      },
+      "results": [
+        {
+          "content": "✓ Done\nhttps://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906936611670860&zip_code=10001&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594847442357739524&project_pk=594847443457146884\n- link \"Thumbtack Home\" [ref=e181]\n- combobox \"Search on Thumbtack\" [expanded=false, ref=e246]: House Cleaning\n- generic [ref=e247] clickable [onclick]\n- textbox \"Zip code\" [ref=e248]: 10001\n- button \"Search\" [ref=e235]\n- link \"Explore Services\" [ref=e225]\n- generic \"Join as a pro\" [ref=e226] clickable [onclick]\n  - link \"Join as a pro\" [ref=e236]\n- link \"Sign up\" [ref=e227]\n  - button \"Sign up\" [ref=e237]\n- link \"Log in\" [ref=e228]\n- LabelText \"Within 48 hours\" [ref=e104] clickable [cursor:pointer]\n  - radio \"Within 48 hours\" [checked=false, ref=e151]\n- LabelText \"Within a week\" [ref=e105] clickable [cursor:pointer]\n  - radio \"Within a week\" [checked=false, ref=e152]\n- LabelText \"Flexible on timeline\" [ref=e106] clickable [cursor:pointer]\n  - radio \"Flexible on timeline\" [checked=false, ref=e153]\n- LabelText \"Specific date(s)\" [ref=e107] clickable [cursor:pointer]\n  - radio \"Specific date(s)\" [checked=false, ref=e154]\n- button \"Pros use this information to calculate accurate prices for your project.\" [ref=e108]\n- LabelText \"Just once\" [ref=e109] clickable [cursor:pointer]\n  - radio \"Just once\" [checked=false, ref=e155]\n- LabelText \"Every week\" [ref=e110] clickable [cursor:pointer]\n  - radio \"Every week\" [checked=false, ref=e156]\n- LabelText \"Every 2 weeks\" [ref=e111] clickable [cursor:pointer]\n  - radio \"Every 2 weeks\" [checked=false, ref=e157]\n- LabelText \"Once a month\" [ref=e112] clickable [cursor:pointer]\n  - radio \"Once a month\" [checked=false, ref=e158]\n- button \"Pros use this information to calculate accurate prices for your project.\" [ref=e113]\n- LabelText \"1 bedroom\" [ref=e114] clickable [cursor:pointer]\n  - radio \"1 bedroom\" [checked=false, ref=e159]\n- LabelText \"2 bedrooms\" [ref=e115] clickable [cursor:pointer]\n  - radio \"2 bedrooms\" [checked=false, ref=e160]\n- LabelText \"3 bedrooms\" [ref=e116] clickable [cursor:pointer]\n  - radio \"3 bedrooms\" [checked=false, ref=e161]\n- LabelText \"4 bedrooms\" [ref=e117] clickable [cursor:pointer]\n  - radio \"4 bedrooms\" [checked=false, ref=e162]\n- LabelText \"5 bedrooms\" [ref=e118] clickable [cursor:pointer]\n  - radio \"5 bedrooms\" [checked=false, ref=e163]\n- button \"More\" [ref=e119]\n- button \"Pros use this information to calculate accurate prices for your project.\" [ref=e120]\n- LabelText \"Standard cleaning\" [ref=e121] clickable [cursor:pointer]\n  - radio \"Standard cleaning\" [checked=false, ref=e164]\n- LabelText \"Deep cleaning\" [ref=e122] clickable [cursor:pointer]\n  - radio \"Deep cleaning\" [checked=false, ref=e165]\n- LabelText \"Move out cleaning\" [ref=e123] clickable [cursor:pointer]\n  - radio \"Move out cleaning\" [checked=false, ref=e166]\n- LabelText \"Post-construction cleaning\" [ref=e124] clickable [cursor:pointer]\n  - radio \"Post-construction cleaning\" [checked=false, ref=e167]\n- LabelText \"Vacation rental cleaning\" [ref=e125] clickable [cursor:pointer]\n  - radio \"Vacation rental cleaning\" [checked=false, ref=e168]\n- button \"Pros use this information to calculate accurate prices for your project.\" [ref=e126]\n- LabelText \"1 bathroom\" [ref=e127] clickable [cursor:pointer]\n  - radio \"1 bathroom\" [checked=false, ref=e169]\n- LabelText \"2 bathrooms\" [ref=e128] clickable [cursor:pointer]\n  - radio \"2 bathrooms\" [checked=false, ref=e170]\n- LabelText \"3 bathrooms\" [ref=e129] clickable [cursor:pointer]\n  - radio \"3 bathrooms\" [checked=false, ref=e171]\n- LabelText \"4 bathrooms\" [ref=e130] clickable [cursor:pointer]\n  - radio \"4 bathrooms\" [checked=false, ref=e172]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "toolu_01UviS7r69rch9fuWEq9HDpo",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e110 && sleep 3 && agent-browser snapshot -i | sed -n '1,200p' | grep -v \"LabelText\\|radio\" | head -80; agent-browser eval 'document.querySelector(\"input[type=radio]:checked\")?.parentElement?.innerText'",
+        "description": "Select Every week and view results"
+      },
+      "results": [
+        {
+          "content": "✗ Element '@e110' is covered by <div.hiSIoBv9gZPmBLtCBGle.uh50B59JGqEJPrRjz03n> at its click point, so the input would land on that element instead. Dismiss or interact with the covering element first (it is often a dialog, banner, or sticky header).\nundefined",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "id": "toolu_01RmR1hGzrueMgtnncbsQnwc",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser scrollintoview @e110; agent-browser click @e110 || agent-browser check @e156; sleep 3; agent-browser eval 'Array.from(document.querySelectorAll(\"input[type=radio]:checked\")).map(e=>e.closest(\"label\")?.innerText)'",
+        "description": "Retry selecting Every week"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n✗ Element '@e110' is covered by <div.hiSIoBv9gZPmBLtCBGle.uh50B59JGqEJPrRjz03n> at its click point, so the input would land on that element instead. Dismiss or interact with the covering element first (it is often a dialog, banner, or sticky header).\n✗ Element '@e156' is covered by <div.hiSIoBv9gZPmBLtCBGle.uh50B59JGqEJPrRjz03n> at its click point, so the input would land on that element instead. Dismiss or interact with the covering element first (it is often a dialog, banner, or sticky header).\n[]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "id": "toolu_01EwrmSTMVKpM1pdxVPW2yPq",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser eval 'const d=document.querySelector(\".hiSIoBv9gZPmBLtCBGle\"); d? d.outerHTML.slice(0,600)+\" || \"+d.innerText.slice(0,400):\"none\"'; agent-browser screenshot /tmp/tt.png",
+        "description": "Inspect covering element"
+      },
+      "results": [
+        {
+          "content": "\"<div class=\\\"hiSIoBv9gZPmBLtCBGle\\\" data-testid=\\\"search-modal\\\"><div class=\\\"bg-white vh-100 flex flex-column w-100\\\"><div class=\\\"relative w-100\\\"><form class=\\\"flex flex-column w-100\\\" id=\\\"uniqueId4\\\" action=\\\"#\\\"><div id=\\\"\\\" class=\\\"zGmZoz_1KsnP8wcxGCwU top0 z-1 bg-white flex flex-column\\\"><div class=\\\"order-1\\\"><div class=\\\"ml4 pr3 bb b-gray-300 flex flex-column\\\"><div class=\\\"flex items-center w-100\\\"><div class=\\\"flex items-center w-100\\\"><svg class=\\\"gray\\\" height=\\\"18\\\" width=\\\"18\\\" fill=\\\"currentColor\\\" viewBox=\\\"0 0 18 18\\\" xmlns=\\\"http://www.w3.org/2000/svg\\\"><path d=\\\"M7.5 2C10.532 2 13 4.467 13 7.5c0 1.156-.36 2.229 || \"\n✓ Screenshot saved to /tmp/tt.png",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "id": "toolu_01Gyt9a8Jiu7pYSmcBapcFo4",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser press Escape; agent-browser click @e110 2>&1 | head -2 || true; agent-browser eval 'Array.from(document.querySelectorAll(\"input[type=radio]:checked\")).map(e=>e.closest(\"label\")?.innerText)'",
+        "description": "Escape and retry"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n✗ Element '@e110' is covered by <div.fixed.top-0 inside div#app-page-root> at its click point, so the input would land on that element instead. Dismiss or interact with the covering element first (it is often a dialog, banner, or sticky header).\n[]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 9,
+      "id": "toolu_01SbeEboKay619mA1zrjjGvY",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser eval 'window.innerWidth+\"x\"+window.innerHeight'; agent-browser set viewport 1440 900; sleep 2; agent-browser snapshot -i | grep -n \"Every week\"",
+        "description": "Check viewport, enlarge"
+      },
+      "results": [
+        {
+          "content": "\"1280x633\"\n✓ Done\n23:- LabelText \"Every week\" [ref=e110] clickable [cursor:pointer]\n24:  - radio \"Every week\" [checked=false, ref=e156]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "id": "toolu_01Q59gdPQfRTkDgRvWD4vdBU",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e110; sleep 3; agent-browser eval 'Array.from(document.querySelectorAll(\"input[type=radio]:checked\")).map(e=>e.closest(\"label\")?.innerText)'",
+        "description": "Click Every week"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n[\n  \"Every week\"\n]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 11,
+      "id": "toolu_01Gygt4evJQK9FfaPT7cEJ6P",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser get url; agent-browser screenshot /tmp/tt2.png; agent-browser eval 'document.querySelector(\"main\")?.innerText.slice(0,3000) || document.body.innerText.slice(0,3000)'",
+        "description": "Read results"
+      },
+      "results": [
+        {
+          "content": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906936611670860&zip_code=10001&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594847442357739524&project_pk=594847443457146884&encoded_answers=eyJzZl9wayI6IjU1Nzc5MDUwODU1NDEwODk0MiIsImFucyI6eyIxIjpbMV19fQ%3D%3D\n✓ Screenshot saved to /tmp/tt2.png\n\"Explore Services\\nJoin as a pro\\nSign up\\nLog in\\nHouse Cleaning\\nWhen do you want to start?\\nWithin 48 hours\\nWithin a week\\nFlexible on timeline\\nSpecific date(s)\\nFrequency\\nJust once\\nEvery week\\nEvery 2 weeks\\nOnce a month\\nNumber of bedrooms\\n1 bedroom\\n2 bedrooms\\n3 bedrooms\\n4 bedrooms\\n5 bedrooms\\nMore\\nCleaning type\\nStandard cleaning\\nDeep cleaning\\nMove out cleaning\\nPost-construction cleaning\\nVacation rental cleaning\\nNumber of bathrooms\\n1 bathroom\\n2 bathrooms\\n3 bathrooms\\n4 bathrooms\\n5 bathrooms\\nPets\\nNo pets in home\\nPets in home\\nExtra services\\nWindow cleaning (interior)\\nFridge cleaning\\nOven cleaning\\nLaundry\\nBaseboard cleaning\\nMore\\nReset filters\\nMatching house cleaners\\n\\nOur criteria\\n\\nGet quotes from your top 4 matches\\n\\nThese pros match your project, are highly-rated, and respond quickly.\\n\\nGet 4 quotes\\nSara Fernandes Cleaning Services\\n\\nExceptional 5.0\\n\\n(12)\\n\\nGreat value\\nHere’s a highly reviewed pro offering affordable prices!\\n\\n22 hires on Thumbtack\\n\\n21 similar jobs done near you\\n\\nResponds in about 3 hours\\n\\nPeyton B. says, \\\"She was able to fit me in quickly and the house sparkled when I got home. Communication was so easy and she is so responsive.\\\"\\nSee more\\n\\nView profile\\nPaola Silva (PS cleaner)\\n\\nExcellent 4.9\\n\\n(30)\\n\\nGreat value\\nHere’s a highly reviewed pro offering affordable prices!\\n\\n39 hires on Thumbtack\\n\\n37 similar jobs done near you\\n\\nResponds in about 1 hour\\n\\nXavier V. says, \\\"Saved me hours of cleaning and made sure everything was spotless! I’m very happy with her work!\\\"\\nSee more\\n\\nView profile\\nNY Designers' Clean, Inc.\\nTop Pro\\nTop Pros are the highest-rated, most popular pros on Thumbtack.\\n\\nExcellent 4.9\\n\\n(65)\\n\\nOnline Now - responds in about 1 min\\n\\n76 hires on Thumbtack\\n\\nServes New York, NY\\n\\nAl D. says, \\\"It makes such a difference having a spotless house and this company makes sure of it.\\\"\\nSee more\\n\\nView profile\\nHomeaglow\\n\\nGood 4.0\\n\\n(97)\\n\\nOnline Now - responds in about 1 min\\n\\n32 hires on Thumbtack\\n\\nServes New York, NY\\n\\nSierra Wiseley says, \\\"Leusa came and gave my home a first time clean and it looks great! Will be coming back to help get this part of house care off my plate\\\"\\nSee more\\n\\nView profile\\nNatural Cleaning Experts NY\\nTop Pro\\nTop Pros are the highest-rated, most popular pros on Thumbtack.\\n\\nExcellent 4.9\\n\\n(7)\\n\\nOnline Now - responds in about 3 hours\\n\\n17 hires on Thumbtack\\n\\nServes New York, NY\\n\\nEvangeline J. says, \\\"Therefore, she wasn’t really able to clean the apartment with the steam cleaner the way I had hoped.\\\"\\nSee more\\n\\nView profile\\nSparkle by Anna\\nNew on Thumbtack\\n\\nServes New York, NY\\n\\nResponds in about 1 hour\\n\\nMy goal is to make your life easier by taking the stress of cleaning off your shoulders. With 2 years in business and a small, dedicated team of 5, we focus on consistent quality, reliability, and respect for your home.\\n\\nWe pay close attention to every detail and care for your space as if it were our own—using thoughtful methods and working efficiently so you can relax and enjoy a cleaner, more comfortable home.\\n\\nWhether you need ongoing hel\"",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    }
+  ],
+  "final_answer": "I searched Thumbtack for house cleaning in ZIP code 10001 (New York, NY) and set the frequency filter to **Every week**. I didn't change any other filters. The results page is here:\nhttps://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906936611670860&zip_code=10001&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594847442357739524&project_pk=594847443457146884&encoded_answers=eyJzZl9wayI6IjU1Nzc5MDUwODU1NDEwODk0MiIsImFucyI6eyIxIjpbMV19fQ%3D%3D\n\nThese were the top matching house cleaners:\n\n| Cleaner | Rating | Hires on Thumbtack | Responds in about | Notes |\n|---|---|---|---|---|\n| Sara Fernandes Cleaning Services | 5.0 (12 reviews) | 22 | 3 hours | Marked \"Great value\"; 21 similar jobs nearby |\n| Paola Silva (PS cleaner) | 4.9 (30 reviews) | 39 | 1 hour | Marked \"Great value\"; 37 similar jobs nearby |\n| NY Designers' Clean, Inc. | 4.9 (65 reviews) | 76 | 1 min | Top Pro; online now |\n| Homeaglow | 4.0 (97 reviews) | 32 | 1 min | Online now |\n| Natural Cleaning Experts NY | 4.9 (7 reviews) | 17 | 3 hours | Top Pro |\n| Sparkle by Anna | No reviews yet | — | 1 hour | New on Thumbtack; team of 5, 2 years in business |\n\nThe page also has a \"Get 4 quotes\" button that asks your top 4 matches for quotes. To narrow the list, you can set the other filters on the page: start date, number of bedrooms and bathrooms, cleaning type, pets and extra services.",
+  "execution_error": null,
+  "completed": true
+}

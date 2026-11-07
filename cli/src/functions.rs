@@ -162,7 +162,7 @@ impl webjit_functions::Runtime for Planner<'_> {
         function: &Function,
         args: &BTreeMap<String, Value>,
     ) -> Result<FunctionPlan> {
-        let Origin::Program { evidence, .. } = &function.origin else {
+        let Origin::Program { .. } = &function.origin else {
             unreachable!()
         };
         if let Origin::Program { source, .. } = &function.origin {
@@ -170,12 +170,12 @@ impl webjit_functions::Runtime for Planner<'_> {
                 anyhow::ensure!(reqwest::Url::parse(&start)?.origin() == reqwest::Url::parse(self.url)?.origin(), "saved program starts on another origin; look at its recorded site or save a fresh program");
             }
         }
-        let proof = evidence.get("proof").unwrap_or(evidence);
+        let proof = webjit_functions::bind_proof(function, args)?;
         Ok(plan(
             function,
             FunctionBody::Program {
                 source: webjit_functions::bind_program(function, args)?,
-                proof: serde_json::from_value(proof.clone())?,
+                proof,
             },
         ))
     }
@@ -391,6 +391,7 @@ pub fn landing(current: &str, name: &str, task: &str) -> Result<Option<String>> 
     authorize_task(task, &f.contract.write_kinds)?;
     let url = match &f.origin {
         Origin::Program { source, .. } => webjit_functions::first_navigation_url(source)
+            .or_else(|| webjit_program::http_replay::first_fetch_url(source))
             .context("function lacks a start URL; look at its site first")?,
         Origin::Provider { page_url, .. } => page_url.clone(),
         Origin::Endpoint { endpoint_id } => {

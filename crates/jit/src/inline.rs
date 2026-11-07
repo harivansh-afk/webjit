@@ -129,8 +129,10 @@ pub fn inline_functions_at(root: &Path, records: &[Value], url: &str) -> Vec<Fun
         eprintln!("inline JIT: {error}; detached ingest can refine this host");
     }
     let sdk = webjit_program::sdk::Sdk::load(root, url).ok().flatten();
-    sdk.into_iter()
-        .flat_map(|s| s.endpoints)
+    let mut endpoints: Vec<_> = sdk.into_iter().flat_map(|s| s.endpoints).collect();
+    endpoints.sort_by_key(|e| e["program_fetch"] != true);
+    endpoints
+        .into_iter()
         .filter(|e| e["generated"] == true)
         .map(|e| FunctionBrief {
             id: string(&e["id"]).into(),
@@ -156,6 +158,30 @@ pub fn inline_functions_at(root: &Path, records: &[Value], url: &str) -> Vec<Fun
         })
         .collect()
 }
+/// Successful program traffic must not be lost when detached passive ingest
+/// owns the host lock. Use that same compiler and wait asynchronously for it.
+pub async fn compile_program_fetches(records: &[Value], url: &str) -> anyhow::Result<()> {
+    if std::env::var("WEBJIT_JIT").as_deref() == Ok("0") {
+        return Ok(());
+    }
+    let parsed = url::Url::parse(url)?;
+    let root = webjit_program::sdk::atlas_root();
+    let dest = root.join(
+        parsed
+            .host_str()
+            .ok_or_else(|| anyhow::anyhow!("program fetch has no host"))?,
+    );
+    let rows = bounded(records, &parsed);
+    if rows.is_empty() {
+        return Ok(());
+    }
+    ingest::private_dir(&dest)?;
+    let _lock = ingest::lock(&dest.join(".compile.lock"), false).await?;
+    crate::retention::atlas(&root, &dest)?;
+    ingest::compile_host(&rows, &dest).await?;
+    Ok(())
+}
+
 pub fn inline_functions(records: &[Value], url: &str) -> Vec<FunctionBrief> {
     inline_functions_at(&webjit_program::sdk::atlas_root(), records, url)
 }
@@ -163,12 +189,23 @@ pub fn brief_section_at(root: &Path, url: &str, records: &[Value], max_chars: us
     let functions = inline_functions_at(root, records, url);
     let mut out = String::new();
     for f in functions {
-        let fields = f
-            .row_fields
-            .iter()
+        let mut fields: Vec<_> = f.row_fields.iter().collect();
+        fields.sort_by_key(|r| match string(&r["name"]) {
+            "title" | "name" => 0,
+            "id" => 1,
+            "created_at" => 2,
+            _ => 3,
+        });
+        let fields = fields
+            .into_iter()
+            .take(6)
             .map(|r| format!("{}:{}", string(&r["name"]), string(&r["type"])))
             .collect::<Vec<_>>()
             .join(",");
+        let fields = format!(
+            "{fields}{}",
+            if f.row_fields.len() > 6 { ",..." } else { "" }
+        );
         let line = format!(
             "\n  site.{}; rows {{{fields}}}; e.g. {}",
             f.signature, f.example

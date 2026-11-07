@@ -7,7 +7,7 @@ grounds results and stores callable functions locally.
 
 | MCP tool | CLI | Result |
 |---|---|---|
-| `look(url?,task?,session?)` | `webjit look [URL] [--task T]` | Current page and one functions hint after URL/title. |
+| `look(url?,task?,session?)` | `webjit look [URL] [--task T]` | Live matching read-task result, or current page and one functions hint after URL/title. |
 | `do(task,program,session?)` | `webjit do [FILE|-] --task T` | Explicit Python execution, answer and evidence. |
 | `functions(site?,query?)` | `webjit functions [--site HOST] [--query Q]` | Full ranked descriptors: signatures, docs, samples, stats and candidate status. |
 | `run(name,params?,session?)` | `webjit run NAME [--params JSON]` | Live grounded answer or rows and evidence. |
@@ -22,8 +22,10 @@ claiming a count or absence.
 
 Start with look. Its only memory section is `functions: name(...) -> type`,
 at most eight host-then-platform entries with one sample row for the first.
-look never executes a saved program. Prefer run for a matching function, or
-write a whole-task do. After look, continue without navigating again.
+With task, look replays a matching proven read program under its stored contract;
+a returned answer completes the task. Without a match it observes the page.
+Prefer run for an explicit named function, or write a whole-task do. After an
+observation, continue without navigating again.
 
 ```python
 # MCP calls; TASK is the complete user request.
@@ -54,7 +56,8 @@ Saved samples are never returned as live answers.
 
 Endpoint functions use direct process HTTP with current session cookies, then
 in-page fetch on auth failure, transport error or schema drift. The next run
-starts at the tier that worked. Program functions execute their guarded Python
+starts at the tier that worked. Data-only program functions use process HTTP without loading a document
+(`replay_mode: "http"`). Other program functions execute their guarded Python
 in the same executor authority, sharing the caller's deadline, depth and memory
 budget. Failed nested guards remain failures even when caught in Python.
 Writes require the task to request the operation; supply that task in look
@@ -62,8 +65,8 @@ before run. A dispatched write is never retried or resent by a lower tier.
 Unproven endpoint mutations require a fresh authorized program.
 
 Compilation retains unused endpoints as candidates. Only data dependencies of
-a grounded answer promote endpoints to hints. Names derive from operation or
-returned field names, never URL path tokens. Hydration and JSON-LD are passive
+a grounded answer promote endpoints to hints. Program-issued fetches retain task/resource names such as latest_topics;
+other endpoints use operation or returned field names. Hydration and JSON-LD are passive
 candidate sources; graph page identities assist ranking.
 
 ## Python
@@ -73,6 +76,9 @@ syntax. Python supports variables, loops, functions, comprehensions and
 re/json/math imports with no shell/filesystem. done ends immediately with a
 nonempty string or JSON answer. read/read_lines/table observe live data;
 expect guards wait and fail closed. Actions settle before the next host call.
+fetch returns `{status, headers, body, text, json}`: body is parsed JSON when
+available, otherwise text; text is the raw string and json the parsed value or
+None. json.loads accepts an already parsed dict/list unchanged.
 Fetch writes need `allow_write=True` and the user's requested action.
 
 ## Browser and storage
@@ -107,7 +113,7 @@ data; no model provider is contacted by webjit.
 On first use, existing stored capabilities are imported with
 `functions::Store::import_registry`, read back, then marked migrated. Original
 files are retained. Old/missing proof stays unproven; malformed/future metadata
-fails with a repair step. There is no automatic task match or prompt hook.
+fails with a repair step. Task matching uses this same store; there is no registry command or prompt hook.
 The hook was removed because prefetch alone needed a second session lifecycle
 without contributing to explicit function selection.
 

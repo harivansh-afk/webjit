@@ -155,7 +155,30 @@ impl Catalog {
             })
             .collect::<Vec<_>>()
             .join(", ");
-        format!("{}({params}) -> {}", self.aliases[&f.id], returns(f))
+        let sites = f.search_sites();
+        let search = if sites.is_empty() {
+            String::new()
+        } else {
+            format!(
+                " [writes: {}; search: {}]",
+                if f.contract.write_kinds.is_empty() {
+                    "none".into()
+                } else {
+                    f.contract
+                        .write_kinds
+                        .iter()
+                        .map(|k| k.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                },
+                sites.join(", ")
+            )
+        };
+        format!(
+            "{}({params}) -> {}{search}",
+            self.aliases[&f.id],
+            returns(f)
+        )
     }
     pub fn descriptions(&self, url: &str, task: &str, query: &str, k: usize) -> Value {
         Value::Array(

@@ -70,6 +70,39 @@ pub fn row_shape(s: &Value) -> (Vec<String>, Value) {
     best.map(|(_, p, s)| (p, s))
         .unwrap_or_else(|| (vec![], s.clone()))
 }
+/// Select the row collection that the successful program's task actually names.
+pub fn endpoint_row_shape(e: &Value) -> (Vec<String>, Value) {
+    let schema = &e["response_schema"];
+    if e["program_fetch"] != true {
+        return row_shape(schema);
+    }
+    let task = naming::words(string(&e["task"]));
+    let mut candidates = crate::template::fields(schema)
+        .into_iter()
+        .filter(|(_, s)| s["type"] == "array" && s["items"]["type"] == "object")
+        .map(|(path, s)| {
+            let score = path
+                .iter()
+                .flat_map(|p| naming::words(p))
+                .filter(|w| {
+                    task.iter()
+                        .any(|t| t.trim_end_matches('s') == w.trim_end_matches('s'))
+                })
+                .count();
+            (score, path, s["items"].clone())
+        })
+        .collect::<Vec<_>>();
+    candidates.sort_by(|a, b| {
+        b.0.cmp(&a.0)
+            .then(a.1.len().cmp(&b.1.len()))
+            .then(a.1.cmp(&b.1))
+    });
+    candidates
+        .into_iter()
+        .find(|c| c.0 > 0)
+        .map(|(_, p, s)| (p, s))
+        .unwrap_or_else(|| row_shape(schema))
+}
 pub fn py_type(s: &Value) -> String {
     if let Some(ts) = s["type"].as_array() {
         return ts
@@ -189,7 +222,15 @@ pub fn generate(endpoints: &mut [Value]) -> anyhow::Result<String> {
         } else {
             "data"
         };
-        let base = if let Some(op) = e["graphql"]["operationName"]
+        let base = if e["program_fetch"] == true {
+            let (path, _) = endpoint_row_shape(e);
+            let row = path.last().map(String::as_str).unwrap_or("rows");
+            identifier(&if noun == row {
+                noun.clone()
+            } else {
+                format!("{noun}_{row}")
+            })
+        } else if let Some(op) = e["graphql"]["operationName"]
             .as_str()
             .filter(|s| !s.is_empty())
         {
@@ -219,7 +260,7 @@ pub fn generate(endpoints: &mut [Value]) -> anyhow::Result<String> {
         let (path, schema) = if e["response_format"] == "html-lift" {
             (vec![], e["response_schema"].clone())
         } else {
-            row_shape(&e["response_schema"])
+            endpoint_row_shape(e)
         };
         e["row_path"] = json!(path);
         e["row_fields"] = json!(row_fields(&schema));

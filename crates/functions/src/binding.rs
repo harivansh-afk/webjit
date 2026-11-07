@@ -16,11 +16,51 @@ fn literals(source: &str) -> Result<Vec<(std::ops::Range<usize>, Value)>> {
     }
     impl<'a> Visitor<'a> for Literals<'_> {
         fn visit_expr(&mut self, expr: &'a ast::Expr) {
+            // Field names, indexes, selectors and guards are program structure,
+            // never new task inputs. Slot values can still come from assignments.
+            match expr {
+                ast::Expr::Subscript(s) => {
+                    self.visit_expr(&s.value);
+                    return;
+                }
+                ast::Expr::Dict(d) => {
+                    for item in &d.items {
+                        self.visit_expr(&item.value);
+                    }
+                    return;
+                }
+                _ => (),
+            }
             if let ast::Expr::Call(call) = expr {
                 let name = match call.func.as_ref() {
                     ast::Expr::Name(n) => n.id.as_str(),
                     _ => "",
                 };
+                if matches!(
+                    name,
+                    "navigate"
+                        | "expect_url"
+                        | "expect_text"
+                        | "expect"
+                        | "read"
+                        | "read_all"
+                        | "read_lines"
+                        | "read_re"
+                        | "table"
+                        | "state"
+                        | "exists"
+                ) {
+                    return;
+                }
+                if let ast::Expr::Attribute(a) = call.func.as_ref() {
+                    if a.attr.as_str() == "get" {
+                        self.visit_expr(&a.value);
+                        for arg in call.arguments.args.iter().skip(1) {
+                            self.visit_expr(arg);
+                        }
+                        return;
+                    }
+                }
                 // Saved dependency IDs, parameter names and the save name are
                 // metadata, never task slots. Actual call values remain bindable.
                 if matches!(name, "_function_bound_call" | "done") {
@@ -114,6 +154,9 @@ pub fn bind_program(f: &Function, args: &BTreeMap<String, Value>) -> Result<Stri
             let bound = args
                 .get(&param.name)
                 .context("missing bound slot; inspect the signature")?;
+            if bound == &value {
+                continue;
+            }
             let literal = match bound {
                 Value::Bool(true) => "True".into(),
                 Value::Bool(false) => "False".into(),

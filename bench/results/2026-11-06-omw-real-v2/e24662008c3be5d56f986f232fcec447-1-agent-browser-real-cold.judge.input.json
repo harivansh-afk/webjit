@@ -1,0 +1,184 @@
+{
+  "task": "Go to https://www.google.com/finance/ and Find the stock price for WWE over the last month.",
+  "action_history": [
+    {
+      "step": 1,
+      "id": "toolu_01PAybPgPtELUqoJNihVqXAS",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open \"https://www.google.com/finance/quote/WWE:NYSE?window=1M\" && agent-browser snapshot -i -c | head -80",
+        "description": "Open WWE quote on Google Finance"
+      },
+      "results": [
+        {
+          "content": "⚠ Chrome 149.0.7827.114 is behind the current stable release 157.0.8103.38, which fixes 1100 CVEs (CVE-2026-102299, CVE-2026-102300, CVE-2026-102301, +1097 more). Update the browser; for agent-browser's Chrome, run `agent-browser install`.\n✓ Google Finance\n  https://www.google.com/finance/quote/WWE:NYSE?window=1M\n- link \"Google Finance Beta\" [ref=e3]\n  - heading \"Google Finance Beta\" [level=1, ref=e7]\n- button \"All\" [ref=e70]\n- button \"Stock\" [ref=e71]\n- button \"Index\" [ref=e72]\n- button \"Mutual fund\" [ref=e73]\n- button \"Currency\" [ref=e74]\n- button \"Futures\" [ref=e75]\n- button \"Prediction markets\" [ref=e76]\n- button \"Private markets\" [ref=e77]\n- listbox \"Suggestions\" [ref=e21]\n  - option \".DJI Dow Jones Industrial Average · INDEXDJX 51,285.73 -0.46%\" [ref=e27]\n  - option \"NIFTY_50 NIFTY 50 · INDEXNSE 25,030.35 +2.01%\" [ref=e28]\n- heading \"Trending questions\" [level=3, ref=e29] focusable [tabindex]\n- button \"What's going on with the markets today?\" [ref=e31]\n- button \"Compare the S&P 500 to the Dow Jones Industrial Average\" [ref=e32]\n- button \"Search for stocks, ETFs, and more\" [ref=e22]\n  - button \"Voice Search\" [ref=e30]\n- button \"Settings\" [ref=e23]\n- generic \"feedback\" [ref=e4] clickable [cursor:pointer]\n- button \"Google apps\" [expanded=false, ref=e33]\n- link \"Sign in\" [ref=e24]\n- region \"Lists\" [ref=e1]\n  - heading \"Lists\" [level=2, ref=e8]\n  - button \"Select list\" [ref=e34]\n  - button \"New list\" [ref=e9]\n  - button \"Expand Lists\" [ref=e10]\n  - button \"Create a portfolio\" [ref=e5]\n  - button \"Collapse portfolios section\" [ref=e6]\n  - button \"Create a portfolio\" [ref=e11]\n  - heading \"Equity sectors\" [level=3, ref=e12]\n  - button \"Collapse list Equity sectors\" [ref=e13]\n  - rowheader \"SIXB Materials Materials\" [ref=e35] clickable [cursor:pointer]\n    - link \"Materials\" [ref=e80]\n  - cell \"—\" [ref=e36] clickable [cursor:pointer]\n  - cell \"1,104.64 -0.74%\" [ref=e37] clickable [cursor:pointer]\n  - rowheader \"SIXC Communications Communications\" [ref=e38] clickable [cursor:pointer]\n    - link \"Communications\" [ref=e81]\n  - cell \"—\" [ref=e39] clickable [cursor:pointer]\n  - cell \"547.57 +0.41%\" [ref=e40] clickable [cursor:pointer]\n  - rowheader \"SIXE Energy Energy\" [ref=e41] clickable [cursor:pointer]\n    - link \"Energy\" [ref=e82]\n  - cell \"—\" [ref=e42] clickable [cursor:pointer]\n  - cell \"1,296.84 -0.09%\" [ref=e43] clickable [cursor:pointer]\n  - rowheader \"SIXI Industrials Industrials\" [ref=e44] clickable [cursor:pointer]\n    - link \"Industrials\" [ref=e83]\n  - cell \"—\" [ref=e45] clickable [cursor:pointer]\n  - cell \"1,640.47 +0.13%\" [ref=e46] clickable [cursor:pointer]\n  - rowheader \"SIXM Financials Financials\" [ref=e47] clickable [cursor:pointer]\n    - link \"Financials\" [ref=e84]\n  - cell \"—\" [ref=e48] clickable [cursor:pointer]\n  - cell \"704.26 -0.68%\" [ref=e49] clickable [cursor:pointer]\n  - rowheader \"SIXR Staples Staples\" [ref=e50] clickable [cursor:pointer]\n    - link \"Staples\" [ref=e85]\n  - cell \"—\" [ref=e51] clickable [cursor:pointer]\n  - cell \"910.24 -1.28%\" [ref=e52] clickable [cursor:pointer]\n  - rowheader \"SIXRE Real estate Real estate\" [ref=e53] clickable [cursor:pointer]\n    - link \"Real estate\" [ref=e86]\n  - cell \"—\" [ref=e54] clickable [cursor:pointer]\n  - cell \"216.08 -0.72%\" [ref=e55] clickable [cursor:pointer]\n  - rowheader \"SIXT Technology Technology\" [ref=e56] clickable [cursor:pointer]\n    - link \"Technology\" [ref=e87]\n  - cell \"—\" [ref=e57] clickable [cursor:pointer]\n  - cell \"3,319.90 +1.56%\" [ref=e58] clickable [cursor:pointer]\n  - rowheader \"SIXU Utilities Utilities\" [ref=e59] clickable [cursor:pointer]\n    - link \"Utilities\" [ref=e88]\n  - cell \"—\" [ref=e60] clickable [cursor:pointer]\n  - cell \"873.20 -0.42%\" [ref=e61] clickable [cursor:pointer]\n  - rowheader \"SIXV Health care Health care\" [ref=e62] clickable [cursor:pointer]\n    - link \"Health care\" [ref=e89]\n  - cell \"—\" [ref=e63] clickable [cursor:pointer]\n  - cell \"1,866.80 -0.11%\" [ref=e64] clickable [cursor:pointer]\n  - rowheader \"SIXY Discretionary Discretionary\" [ref=e65] clickable [cursor:pointer]\n    - link \"Discretionary\" [ref=e90]\n  - cell \"—\" [ref=e66] clickable [cursor:pointer]\n  - cell \"2,376.83 -0.06%\" [ref=e67] clickable [cursor:pointer]\n- link \"Home\" [ref=e68]\n- region \"Research panel\" [ref=e2]\n  - heading \"Research\" [level=2, ref=e14] focusable [tabindex]\n  - button \"New thread\" [ref=e15]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "toolu_01HK1YFpmr5aNjRzR2t5CZCU",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser get url; agent-browser read | head -60",
+        "description": "Read page content"
+      },
+      "results": [
+        {
+          "content": "https://www.google.com/finance/quote/WWE:NYSE?window=1M\n# Finance\n\nAll\n\nStock\n\nIndex\n\nMutual fund\n\nCurrency\n\nFutures\n\nPrediction markets\n\nPrivate markets\n\n.DJI\n\nDow Jones Industrial Average · INDEXDJX\n\n51,285.73\n\n-0.46%\n\narrow_downward\n\nNIFTY_50\n\nNIFTY 50 · INDEXNSE\n\n25,030.35\n\n+2.01%\n\narrow_upward\n\n### Trending questions\n\nprompt_suggestion\n\nWhat's going on with the markets today?\n\nprompt_suggestion\n\nCompare the S&P 500 to the Dow Jones Industrial Average\n\nsearch_spark\n\nSearch for stocks, ETFs, and more\n\nmic\n\nVoice Search\n\nsettings\n\nSettings",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "toolu_01Qc5XqE3GwgHob8z5YYJn9D",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e22; agent-browser keyboard type \"WWE\"; sleep 2; agent-browser snapshot -i -c | grep -i -A2 option | head -40",
+        "description": "Search WWE in Google Finance"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n✓ Done\n  - option \".DJI Dow Jones Industrial Average · INDEXDJX 51,285.73 -0.46%\" [ref=e27]\n  - option \"NIFTY_50 NIFTY 50 · INDEXNSE 25,030.35 +2.01%\" [ref=e28]\n- heading \"Trending questions\" [level=3, ref=e29] focusable [tabindex]\n- button \"What's going on with the markets today?\" [ref=e31]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "toolu_0118JdzHU4oawrAWL9N7vLBo",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser snapshot -i -c | head -30; agent-browser screenshot /tmp/wwe.png",
+        "description": "Snapshot and screenshot"
+      },
+      "results": [
+        {
+          "content": "- link \"Google Finance Beta\" [ref=e3]\n  - heading \"Google Finance Beta\" [level=1, ref=e7]\n- button \"All\" [ref=e70]\n- button \"Stock\" [ref=e71]\n- button \"Index\" [ref=e72]\n- button \"Mutual fund\" [ref=e73]\n- button \"Currency\" [ref=e74]\n- button \"Futures\" [ref=e75]\n- button \"Prediction markets\" [ref=e76]\n- button \"Private markets\" [ref=e77]\n- listbox \"Suggestions\" [ref=e21]\n  - option \".DJI Dow Jones Industrial Average · INDEXDJX 51,285.73 -0.46%\" [ref=e27]\n  - option \"NIFTY_50 NIFTY 50 · INDEXNSE 25,030.35 +2.01%\" [ref=e28]\n- heading \"Trending questions\" [level=3, ref=e29] focusable [tabindex]\n- button \"What's going on with the markets today?\" [ref=e31]\n- button \"Compare the S&P 500 to the Dow Jones Industrial Average\" [ref=e32]\n- combobox \"Ask about this or search\" [expanded=true, ref=e92]\n- button \"Settings\" [ref=e23]\n- generic \"feedback\" [ref=e4] clickable [cursor:pointer]\n- button \"Google apps\" [expanded=false, ref=e33]\n- link \"Sign in\" [ref=e24]\n- region \"Lists\" [ref=e1]\n  - heading \"Lists\" [level=2, ref=e8]\n  - button \"Select list\" [ref=e34]\n  - button \"New list\" [ref=e9]\n  - button \"Expand Lists\" [ref=e10]\n  - button \"Create a portfolio\" [ref=e5]\n  - button \"Collapse portfolios section\" [ref=e6]\n  - button \"Create a portfolio\" [ref=e11]\n  - heading \"Equity sectors\" [level=3, ref=e12]\n✓ Screenshot saved to /tmp/wwe.png",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "toolu_01EbsvgiDTBFCUF9GrxktAti",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser fill @e92 \"WWE\"; sleep 2; agent-browser snapshot -i -c -s '[role=listbox]'",
+        "description": "Fill search and view suggestions"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n- listbox \"Suggestions\" [ref=e21]\n  - option \"TKO TKO Group Holdings Inc · NYSE (US) $191.00 +1.07%\" [ref=e27]\n  - option \"WWEC Holdings CRUNCHBASE\" [ref=e28]\n  - option \"TKO TKO Group Holdings Inc · BMV (MX) $3,385.66 -6.06%\" [ref=e93]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "id": "toolu_01PmudDp6eXwcDqsXKUjnn7F",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e27; agent-browser wait --load load; sleep 2; agent-browser get url; agent-browser snapshot -i -c | grep -iE 'button \"(1D|5D|1M|6M|YTD|1Y)|tab' | head",
+        "description": "Open TKO quote page"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n✓ Done\nhttps://www.google.com/finance/quote/TKO:NYSE\n- heading \"Trending questions\" [level=3, ref=e105] focusable [tabindex]\n    - image \"Trendline for SIXB\" [ref=e94] clickable [cursor:pointer, tabindex]\n    - image \"Trendline for SIXC\" [ref=e95] clickable [cursor:pointer, tabindex]\n    - image \"Trendline for SIXE\" [ref=e96] clickable [cursor:pointer, tabindex]\n    - image \"Trendline for SIXI\" [ref=e97] clickable [cursor:pointer, tabindex]\n    - image \"Trendline for SIXM\" [ref=e98] clickable [cursor:pointer, tabindex]\n    - image \"Trendline for SIXR\" [ref=e99] clickable [cursor:pointer, tabindex]\n    - image \"Trendline for SIXRE\" [ref=e100] clickable [cursor:pointer, tabindex]\n    - image \"Trendline for SIXT\" [ref=e101] clickable [cursor:pointer, tabindex]\n    - image \"Trendline for SIXU\" [ref=e102] clickable [cursor:pointer, tabindex]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "id": "toolu_01ScjjSGhi47vrKQvWonJ1vD",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser snapshot -i -c | sed -n '/Research panel/,$p' | head -60",
+        "description": "Show main quote content"
+      },
+      "results": [
+        {
+          "content": "Permission to use Bash has been denied because Claude Code is running in don't ask mode. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the intent behind this denial. If you believe this capability is essential to complete the user's request, STOP and explain to the user what you were trying to do and why you need this permission. Let the user decide how to proceed.",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "id": "toolu_01XDcfuP7Z2aw64H7K6dry2N",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser snapshot -c | grep -iE '1M|5D|price|TKO|\\$' | head -40",
+        "description": "Find timeframe controls and price info"
+      },
+      "results": [
+        {
+          "content": "Permission to use Bash has been denied because Claude Code is running in don't ask mode. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the intent behind this denial. If you believe this capability is essential to complete the user's request, STOP and explain to the user what you were trying to do and why you need this permission. Let the user decide how to proceed.",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 9,
+      "id": "toolu_01V96Spd1zVHB5vCUCaGP1cv",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser snapshot -i -c",
+        "description": "Snapshot the quote page"
+      },
+      "results": [
+        {
+          "content": "- link \"Google Finance Beta\" [ref=e3]\n  - heading \"Google Finance Beta\" [level=1, ref=e7]\n- button \"All\" [ref=e70]\n- button \"Stock\" [ref=e71]\n- button \"Index\" [ref=e138]\n- button \"Mutual fund\" [ref=e139]\n- button \"Currency\" [ref=e140]\n- button \"Futures\" [ref=e141]\n- button \"Prediction markets\" [ref=e142]\n- button \"Private markets\" [ref=e77]\n- listbox \"Suggestions\" [ref=e21]\n  - option \".DJI Dow Jones Industrial Average · INDEXDJX 51,285.73 -0.46%\" [ref=e27]\n  - option \"NIFTY_50 NIFTY 50 · INDEXNSE 25,030.35 +2.01%\" [ref=e28]\n- heading \"Trending questions\" [level=3, ref=e105] focusable [tabindex]\n- button \"What's going on with the markets today?\" [ref=e108]\n- button \"Compare the S&P 500 to the Dow Jones Industrial Average\" [ref=e109]\n- button \"Search for stocks, ETFs, and more\" [ref=e22]\n  - button \"Voice Search\" [ref=e106]\n- button \"Settings\" [ref=e23]\n- generic \"feedback\" [ref=e4] clickable [cursor:pointer]\n- button \"Google apps\" [expanded=false, ref=e33]\n- link \"Sign in\" [ref=e24]\n- region \"Lists\" [ref=e1]\n  - heading \"Lists\" [level=2, ref=e8]\n  - button \"Select list\" [ref=e34]\n  - button \"New list\" [ref=e9]\n  - button \"Expand Lists\" [ref=e10]\n  - button \"Create a portfolio\" [ref=e5]\n  - button \"Collapse portfolios section\" [ref=e6]\n  - button \"Create a portfolio\" [ref=e11]\n  - heading \"Equity sectors\" [level=3, ref=e12]\n  - button \"Collapse list Equity sectors\" [ref=e13]\n  - rowheader \"SIXB Materials Materials\" [ref=e35] clickable [cursor:pointer]\n    - link \"Materials\" [ref=e80]\n  - cell \"Trendline for SIXB\" [ref=e36] clickable [cursor:pointer]\n    - image \"Trendline for SIXB\" [ref=e94] clickable [cursor:pointer, tabindex]\n  - cell \"1,104.64 -0.74%\" [ref=e37] clickable [cursor:pointer]\n  - rowheader \"SIXC Communications Communications\" [ref=e38] clickable [cursor:pointer]\n    - link \"Communications\" [ref=e81]\n  - cell \"Trendline for SIXC\" [ref=e39] clickable [cursor:pointer]\n    - image \"Trendline for SIXC\" [ref=e95] clickable [cursor:pointer, tabindex]\n  - cell \"547.57 +0.41%\" [ref=e40] clickable [cursor:pointer]\n  - rowheader \"SIXE Energy Energy\" [ref=e41] clickable [cursor:pointer]\n    - link \"Energy\" [ref=e82]\n  - cell \"Trendline for SIXE\" [ref=e42] clickable [cursor:pointer]\n    - image \"Trendline for SIXE\" [ref=e96] clickable [cursor:pointer, tabindex]\n  - cell \"1,296.84 -0.09%\" [ref=e43] clickable [cursor:pointer]\n  - rowheader \"SIXI Industrials Industrials\" [ref=e44] clickable [cursor:pointer]\n    - link \"Industrials\" [ref=e83]\n  - cell \"Trendline for SIXI\" [ref=e45] clickable [cursor:pointer]\n    - image \"Trendline for SIXI\" [ref=e97] clickable [cursor:pointer, tabindex]\n  - cell \"1,640.47 +0.13%\" [ref=e46] clickable [cursor:pointer]\n  - rowheader \"SIXM Financials Financials\" [ref=e47] clickable [cursor:pointer]\n    - link \"Financials\" [ref=e84]\n  - cell \"Trendline for SIXM\" [ref=e48] clickable [cursor:pointer]\n    - image \"Trendline for SIXM\" [ref=e98] clickable [cursor:pointer, tabindex]\n  - cell \"704.26 -0.68%\" [ref=e49] clickable [cursor:pointer]\n  - rowheader \"SIXR Staples Staples\" [ref=e50] clickable [cursor:pointer]\n    - link \"Staples\" [ref=e85]\n  - cell \"Trendline for SIXR\" [ref=e51] clickable [cursor:pointer]\n    - image \"Trendline for SIXR\" [ref=e99] clickable [cursor:pointer, tabindex]\n  - cell \"910.24 -1.28%\" [ref=e52] clickable [cursor:pointer]\n  - rowheader \"SIXRE Real estate Real estate\" [ref=e53] clickable [cursor:pointer]\n    - link \"Real estate\" [ref=e86]\n  - cell \"Trendline for SIXRE\" [ref=e54] clickable [cursor:pointer]\n    - image \"Trendline for SIXRE\" [ref=e100] clickable [cursor:pointer, tabindex]\n  - cell \"216.08 -0.72%\" [ref=e55] clickable [cursor:pointer]\n  - rowheader \"SIXT Technology Technology\" [ref=e56] clickable [cursor:pointer]\n    - link \"Technology\" [ref=e87]\n  - cell \"Trendline for SIXT\" [ref=e57] clickable [cursor:pointer]\n    - image \"Trendline for SIXT\" [ref=e101] clickable [cursor:pointer, tabindex]\n  - cell \"3,319.90 +1.56%\" [ref=e58] clickable [cursor:pointer]\n  - rowheader \"SIXU Utilities Utilities\" [ref=e59] clickable [cursor:pointer]\n    - link \"Utilities\" [ref=e88]\n  - cell \"Trendline for SIXU\" [ref=e60] clickable [cursor:pointer]\n    - image \"Trendline for SIXU\" [ref=e102] clickable [cursor:pointer, tabindex]\n  - cell \"873.20 -0.42%\" [ref=e61] clickable [cursor:pointer]\n  - rowheader \"SIXV Health care Health care\" [ref=e62] clickable [cursor:pointer]\n    - link \"Health care\" [ref=e89]\n  - cell \"Trendline for SIXV\" [ref=e63] clickable [cursor:pointer]\n    - image \"Trendline for SIXV\" [ref=e103] clickable [cursor:pointer, tabindex]\n  - cell \"1,866.80 -0.11%\" [ref=e64] clickable [cursor:pointer]\n  - rowheader \"SIXY Discretionary Discretionary\" [ref=e65] clickable [cursor:pointer]\n    - link \"Discretionary\" [ref=e90]\n  - cell \"Trendline for SIXY\" [ref=e66] clickable [cursor:pointer]\n    - image \"Trendline for SIXY\" [ref=e104] clickable [cursor:pointer, tabindex]\n  - cell \"2,376.83 -0.06%\" [ref=e67] clickable [cursor:pointer]\n- link \"Q3 2026 earnings • EPS beat +214.95% • Revenue miss -1.34% See results\" [ref=e107]\n- link \"Home\" [ref=e110]\n- button \"Add to list\" [expanded=false, ref=e135]\n- button \"Select Chart Type - Area selected\" [expanded=false, ref=e143]\n- button \"Compare to financial entity\" [expanded=false, ref=e144]\n- button \"Select technical indicator\" [expanded=false, ref=e145]\n- tab \"1D\" [selected, ref=e146]\n- tab \"5D\" [ref=e147]\n- tab \"1M\" [ref=e148]\n- tab \"6M\" [ref=e149]\n- tab \"YTD\" [ref=e150]\n- tab \"1Y\" [ref=e151]\n- tab \"5Y\" [ref=e152]\n- tab \"MAX\" [ref=e153]\n- tab \"Overview\" [selected, ref=e111]\n- tab \"Analysis\" [ref=e112]\n- tab \"Earnings\" [ref=e113]\n- tab \"Financials\" [ref=e114]\n- tab \"Holdings\" [ref=e115]\n- tab \"Events\" [ref=e116]\n- button \"Collapse\" [ref=e136]\n- generic \"Dive deeper with AI\" [ref=e154] clickable [cursor:pointer]\n- generic \"Dive deeper with AI\" [ref=e155] clickable [cursor:pointer]\n- generic \"Dive deeper with AI\" [ref=e156] clickable [cursor:pointer]\n- generic \"Dive deeper with AI\" [ref=e157] clickable [cursor:pointer]\n- generic \"Dive deeper with AI\" [ref=e158] clickable [cursor:pointer]\n- heading \"Related stocks\" [level=2, ref=e117]\n- link \"VICI VICI Properties Inc $24.79 -1.67%\" [ref=e118]\n- link \"CB Chubb Limited $365.02 -1.79%\" [ref=e119]\n- link \"GOOGL Alphabet Inc Class A $284.78 +0.78%\" [ref=e120]\n- link \"LYV Live Nation Entertainment Inc $175.25 -3.30%\" [ref=e121]\n- link \"Will any part of the United States federal government take a stake of above 0% in Neros Technologies? From Kalshi 80.0% chance $12,531 vol\" [ref=e159]\n- link \"Will any tech company announce One-time layoff greater than 40% of employees before Jan 1, 2027? From Kalshi 15.0% chance $12,822 vol\" [ref=e160]\n- link \"Will any tech company announce One-time layoff greater than 4,000 employees before 2027? From Kalshi 99.0% chance $10,968 vol\" [ref=e161]\n- link \"Will any company announce acquisition of Lionsgate before Jan 1, 2027? From Kalshi 36.0% chance $341 vol\" [ref=e162]\n- heading \"News stories\" [level=2, ref=e122]\n- link \"Midnight Mania! UFC Revenue Eclipsed $500 Million In Q3\" [ref=e123]\n- link \"TKO prices $1 billion senior secured notes offering at 6.5%\" [ref=e124]\n- link \"TKO Group (TKO) Q3 2026 Earnings Call Transcript\" [ref=e125]\n- link \"TKO Group Holdings Inc (TKO) Q3 2026 Earnings Call Highlights: Record Revenue Surge and Raised ...\" [ref=e126]\n- link \"TKO Group (TKO) Reports Q3 Earnings: What Key Metrics Have to Say\" [ref=e127]\n- link \"TKO Raises Guidance Again As UFC Powers Q3 Earnings\" [ref=e128]\n- link \"WWE Q3 Revenues Revealed as TKO Group Increases Projections\" [ref=e129]\n- link \"Earnings Flash (TKO) TKO Posts Q3 EPS $1.33, vs. FactSet Est of $1.20\" [ref=e130]\n- button \"Show more\" [ref=e131]\n- heading \"Profile\" [level=2, ref=e132]\n- link \"Wikipedia\" [ref=e137]\n- heading \"Suggestions\" [level=2, ref=e133]\n- link \"tkogrp.com\" [ref=e134]\n- region \"Research panel\" [ref=e2]\n  - heading \"Research\" [level=2, ref=e14] focusable [tabindex]\n  - button \"New thread\" [ref=e15]\n  - button \"Thread history\" [ref=e25]\n  - button \"Expand Research\" [ref=e16]\n  - combobox \"Ask anything\" [expanded=false, ref=e78]\n  - button \"Voice Search\" [ref=e69]\n  - button \"Add Tool\" [ref=e91]\n  - button \"Ask AI\" [disabled, ref=e79]\n- link \"Learn more\" [ref=e26]\n- link \"Help\" [ref=e17]\n- link \"Privacy\" [ref=e18]\n- link \"Terms\" [ref=e19]\n- link \"Disclaimer\" [ref=e20]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "id": "toolu_018YVUmu2EozipzLachfR9Q3",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e148; sleep 2; agent-browser eval \"document.querySelector('main')?.innerText.slice(0,1500) || document.body.innerText.slice(0,3000)\"",
+        "description": "Select 1M tab and read price info"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n\"arrow_backHome|Page Not FoundWe couldn't find any match for your search.\"",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 11,
+      "id": "toolu_01RG1JNotMJH4vEmid4Aov24",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser get url; agent-browser screenshot /tmp/tko1m.png; agent-browser eval \"document.body.innerText.slice(document.body.innerText.indexOf('TKO Group'), document.body.innerText.indexOf('TKO Group')+1500)\"",
+        "description": "Screenshot and extract quote text"
+      },
+      "results": [
+        {
+          "content": "https://www.google.com/finance/quote/TKO:NYSE?window=1M\n✓ Screenshot saved to /tmp/tko1m.png\n\"TKO Group Holdings Inc\\n$191.00\\narrow_upward\\n+8.24%\\n(+14.54) 1M\\nClosed: Nov 6, 4:00:03 PM UTC-5  ·   USD\\n$191.00\\n0.00%\\n(0.00)\\nbedtime\\nAfter hours  ·  5:00 PM\\narea_chart\\nArea\\nstacked_line_chart\\nCompare\\nmonitoring\\nIndicators\\n170\\n175\\n180\\n185\\n190\\n195\\nOct 12\\nOct 19\\nOct 26\\nNov 2\\n1D\\n5D\\n1M\\n6M\\nYTD\\n1Y\\n5Y\\nMAX\\nOverview\\nAnalysis\\nEarnings\\nFinancials\\nHoldings\\nEvents\\ninsights_auto\\nTKO Group Holdings Inc surged over the past week following strong third-quarter earnings. Positive momentum was primarily driven by record-breaking UFC live events and a significant upward revision in full-year financial guidance. For the next quarter, market consensus indicates that analysts project accelerated growth across major entertainment portfolios and aggressive shareholder returns via stock repurchases.\\nkeyboard_arrow_down\\nTKO Group Holdings Inc surged over the past week following strong third-quarter earnings. Positive momentum was primarily driven by record-breaking UFC live events and a significant upward revision in full-year financial guidance. For the next quarter, market consensus indicates that analysts project accelerated growth across major entertainment portfolios and aggressive shareholder returns via stock repurchases.\\nOutlook\\nFrom TipRanks news sentiment reports\\n78.3% bullish\\n21.7% neutral\\ntrending_upBullish view\\nStrong Q3 Earnings Beat and Raised Guidance: The company delivered adjusted EPS of $1.33 for the third quarter, handily outperforming the analyst consensus estimate of approximately \"",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    }
+  ],
+  "final_answer": "WWE no longer trades under its own ticker. In 2023 it merged with UFC to form **TKO Group Holdings (NYSE: TKO)**. Google Finance's WWE:NYSE page is blank, and searching \"WWE\" brings up TKO, so these figures are for TKO:\n\n**TKO Group Holdings Inc (NYSE: TKO), 1-month view**\n- **Current price:** $191.00 USD (at close on Nov 6, 4:00 PM ET; unchanged after hours)\n- **Change over the last month:** up **$14.54 (+8.24%)**, which puts the price about a month ago near $176.46\n- **Range on the chart:** the 1M chart's axis runs from about $170 to $195, covering roughly Oct 7 to Nov 6. Most of the rise came in the past week.\n\nGoogle Finance's summary links the recent jump to strong Q3 2026 earnings: adjusted EPS of $1.33 against an estimate of about $1.20, record UFC revenue, and a higher full-year forecast.",
+  "execution_error": null,
+  "completed": true
+}

@@ -194,3 +194,19 @@ fn ordinary_search_text_is_not_a_graphql_operation() {
     generate::generate(&mut es).unwrap();
     assert_eq!(es[0]["generated"], true);
 }
+
+#[test]
+fn sorting_order_is_distinct_from_commerce_and_write_actions() {
+    use webjit_program::replay::denied_query;
+    assert!(!denied_query("order", "created"));
+    assert!(!denied_query("order", "activity"));
+    for (key, value) in [
+        ("action", "order"),
+        ("order", "delete"),
+        ("orders", "created"),
+        ("access_token", "x"),
+    ] {
+        assert!(denied_query(key, value), "{key}={value}");
+    }
+    assert!(webjit_program::replay::denied("/orders/1"));
+}

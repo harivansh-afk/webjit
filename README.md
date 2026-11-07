@@ -104,7 +104,7 @@ Real headless Claude Code with the same recorded model, `claude-opus-5-5`, in bo
 | Selected hard-site cohort, webjit | 24/35 | 50.530 s | 7 | 80,464 | $0.135 | [real-v1](bench/results/2026-11-06-omw-real-v1/report.md) |
 | Selected hard-site cohort, agent-browser | 27/35 | 34.930 s | 9 | 89,715 | $0.113 | [real-v1](bench/results/2026-11-06-omw-real-v1/report.md) |
 
-The requested full real-Chrome split (`omw-real-v2`) is unavailable in this checkout, so its medians and pass rate are pending results and judge, not inferred from the selected cohort. First-visit accuracy on unseen hard sites is level-to-behind step tools; comparison with screenshot agents remains unmeasured under this protocol. Repeat visits use explicit named calls; historical automatic-replay measurements below the linked reports describe the earlier runtime.
+The requested full real-Chrome split (`omw-real-v2`) is unavailable in this checkout, so its medians and pass rate are pending results and judge, not inferred from the selected cohort. First-visit accuracy on unseen hard sites is level-to-behind step tools; comparison with screenshot agents remains unmeasured under this protocol. Repeat visits support explicit named calls and guarded automatic read replay through look with the same task. Historical measurements in the linked reports describe their recorded runtime revisions.
 
 [Reference](docs/REFERENCE.md)
 

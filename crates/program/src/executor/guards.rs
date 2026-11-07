@@ -13,7 +13,11 @@ impl Executor {
         // A later read supersedes only the same scope. An unrelated heading
         // cannot turn a truncated availability response into a complete range.
         for (i, observation) in self.evidence_log.iter().enumerate() {
-            if observation["completeness"]["complete"] != false || observation["kind"] == "brief" {
+            if observation["completeness"]["complete"] != false
+                || matches!(observation["kind"].as_str(), Some("brief" | "navigate"))
+            {
+                // Navigation readiness is diagnostic, not count evidence. A later
+                // complete read can establish content after a budgeted navigation.
                 continue;
             }
             let superseded = self.evidence_log[i + 1..].iter().any(|later| {

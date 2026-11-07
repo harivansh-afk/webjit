@@ -104,10 +104,38 @@ impl Executor {
             .push(json!({"id":plan.id,"name":plan.name,"success":false}));
         let event_index = self.function_events.len() - 1;
         let result = match &plan.body {
-            FunctionBody::Program { source, proof } => self
-                .function_program(source, proof)
-                .await
-                .map(|v| (v, "program")),
+            FunctionBody::Program { source, proof } => {
+                let http = plan
+                    .writes
+                    .iter()
+                    .all(|k| *k == crate::WriteKind::Navigate)
+                    .then(|| crate::http_replay::plan(source))
+                    .flatten();
+                let http_surface = http
+                    .as_ref()
+                    .and_then(|p| self.surface.http_replay_surface(&p.url));
+                let tier = if http_surface.is_some() {
+                    "http"
+                } else {
+                    "program"
+                };
+                let previous = http_surface.map(|s| std::mem::replace(&mut self.surface, s));
+                let result = self
+                    .function_program(
+                        if previous.is_some() {
+                            &http.as_ref().unwrap().source
+                        } else {
+                            source
+                        },
+                        proof,
+                    )
+                    .await;
+                if let Some(surface) = previous {
+                    self.surface = surface;
+                    self.tree = None;
+                }
+                result.map(|v| (v, tier))
+            }
             FunctionBody::Endpoint {
                 endpoint,
                 args,

@@ -1,0 +1,5 @@
+navigate('{{base}}/playwright_actionability/shadow_target.html')
+fill('textbox Shadow note', 'SHADOW-TEXT')
+click('button Shadow save')
+expect_text('SHADOW-SAVED')
+done(read('paragraph'))

@@ -89,6 +89,7 @@ impl Server {
         let requests = Arc::new(Mutex::new(Vec::new()));
         let (stopping, recorded) = (stop.clone(), requests.clone());
         let worker = thread::spawn(move || {
+            let mut long_polls = Vec::new();
             while !stopping.load(Ordering::Relaxed) {
                 match listener.accept() {
                     Ok((mut stream, _)) => {
@@ -119,6 +120,26 @@ impl Server {
                         };
                         let path = url.split('?').next().unwrap().trim_start_matches('/');
                         recorded.lock().unwrap().push(format!("/{path}"));
+                        if matches!(
+                            path,
+                            "long_poll/never"
+                                | "long_poll/stream"
+                                | "long_poll/events"
+                                | "submit_navigation/suggestions.js"
+                        ) {
+                            // Exercise both no response and headers with an unfinished
+                            // body. Keep serving other requests while these stay open.
+                            if matches!(path, "long_poll/stream" | "long_poll/events") {
+                                let mime = if path.ends_with("events") {
+                                    "text/event-stream"
+                                } else {
+                                    "text/plain"
+                                };
+                                let _ = write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: {mime}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\ndata: ready\n\n");
+                            }
+                            long_polls.push(stream);
+                            continue;
+                        }
                         if path == "exec_errors/cookie-loop" {
                             let cookie = request.lines().any(|line| {
                                 line.to_ascii_lowercase().starts_with("cookie:")
@@ -138,7 +159,10 @@ impl Server {
                         let safe = Path::new(path)
                             .components()
                             .all(|c| matches!(c, Component::Normal(_)));
-                        let body = if path == "exec_errors/oversized.json" {
+                        let body = if path == "replay/slow.html" {
+                            thread::sleep(Duration::from_secs(8));
+                            Some(b"<!doctype html><main>Slow result ready</main>".to_vec())
+                        } else if path == "exec_errors/oversized.json" {
                             Some(format!("{{\"dates\":[\"2027-03-01\"],\"padding\":\"{}\",\"last\":\"2027-03-31\"}}", "x".repeat(1024 * 1024)).into_bytes())
                         } else if path == "exec_errors/headers.json" {
                             Some(serde_json::to_vec(&json!({"headers":request})).unwrap())
@@ -210,7 +234,9 @@ impl Run {
         Self {
             root,
             server: Server::new(),
-            binary: PathBuf::from(env!("CARGO_BIN_EXE_webjit")),
+            binary: std::env::var_os("WEBJIT_TEST_BINARY")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_webjit"))),
         }
     }
 
@@ -247,7 +273,7 @@ impl Run {
         // timeouts, other exit codes and malformed output remain child failures.
         let rejected = output.status.code() == Some(1)
             && !output.timed_out
-            && args.first() == Some(&"program")
+            && matches!(args.first(), Some(&"program" | &"do"))
             && parsed.as_ref().is_ok_and(|value| {
                 value["success"] == false
                     && value["answer"].is_string()
@@ -718,21 +744,47 @@ fn i2_hydration_replacement_is_observed() {
             run.readiness_diagnostic();
         }
         if mode == "blocked" {
-            assert_eq!(result["success"], false, "{result}");
-            assert_eq!(result["answer"], "", "{result}");
+            assert_eq!(result["success"], true, "{result}");
+            assert_eq!(result["answer"], "STALE-SERVER-17", "{result}");
             assert!(
                 result["observations"]
                     .as_array()
                     .unwrap()
                     .iter()
-                    .any(|o| o["ready"] == false
+                    .any(|o| o["kind"] == "read"
+                        && o["ready"] == false
                         && o["completeness"]["complete"] == false
-                        && matches!(
-                            o["completeness"]["reason"].as_str(),
-                            Some("pending_render" | "budget")
-                        )),
+                        && o["completeness"]["reason"] == "budget"
+                        && o["text"]
+                            .as_str()
+                            .unwrap_or_default()
+                            .contains("STALE-SERVER-17")),
                 "{result}"
             );
+            for guard in [
+                "wait()",
+                "wait('STALE-SERVER-17')",
+                "expect_text('STALE-SERVER-17')",
+            ] {
+                fs::write(
+                    &program,
+                    format!("text = read('article')\n{guard}\ndone(text)"),
+                )
+                .unwrap();
+                let guarded = run.cli(&["program", program.to_str().unwrap()]);
+                assert_eq!(guarded["success"], false, "{guard}: {guarded}");
+                assert_eq!(guarded["answer"], "", "{guarded}");
+                assert!(
+                    guarded["observations"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .any(|o| o["ready"] == false
+                            && o["completeness"]["complete"] == false
+                            && o["completeness"]["reason"] == "budget"),
+                    "{guarded}"
+                );
+            }
         } else {
             assert_eq!(result["success"], true, "{mode}: {result}");
             assert_eq!(result["answer"], "FRESH-CLIENT-29", "{mode}: {result}");
@@ -995,8 +1047,20 @@ fn exec_errors_continuous_activity_has_absolute_ceiling() {
     );
     let text = look["text"].as_str().unwrap();
     assert!(
-        text.contains("completeness=incomplete") && text.contains("reason=budget"),
+        text.contains("completeness=incomplete")
+            && text.contains("reason=budget")
+            && text.contains("Continuous activity"),
         "{look}"
+    );
+    let read = run.cli(&["get", "text"]);
+    assert_eq!(read["ready"], false, "{read}");
+    assert_eq!(read["completeness"]["reason"], "budget", "{read}");
+    assert!(
+        read["text"]
+            .as_str()
+            .unwrap()
+            .contains("Continuous activity"),
+        "{read}"
     );
     let started = Instant::now();
     let result = exec_error_program(&run, "wait(timeout=100000)\ndone('ready')");
@@ -1272,3 +1336,593 @@ fn harness_cleanup_survives_failed_and_killed_cli() {
 
 #[path = "support/audit_cases.rs"]
 mod audit_cases;
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn readiness_decorative_animation_and_server_markers_do_not_block() {
+    let run = Run::new("readiness_decorative");
+    run.start();
+    let started = Instant::now();
+    let result = run.cli(&[
+        "look",
+        &format!("{}/decorative_readiness/index.html", run.server.base),
+    ]);
+    assert!(started.elapsed() < Duration::from_secs(4), "{result}");
+    assert!(
+        result["text"]
+            .as_str()
+            .unwrap()
+            .contains("VISIBLE-CONTENT-42"),
+        "{result}"
+    );
+    assert!(
+        !result["text"].as_str().unwrap().contains("pending_render"),
+        "{result}"
+    );
+}
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn readiness_budget_is_readable_evidence_not_program_failure() {
+    let run = Run::new("readiness_partial_evidence");
+    run.start();
+    // Repeating in a new CLI process also exercises navigation away from an
+    // already-busy document; optional graph capture must not consume the wall.
+    for _ in 0..2 {
+        let started = Instant::now();
+        let result = exec_error_program(
+            &run,
+            "navigate('FIXTURE/exec_errors/never_quiet.html')\ntext = read('main')\ndone(text)",
+        );
+        assert!(started.elapsed() < Duration::from_secs(17), "{result}");
+        assert_eq!(result["success"], true, "{result}");
+        assert!(
+            result["answer"]
+                .as_str()
+                .unwrap()
+                .contains("Continuous activity"),
+            "{result}"
+        );
+        assert!(
+            result["observations"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|o| o["kind"] == "read"
+                    && o["ready"] == false
+                    && o["completeness"]["complete"] == false
+                    && o["completeness"]["reason"] == "budget"
+                    && o["text"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .contains("Continuous activity")),
+            "{result}"
+        );
+    }
+}
+
+#[path = "support/playwright_actionability.rs"]
+mod playwright_actionability;
+
+#[test]
+#[ignore = "requires disposable stock Chromium"]
+fn autofill_datalist_and_focus_rewrite() {
+    let run = Run::new("autofill_datalist_and_focus_rewrite");
+    run.start();
+    let program = run.root.join("program.py");
+    fs::write(
+        &program,
+        format!(
+            r#"navigate('{}/autofill/index.html')
+fill(find('#address', by='css')[0], '123 Exact Street')
+assert js("address.value") == '123 Exact Street'
+assert js("address.getAttribute('autocomplete')") == 'street-address'
+assert js("events.includes('input:off') && events.indexOf('Escape') < events.indexOf('input:off')")
+fill('textbox Rewrite', 'Unicode café 東京')
+assert js("rewrite.value") == 'Unicode café 東京'
+assert js("rewrite.hasAttribute('autocomplete')") == False
+fill(find('#address', by='css')[0], '123 Submitted Street', submit=True)
+assert js("result.textContent") == '123 Submitted Street'
+assert js("events.slice(-2).join(',')") == 'Escape,Enter'
+fill(find('#address', by='css')[0], '123 Pressed Street')
+press('Enter')
+assert js("result.textContent") == '123 Pressed Street'
+assert js("events.slice(-2).join(',')") == 'Escape,Enter'
+done(read('main'))"#,
+            run.server.base
+        ),
+    )
+    .unwrap();
+    let result = run.cli(&["program", program.to_str().unwrap()]);
+    assert_eq!(result["success"], true, "{result}");
+}
+
+#[test]
+#[ignore = "requires disposable stock Chromium"]
+fn autofill_failed_fill_restores_autocomplete() {
+    let run = Run::new("autofill_failed_fill_restores_autocomplete");
+    run.start();
+    let program = run.root.join("program.py");
+    fs::write(
+        &program,
+        format!(
+            r#"navigate('{}/autofill/index.html')
+js("address.addEventListener('input', () => address.value = 'reverted')")
+fill(find('#address', by='css')[0], 'requested', submit=True)
+done('should not submit')"#,
+            run.server.base
+        ),
+    )
+    .unwrap();
+    let result = run.cli(&["program", program.to_str().unwrap()]);
+    assert_eq!(result["success"], false, "{result}");
+    assert!(
+        result["error"].as_str().unwrap().contains("fill value"),
+        "{result}"
+    );
+    fs::write(
+        &program,
+        r#"assert js("address.getAttribute('autocomplete')") == 'street-address'
+assert js("result.textContent") == ''
+done('restored')"#,
+    )
+    .unwrap();
+    let result = run.cli(&["program", program.to_str().unwrap()]);
+    assert_eq!(result["success"], true, "{result}");
+}
+
+#[test]
+#[ignore = "requires disposable stock Chromium"]
+fn autofill_enter_rejects_escape_value_change() {
+    let run = Run::new("autofill_enter_rejects_escape_value_change");
+    run.start();
+    let program = run.root.join("program.py");
+    fs::write(&program, format!(r#"navigate('{}/autofill/index.html')
+fill(find('#address', by='css')[0], 'requested')
+js("window.addEventListener('keydown', e => {{ if (e.key === 'Escape') address.value = 'changed'; }}, true)")
+press('Enter')
+done('should not submit')"#, run.server.base)).unwrap();
+    let result = run.cli(&["program", program.to_str().unwrap()]);
+    assert_eq!(result["success"], false, "{result}");
+    assert!(
+        result["error"]
+            .as_str()
+            .unwrap()
+            .contains("field value or focus changed"),
+        "{result}"
+    );
+    fs::write(
+        &program,
+        "assert js('result.textContent') == ''\ndone('not submitted')",
+    )
+    .unwrap();
+    let result = run.cli(&["program", program.to_str().unwrap()]);
+    assert_eq!(result["success"], true, "{result}");
+}
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn readiness_long_poll_and_interval_settle_under_one_second() {
+    let run = Run::new("readiness_long_poll");
+    run.start();
+    let result = exec_error_program(
+        &run,
+        "navigate('FIXTURE/long_poll/index.html')\nrows = read_lines('list Topics')\nassert len(rows) >= 5\ndone(rows)",
+    );
+    assert_eq!(result["success"], true, "{result}");
+    assert!(result["wall_s"].as_f64().unwrap() < 1.0, "{result}");
+    let observations = result["observations"].as_array().unwrap();
+    assert!(
+        observations.iter().any(|o| o["kind"] == "read_lines"),
+        "{result}"
+    );
+    for observation in observations {
+        assert_eq!(observation["ready"], true, "{result}");
+        assert_eq!(observation["completeness"]["complete"], true, "{result}");
+    }
+    assert!(run
+        .server
+        .requests
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|p| p == "/long_poll/never"));
+    assert!(
+        result["answer"].as_str().unwrap().contains("TOPIC-5"),
+        "{result}"
+    );
+}
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn readiness_cross_origin_submit_with_pending_suggestions_settles_under_one_second() {
+    let destination = Server::new();
+    let run = Run::new("readiness_cross_origin_submit");
+    assert_ne!(run.server.base, destination.base);
+    run.start();
+    let result = exec_error_program(
+        &run,
+        &format!(
+            "navigate('FIXTURE/submit_navigation/index.html?destination={}/submit_navigation/article.html')\nfill('searchbox Search', 'Aardvark', submit=True)\ndone(read('main'))",
+            destination.base,
+        ),
+    );
+    assert_eq!(result["success"], true, "{result}");
+    let fill = result["host_calls"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|call| call["name"] == "fill")
+        .expect("fill timing");
+    assert!(fill["settle_ms"].as_f64().unwrap() < 1000., "{result}");
+    let url = result["url"].as_str().unwrap();
+    assert!(url.starts_with(&destination.base), "{result}");
+    assert!(run
+        .server
+        .requests
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|p| p == "/submit_navigation/suggestions.js"));
+    assert!(
+        url.contains("search=Aardvark") && url.contains("pending=true"),
+        "{result}"
+    );
+    assert!(
+        result["answer"]
+            .as_str()
+            .unwrap()
+            .contains("burrowing mammal"),
+        "{result}"
+    );
+    for observation in result["observations"].as_array().unwrap() {
+        assert_eq!(observation["ready"], true, "{result}");
+        assert_eq!(observation["completeness"]["complete"], true, "{result}");
+    }
+    assert!(run
+        .server
+        .requests
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|p| p == "/long_poll/never"));
+}
+
+// Replay-gate regressions use only the loopback fixture server and an owned browser.
+fn record_replay_gate(run: &Run, source: &str, task: &str) -> String {
+    let path = run.root.join("replay.py");
+    fs::write(&path, source.replace("FIXTURE", &run.server.base)).unwrap();
+    let first = run.cli_jit(&["do", path.to_str().unwrap(), "--task", task], true);
+    assert_eq!(first["success"], true, "{first}");
+    let registry = webjit_functions::Store::open(run.root.join("data/webjit/atlas"));
+    registry
+        .catalog(&run.server.base)
+        .unwrap()
+        .rank(&run.server.base, task, None, 20)
+        .into_iter()
+        .find(|(f, _, _)| f.kind == webjit_functions::Kind::Program)
+        .unwrap()
+        .0
+        .id
+}
+
+#[test]
+#[ignore = "hermetic replay fixture: starts isolated stock Chromium"]
+fn replay_gate_fetch_answer_ignores_unrelated_page_block_words() {
+    let run = Run::new("replay_gate_fetch");
+    run.start();
+    let task = "list the newest topic titles";
+    let id = record_replay_gate(&run, "navigate('FIXTURE/replay/topics.html')\ndata=fetch('FIXTURE/replay/topics.json')\ndone([t['title'] for t in data['body']['topic_list']['topics'][:5]])", task);
+    let replay = run.cli_jit(&["run", &id], true);
+    assert_eq!(replay["replayed"], true, "{replay}");
+    assert_eq!(replay["unverified"], json!([]));
+    assert_eq!(replay["replay_mode"], "http", "{replay}");
+    assert_eq!(replay["function_events"][0]["tier"], "http", "{replay}");
+}
+
+#[test]
+#[ignore = "hermetic replay fixture: starts isolated stock Chromium"]
+fn replay_gate_fill_ignores_unrelated_tree_and_autocomplete_changes() {
+    let run = Run::new("replay_gate_fill");
+    run.start();
+    let task = "search for Aardvark";
+    let id = record_replay_gate(&run, "navigate('FIXTURE/replay/search.html')\nfill('searchbox Search', 'Aardvark', submit=True)\ndone(read('main'))", task);
+    let replay = run.cli_jit(&["run", &id], true);
+    assert_eq!(replay["replayed"], true, "{replay}");
+    let variant = run.cli_jit(&["run", &id, "--params", r#"{"p1":"Platypus"}"#], true);
+    assert_eq!(variant["replayed"], true, "{variant}");
+    assert!(variant["url"].as_str().unwrap().contains("Platypus"));
+}
+
+#[test]
+#[ignore = "hermetic replay fixture: starts isolated stock Chromium"]
+fn replay_gate_link_navigation_accepts_new_slot() {
+    let run = Run::new("replay_gate_link");
+    run.start();
+    let id = record_replay_gate(
+        &run,
+        "navigate('FIXTURE/replay/books.html')\nclick(find('Aardvark')[0])\ndone(read('main'))",
+        "read Aardvark",
+    );
+    let replay = run.cli_jit(&["run", &id, "--params", r#"{"p1":"Soumission"}"#], true);
+    assert_eq!(replay["replayed"], true, "{replay}");
+    assert!(replay["writes"].as_array().is_none_or(Vec::is_empty));
+    assert!(replay["url"].as_str().unwrap().contains("Soumission"));
+}
+
+#[test]
+#[ignore = "hermetic replay fixture: starts isolated stock Chromium"]
+fn replay_gate_navigate_does_not_own_page_posts() {
+    let run = Run::new("replay_gate_page_post");
+    run.start();
+    let path = run.root.join("navigate.py");
+    fs::write(
+        &path,
+        format!(
+            "navigate('{}/replay/telemetry.html')\ndone('ready')",
+            run.server.base
+        ),
+    )
+    .unwrap();
+    let result = run.cli_jit(
+        &[
+            "do",
+            path.to_str().unwrap(),
+            "--task",
+            "open the telemetry fixture",
+        ],
+        true,
+    );
+    assert!(
+        run.server
+            .requests
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|p| p == "/audit/commit"),
+        "page POST did not run"
+    );
+    assert!(
+        result["action_outcomes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|r| r["kind"] == "navigate" && r["effect"]["non_get_request"] == true),
+        "POST was not observed: {result}"
+    );
+    assert!(
+        result["writes"].as_array().is_none_or(Vec::is_empty),
+        "{result}"
+    );
+}
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn readiness_background_transports_do_not_require_network_silence() {
+    let run = Run::new("readiness_background_transports");
+    run.start();
+    let result = exec_error_program(
+        &run,
+        "navigate('FIXTURE/long_poll/background.html')\ndone(read('main'))",
+    );
+    assert_eq!(result["success"], true, "{result}");
+    assert_eq!(result["answer"], "BACKGROUND-READY", "{result}");
+    assert!(result["wall_s"].as_f64().unwrap() < 1.5, "{result}");
+    for observation in result["observations"].as_array().unwrap() {
+        assert_eq!(observation["ready"], true, "{result}");
+        assert_eq!(observation["completeness"]["complete"], true, "{result}");
+    }
+    let requests = run.server.requests.lock().unwrap();
+    for path in [
+        "/long_poll/never",
+        "/long_poll/stream",
+        "/long_poll/events",
+        "/long_poll/tick.json",
+    ] {
+        assert!(
+            requests.iter().any(|p| p == path),
+            "missing request {path}: {requests:?}"
+        );
+    }
+}
+
+#[test]
+#[ignore = "hermetic search fixture: starts isolated stock Chromium"]
+fn replay_get_search_automatic_and_new_slot() {
+    let run = Run::new("get_search");
+    run.start();
+    for fixture in ["search.html", "search-default.html", "search-widget.html"] {
+        let path = run.root.join("search.py");
+        fs::write(&path, format!("navigate('{}/replay/{fixture}')\nfill('searchbox Search', 'Aardvark', submit=True)\ndone(read('main'))", run.server.base)).unwrap();
+        let task = format!("search {fixture} for Aardvark");
+        let first = run.cli_jit(&["do", path.to_str().unwrap(), "--task", &task], true);
+        assert_eq!(first["success"], true, "{first}");
+        assert!(
+            first["writes"].as_array().is_none_or(Vec::is_empty),
+            "{first}"
+        );
+        assert!(
+            first["text"]
+                .as_str()
+                .unwrap_or_default()
+                .contains("writes: none; search: 127.0.0.1"),
+            "{first}"
+        );
+        let registry = webjit_functions::Store::open(run.root.join("data/webjit/atlas"));
+        let nearest = registry
+            .catalog(&run.server.base)
+            .unwrap()
+            .rank(&run.server.base, &task, None, 20)
+            .into_iter()
+            .filter(|(f, _, _)| f.kind == webjit_functions::Kind::Program)
+            .map(|(f, _, _)| f)
+            .collect::<Vec<_>>();
+        assert!(nearest[0].contract.write_kinds.is_empty());
+        assert_eq!(nearest[0].search_sites(), vec!["127.0.0.1"]);
+        let id = &nearest[0].id;
+        for term in ["Aardvark", "Platypus"] {
+            let goal = task.replace("Aardvark", term);
+            let args = format!(r#"{{"p1":"{term}"}}"#);
+            let explicit = run.cli_jit(&["run", id, "--params", &args], true);
+            assert_eq!(explicit["replayed"], true, "{explicit}");
+            let auto = run.cli_jit(
+                &[
+                    "look",
+                    &format!("{}/replay/{fixture}", run.server.base),
+                    "--task",
+                    &goal,
+                ],
+                true,
+            );
+            assert_eq!(auto["replayed"], true, "{auto}");
+            assert!(auto["url"].as_str().unwrap().contains(term), "{auto}");
+        }
+    }
+}
+
+#[test]
+#[ignore = "hermetic search fixture: starts isolated stock Chromium"]
+fn replay_search_post_is_still_a_write() {
+    let run = Run::new("post_search");
+    run.start();
+    for fixture in ["search-post.html", "search-hidden-post.html"] {
+        let path = run.root.join("search.py");
+        fs::write(&path, format!("navigate('{}/replay/{fixture}')\nfill('searchbox Search', 'Aardvark', submit=True)\ndone(read('main'))", run.server.base)).unwrap();
+        let task = format!("search {fixture} for Aardvark");
+        let first = run.cli_jit(&["do", path.to_str().unwrap(), "--task", &task], true);
+        assert_eq!(first["success"], true, "{first}");
+        assert!(!first["writes"].as_array().unwrap().is_empty(), "{first}");
+        let registry = webjit_functions::Store::open(run.root.join("data/webjit/atlas"));
+        let nearest = registry
+            .catalog(&run.server.base)
+            .unwrap()
+            .rank(&run.server.base, &task, None, 20)
+            .into_iter()
+            .filter(|(f, _, _)| f.kind == webjit_functions::Kind::Program)
+            .map(|(f, _, _)| f)
+            .collect::<Vec<_>>();
+        assert!(!nearest[0].contract.write_kinds.is_empty());
+        let auto = run.cli_jit(
+            &[
+                "look",
+                &format!("{}/replay/{fixture}", run.server.base),
+                "--task",
+                &task,
+            ],
+            true,
+        );
+        assert_ne!(auto["replayed"], true, "{auto}");
+    }
+}
+
+#[test]
+#[ignore = "hermetic replay deadline fixture: starts isolated stock Chromium"]
+fn automatic_replay_uses_program_deadline() {
+    let run = Run::new("replay_deadline");
+    run.start();
+    let task = "read both slow pages";
+    record_replay_gate(&run, "navigate('FIXTURE/replay/slow.html?first')\nnavigate('FIXTURE/replay/slow.html?second')\ndone(read('main'))", task);
+    let result = run.cli(&[
+        "look",
+        &format!("{}/replay/slow.html?first", run.server.base),
+        "--task",
+        task,
+    ]);
+    assert_eq!(result["replayed"], true, "{result}");
+    assert!(result["wall_s"].as_f64().unwrap() > 15., "{result}");
+}
+
+#[test]
+#[ignore = "hermetic search fixture: starts isolated stock Chromium"]
+fn replay_get_search_separate_fill_and_submit() {
+    let run = Run::new("get_search_separate");
+    run.start();
+    let path = run.root.join("search.py");
+    fs::write(&path, format!("navigate('{}/replay/search-default.html')\nfill('searchbox Search', 'Aardvark')\nclick('button Search')\ndone(read('main'))", run.server.base)).unwrap();
+    let task = "search separately for Aardvark";
+    let first = run.cli_jit(&["do", path.to_str().unwrap(), "--task", task], true);
+    assert_eq!(first["success"], true, "{first}");
+    assert!(
+        first["writes"].as_array().is_none_or(Vec::is_empty),
+        "{first}"
+    );
+    let result = run.cli_jit(
+        &[
+            "look",
+            &format!("{}/replay/search-default.html", run.server.base),
+            "--task",
+            "search separately for Platypus",
+        ],
+        true,
+    );
+    assert_eq!(result["replayed"], true, "{result}");
+    assert!(
+        result["url"].as_str().unwrap().contains("Platypus"),
+        "{result}"
+    );
+}
+
+#[test]
+#[ignore = "requires disposable stock Chromium; loopback JSON only"]
+fn http_replay_fetch_only_transcript_stores_after_repair_and_compiles() {
+    let run = Run::new("http_replay_fetch_only_transcript");
+    run.start();
+    let origin = format!("{}/http_replay", run.server.base);
+    let source = include_str!("../../crates/program/tests/fixtures/fetch_topics.py")
+        .replace("https://meta.discourse.org", &origin);
+    let task = "what are the 5 newest topics and which have zero replies";
+    let file = run.root.join("task.py");
+    fs::write(&file, &source).unwrap();
+    let cold = run.cli_jit(&["do", file.to_str().unwrap(), "--task", task], true);
+    assert_eq!(cold["success"], true, "{cold}");
+    assert_eq!(cold["unverified"], json!([]), "{cold}");
+    assert!(
+        cold["writes"].as_array().is_none_or(|a| a.is_empty()),
+        "{cold}"
+    );
+    let registry = webjit_functions::Store::open(run.root.join("data/webjit/atlas"));
+    let goal = format!("{}/ {task}", run.server.base);
+    let bound = registry
+        .find_program(&goal)
+        .unwrap()
+        .expect("fetch-only cold program must be saved");
+    assert_eq!(bound.program, source);
+    assert!(bound.function.contract.write_kinds.is_empty());
+    let look_url = format!("{origin}/index.html?order=created");
+    let replay = run.cli_jit(&["look", &look_url, "--task", task], true);
+    assert_eq!(replay["success"], true, "{replay}");
+    assert_eq!(replay["replay_mode"], "http", "{replay}");
+    assert_eq!(replay["answer"], cold["answer"]);
+    assert_eq!(run.cli(&["get", "url"])["url"], "about:blank");
+    let brief = run.cli_jit(&["look", &look_url], true);
+    let text = brief["text"].as_str().unwrap();
+    let sdk = text
+        .split("functions:")
+        .nth(1)
+        .expect("compiled function in next brief");
+    assert!(
+        sdk.lines().next().unwrap().contains("latest_topics("),
+        "{text}"
+    );
+    assert!(
+        sdk.contains("order:str") && sdk.contains("ascending:bool"),
+        "{text}"
+    );
+    // The real flow first failed after navigate/fetch, then submitted the
+    // self-contained program above. That repaired source must also stand alone.
+    let repair_task = "newest topics after a failed attempt";
+    fs::write(&file, format!("navigate('{look_url}')\nr=fetch('{origin}/latest.json?order=created&ascending=false')\nraise ValueError('fixture failure')\ndone(r['body'])")).unwrap();
+    let failed = run.cli_jit(&["do", file.to_str().unwrap(), "--task", repair_task], true);
+    assert_eq!(failed["success"], false, "{failed}");
+    fs::write(&file, &source).unwrap();
+    let repaired = run.cli_jit(&["do", file.to_str().unwrap(), "--task", repair_task], true);
+    assert_eq!(repaired["success"], true, "{repaired}");
+    let bound = registry
+        .find_program(&format!("{}/ {repair_task}", run.server.base))
+        .unwrap()
+        .expect("repair must be saved");
+    assert_eq!(bound.program, source);
+    let replay = run.cli_jit(&["look", &look_url, "--task", repair_task], true);
+    assert_eq!(replay["replay_mode"], "http", "{replay}");
+    assert_eq!(replay["answer"], cold["answer"]);
+}

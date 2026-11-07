@@ -245,7 +245,9 @@ impl Executor {
                         let tree = self.tree.as_ref().unwrap();
                         let resolved =
                             if matches!(check.function.as_str(), "click" | "fill" | "select") {
-                                self.resolve_write(tree, &target).map(|(n, _)| n)
+                                self.strict_target(tree, value).and_then(|()| {
+                                    self.resolve_write(tree, &target).map(|(n, _)| n)
+                                })
                             } else {
                                 self.resolve_read_target(tree, &target)
                             };

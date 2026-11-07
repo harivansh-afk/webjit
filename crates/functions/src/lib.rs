@@ -3,7 +3,9 @@
 mod adapters;
 mod binding;
 mod privacy;
+mod replay;
 pub use binding::{bind_program, first_navigation_url, goal_slots};
+pub use replay::{bind_proof, goal_url, origin_key, BoundProgram};
 mod rank;
 mod render;
 mod store;

@@ -37,6 +37,8 @@ pub struct Outcome {
     pub vars: HashMap<String, String>,
     pub brief: String,
     pub env_ms: u64,
+    #[serde(default)]
+    pub host_calls: Vec<serde_json::Value>,
     pub observations: u32,
     pub parallel_segments: u32,
 }
@@ -206,6 +208,7 @@ pub struct Executor {
     sdk_url: Option<String>,
     sdk_responses: HashMap<String, (String, serde_json::Value)>,
     pub sdk_calls: usize,
+    pub fetch_records: Vec<serde_json::Value>,
     pub sdk_events: Vec<serde_json::Value>,
     pub sdk_warnings: Vec<String>,
 
@@ -215,6 +218,7 @@ pub struct Executor {
     read_tree: Option<ReadTree>,
     scroll_action: Option<ScrollAction>,
     reveal_target: Option<RevealTarget>,
+    prepare_target: Option<PrepareTarget>,
     pub evidence_log: Vec<serde_json::Value>,
     pub action_outcomes: Vec<serde_json::Value>,
     pending_action_error: Option<String>,
@@ -247,6 +251,9 @@ pub struct Executor {
 }
 
 mod action_targets;
+#[path = "executor/actionability.rs"]
+mod actionability;
+pub use actionability::{PreparationError, PrepareTarget};
 mod actions;
 mod guards;
 mod navigation;

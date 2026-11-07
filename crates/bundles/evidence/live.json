@@ -1,0 +1,432 @@
+{
+  "reported_at": "2026-11-07T06:06:38.261186+00:00",
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/149.0.7827.114",
+    "revision": "@5be7af702aa73ed64f47858cecc86290e42f2a20",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36",
+    "jsVersion": "14.9.207.27"
+  },
+  "parser": "oxc 0.157.0",
+  "cold_bundle_cache": true,
+  "task_actions": 0,
+  "verification_candidate_budget_per_site": 24,
+  "limits": {
+    "scripts": 12,
+    "total_bytes": 16777216,
+    "bundle_bytes": 8388608
+  },
+  "timing_2mib_ms": 66.825125,
+  "validation": {
+    "serial_workspace": {
+      "passed": 507,
+      "failed": 0,
+      "ignored": 142
+    },
+    "bundles": {
+      "passed": 11,
+      "failed": 0
+    },
+    "parallel_workspace": "Existing CLI retention-lock tests fail intermittently; unchanged by this job."
+  },
+  "sites": [
+    {
+      "site": "https://www.dmv.virginia.gov/",
+      "page": "https://www.dmv.virginia.gov/",
+      "title": "Home | Virginia Department of Motor Vehicles",
+      "loaded_normally": true,
+      "status": 200,
+      "bundles": 8,
+      "bundle_bytes": 1004495,
+      "fetched_bytes": 1004495,
+      "candidates": 710,
+      "verified": 16,
+      "fetch_ms": 561,
+      "parse_ms": 42,
+      "verify_ms": 5290,
+      "elapsed_ms": 9010,
+      "verified_response_formats": {
+        "html-lift": 16
+      },
+      "example": {
+        "name": "get_href_text",
+        "signature": {
+          "params": []
+        },
+        "returns": {
+          "rows": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "href": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "href",
+              "text"
+            ]
+          }
+        },
+        "endpoint_template": "/about",
+        "kind": "route",
+        "source": {
+          "script": "https://www.dmv.virginia.gov/sites/default/files/js/js_a6ap4nXuA4j9WhzP6AJU390q6E1NoEVvDspTs-5BFdc.js",
+          "start": 45071,
+          "end": 45106
+        }
+      },
+      "fetch_errors": [
+        "https://www.dmv.virginia.gov/modules/contrib/google_tag/js/gtm.js: bundle byte budget exhausted; increase the total cap",
+        "https://www.dmv.virginia.gov/sites/default/files/js/js_S5B-g7OBrN6LEBsChJ_8m6fD5ke3ogFOybH8ScQ-M88.js: bundle byte budget exhausted; increase the total cap"
+      ],
+      "parse_errors": [],
+      "candidate_reason_counts": {
+        "unresolved slot _0x1c7d84": 1,
+        "unresolved slot _0x3af43e": 1,
+        "unresolved slot slot_": 3,
+        "verification HTTP 404": 4,
+        "verification HTTP 403": 4,
+        "verification request/time budget exhausted": 628,
+        "write, authentication, telemetry or foreign-origin URL": 30,
+        "empty host": 1,
+        "unresolved URL expression": 1,
+        "unresolved slot Callbacks": 1,
+        "unresolved slot Xe": 1,
+        "unresolved slot _0x12a1ca": 1,
+        "unresolved slot _0x152486": 1,
+        "unresolved slot _0x1c1247": 1,
+        "unresolved slot _0x1f7198": 1,
+        "unresolved slot _0x20bb59": 1,
+        "unresolved slot _0x266417": 1,
+        "unresolved slot _0x28091e": 1,
+        "unresolved slot _0x311dc4": 1,
+        "unresolved slot _0x325a33": 1,
+        "unresolved slot _0x361094": 1,
+        "unresolved slot _0x9b0349": 1,
+        "unresolved slot _0xa826a7": 1,
+        "unresolved slot _0xd33ffe": 1,
+        "unresolved slot __0x2e7f27_": 1,
+        "unresolved slot en": 1,
+        "unresolved slot eu": 1,
+        "unresolved slot gn": 1,
+        "unresolved slot t": 1,
+        "unresolved slot vt": 1
+      }
+    },
+    {
+      "site": "https://www.recreation.gov/",
+      "page": "https://www.recreation.gov/",
+      "title": "Recreation.gov - Camping, Cabins, RVs, Permits, Passes & More",
+      "loaded_normally": true,
+      "status": 200,
+      "bundles": 6,
+      "bundle_bytes": 1897080,
+      "fetched_bytes": 2945656,
+      "candidates": 151,
+      "verified": 24,
+      "fetch_ms": 315,
+      "parse_ms": 57,
+      "verify_ms": 2325,
+      "elapsed_ms": 8698,
+      "verified_response_formats": {
+        "html-lift": 24
+      },
+      "example": {
+        "name": "get_href_text",
+        "signature": {
+          "params": []
+        },
+        "returns": {
+          "rows": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "href": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "href",
+              "text"
+            ]
+          }
+        },
+        "endpoint_template": "/about-us",
+        "kind": "route",
+        "source": {
+          "script": "https://www.recreation.gov/navigation/index-C-sCZ-l9.js",
+          "start": 68234,
+          "end": 68249
+        }
+      },
+      "fetch_errors": [
+        "https://www.recreation.gov/navigation/vendor-BFwClO55.js: bundle response exceeded the shared transport's 1 MiB decoded limit; require server range support or raise the shared limit in a follow-up"
+      ],
+      "parse_errors": [],
+      "candidate_reason_counts": {
+        "write, authentication, telemetry or foreign-origin URL": 16,
+        "unresolved slot href": 1,
+        "unresolved slot slot_": 3,
+        "unresolved slot url": 1,
+        "unresolved slot contentType": 1,
+        "unresolved slot csrToken": 1,
+        "unresolved slot invType": 1,
+        "unresolved slot resetToken": 1,
+        "verification request/time budget exhausted": 25,
+        "unresolved URL expression": 1,
+        "unresolved slot EXTENT": 1,
+        "unresolved slot Float32Array": 1,
+        "unresolved slot Float64Array": 1,
+        "unresolved slot GLOBE_RADIUS": 1,
+        "unresolved slot Ho": 1,
+        "unresolved slot Int16Array": 1,
+        "unresolved slot Int32Array": 1,
+        "unresolved slot Int8Array": 1,
+        "unresolved slot I": 1,
+        "unresolved slot MAX_VALUE": 1,
+        "unresolved slot M": 1,
+        "unresolved slot P": 1,
+        "unresolved slot Qo": 1,
+        "unresolved slot Uint16Array": 1,
+        "unresolved slot Uint32Array": 1,
+        "unresolved slot Uint8Array": 1,
+        "unresolved slot Uint8ClampedArray": 1,
+        "unresolved slot Wr": 1,
+        "unresolved slot _e_": 1,
+        "unresolved slot _t_1": 1,
+        "unresolved slot _t_": 1,
+        "unresolved slot abs": 1,
+        "unresolved slot add": 1,
+        "unresolved slot a": 1,
+        "unresolved slot b": 1,
+        "unresolved slot cameraPixelsPerMeter": 1,
+        "unresolved slot cameraWorldSizeForFog": 1,
+        "unresolved slot cos": 1,
+        "unresolved slot current": 1,
+        "unresolved slot c": 1,
+        "unresolved slot dynamicLayoutVertexBuffer": 1,
+        "unresolved slot d": 1,
+        "unresolved slot e": 1,
+        "unresolved slot f": 1,
+        "unresolved slot getNorth": 1,
+        "unresolved slot getWest": 1,
+        "unresolved slot get": 1,
+        "unresolved slot globeExtVertexBuffer": 1,
+        "unresolved slot g": 1,
+        "unresolved slot height": 1,
+        "unresolved slot hn": 1,
+        "unresolved slot h": 1,
+        "unresolved slot i": 1,
+        "unresolved slot jsx": 1,
+        "unresolved slot kind": 1,
+        "unresolved slot latLngToECEF": 1,
+        "unresolved slot l": 1,
+        "unresolved slot max": 1,
+        "unresolved slot mercatorXfromLng": 1,
+        "unresolved slot mercatorYfromLat": 1,
+        "unresolved slot min": 1,
+        "unresolved slot nextRow": 1,
+        "unresolved slot n": 1,
+        "unresolved slot opacityVertexBuffer": 1,
+        "unresolved slot operator": 1,
+        "unresolved slot o": 1,
+        "unresolved slot po": 1,
+        "unresolved slot p": 1,
+        "unresolved slot round": 1,
+        "unresolved slot r": 1,
+        "unresolved slot serialize": 1,
+        "unresolved slot sin": 1,
+        "unresolved slot sub": 1,
+        "unresolved slot s": 1,
+        "unresolved slot tr": 1,
+        "unresolved slot t": 1,
+        "unresolved slot unresolved": 3,
+        "unresolved slot u": 1,
+        "unresolved slot v": 1,
+        "unresolved slot width": 1,
+        "unresolved slot xe": 1,
+        "unresolved slot x": 1,
+        "unresolved slot y": 1,
+        "unresolved slot z": 1
+      }
+    },
+    {
+      "site": "https://www.nfl.com/",
+      "page": "https://www.nfl.com/",
+      "title": "NFL.com | Official Site of the National Football League",
+      "loaded_normally": true,
+      "status": 200,
+      "bundles": 1,
+      "bundle_bytes": 509087,
+      "fetched_bytes": 6008942,
+      "candidates": 10,
+      "verified": 0,
+      "fetch_ms": 722,
+      "parse_ms": 8,
+      "verify_ms": 4,
+      "elapsed_ms": 4252,
+      "verified_response_formats": {},
+      "example": null,
+      "fetch_errors": [
+        "https://www.nfl.com/_next/static/chunks/beb7c7ce.d95ff71c7b911623.js: bundle response exceeded the shared transport's 1 MiB decoded limit; require server range support or raise the shared limit in a follow-up",
+        "https://www.nfl.com/_next/static/chunks/1650.1a4e1eaff41c44e8.js: bundle response exceeded the shared transport's 1 MiB decoded limit; require server range support or raise the shared limit in a follow-up",
+        "https://www.nfl.com/_next/static/chunks/app/%5B%5B...pages%5D%5D/page-95bd4f2592f9c77a.js: bundle response exceeded the shared transport's 1 MiB decoded limit; require server range support or raise the shared limit in a follow-up",
+        "https://www.nfl.com/_next/static/chunks/2579.0ff6cdebebb74ee3.js: multi-range bundle has no ETag; cannot safely combine changing responses",
+        "https://www.nfl.com/_next/static/chunks/948-54187f9523afc6a5.js: multi-range bundle has no ETag; cannot safely combine changing responses",
+        "https://www.nfl.com/_next/static/chunks/8626-872d782e36a1fcb6.js: multi-range bundle has no ETag; cannot safely combine changing responses",
+        "https://www.nfl.com/_next/static/chunks/3981-44b028a500d09767.js: multi-range bundle has no ETag; cannot safely combine changing responses",
+        "https://www.nfl.com/_next/static/chunks/2561-ff7a939a511b97b1.js: bundle byte budget exhausted; increase the total cap",
+        "https://www.nfl.com/_next/static/chunks/257bbc04.1b317ed33fac2f8f.js: bundle byte budget exhausted; increase the total cap",
+        "https://www.nfl.com/_next/static/chunks/7971-1992f621674f60ac.js: bundle byte budget exhausted; increase the total cap",
+        "https://www.nfl.com/_next/static/chunks/fac0f3e0.13abdcc511028f63.js: bundle byte budget exhausted; increase the total cap"
+      ],
+      "parse_errors": [],
+      "candidate_reason_counts": {
+        "unresolved slot request": 1,
+        "unresolved slot addSourceBuffer": 1,
+        "unresolved slot buffer": 1,
+        "unresolved slot e": 1,
+        "unresolved slot pps": 1,
+        "unresolved slot rZ": 1,
+        "unresolved slot slot_": 1,
+        "unresolved slot sps": 1,
+        "unresolved slot s": 1,
+        "unresolved slot vps": 1
+      }
+    },
+    {
+      "site": "https://www.theweathernetwork.com/en",
+      "page": "https://www.theweathernetwork.com/en",
+      "title": "The Weather Network: Weather forecasts, maps, news and videos",
+      "loaded_normally": true,
+      "status": 200,
+      "bundles": 7,
+      "bundle_bytes": 1355697,
+      "fetched_bytes": 2404273,
+      "candidates": 96,
+      "verified": 24,
+      "fetch_ms": 427,
+      "parse_ms": 54,
+      "verify_ms": 11062,
+      "elapsed_ms": 17806,
+      "verified_response_formats": {
+        "html-lift": 24
+      },
+      "example": {
+        "name": "get_href_text",
+        "signature": {
+          "params": []
+        },
+        "returns": {
+          "rows": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "href": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "href",
+              "text"
+            ]
+          }
+        },
+        "endpoint_template": "/_tree",
+        "kind": "route",
+        "source": {
+          "script": "https://www.theweathernetwork.com/weather-app-assets/_next/static/chunks/05v0-qvgi9vnw.js",
+          "start": 63981,
+          "end": 64029
+        }
+      },
+      "fetch_errors": [
+        "https://www.theweathernetwork.com/weather-app-assets/_next/static/chunks/2y40l6xgflg98.js: bundle response exceeded the shared transport's 1 MiB decoded limit; require server range support or raise the shared limit in a follow-up",
+        "https://www.theweathernetwork.com/weather-app-assets/_next/static/chunks/2otzirpwsolx9.js: bundle byte budget exhausted; increase the total cap",
+        "https://www.theweathernetwork.com/weather-app-assets/_next/static/chunks/3fjiy52zkmwrk.js: bundle byte budget exhausted; increase the total cap",
+        "https://www.theweathernetwork.com/weather-app-assets/_next/static/chunks/turbopack-297sdcmx74-vr.js: bundle byte budget exhausted; increase the total cap",
+        "https://www.theweathernetwork.com/weather-app-assets/_next/static/chunks/0hai8_m4_eb3p.js: bundle byte budget exhausted; increase the total cap"
+      ],
+      "parse_errors": [],
+      "candidate_reason_counts": {
+        "unresolved slot canonicalUrl": 1,
+        "unresolved slot c": 1,
+        "unresolved slot ep": 3,
+        "unresolved slot e": 1,
+        "unresolved slot slot_": 2,
+        "unresolved slot w": 1,
+        "verification request/time budget exhausted": 55,
+        "write, authentication, telemetry or foreign-origin URL": 2,
+        "unresolved slot N": 1,
+        "unresolved slot prefetchHints": 1,
+        "unresolved slot segment": 1,
+        "unresolved slot toString": 1,
+        "unresolved slot t": 1,
+        "unresolved slot unresolved": 1
+      }
+    },
+    {
+      "site": "https://www.rottentomatoes.com/",
+      "page": "https://www.rottentomatoes.com/",
+      "title": "Rotten Tomatoes: Movies | TV Shows | Movie Trailers | Reviews | Rotten Tomatoes",
+      "loaded_normally": true,
+      "status": 200,
+      "bundles": 7,
+      "bundle_bytes": 738795,
+      "fetched_bytes": 1508857,
+      "candidates": 37,
+      "verified": 0,
+      "fetch_ms": 975,
+      "parse_ms": 26,
+      "verify_ms": 1258,
+      "elapsed_ms": 9077,
+      "verified_response_formats": {},
+      "example": null,
+      "fetch_errors": [
+        "https://www.rottentomatoes.com/assets/pizza-pie/javascripts/bundles/roma/default.4cf031c9be8.js: multi-range bundle has no ETag; cannot safely combine changing responses"
+      ],
+      "parse_errors": [],
+      "candidate_reason_counts": {
+        "unresolved slot searchTerm": 1,
+        "verification HTTP 404": 6,
+        "unresolved slot Array": 1,
+        "unresolved slot Callbacks": 1,
+        "unresolved slot Number": 1,
+        "unresolved slot Object": 1,
+        "unresolved slot O": 1,
+        "unresolved slot ReferenceError": 1,
+        "unresolved slot RegExp": 1,
+        "unresolved slot String": 1,
+        "unresolved slot TypeError": 1,
+        "unresolved URL expression": 1,
+        "unresolved slot apply": 1,
+        "unresolved slot bind": 1,
+        "unresolved slot call": 1,
+        "unresolved slot charAt": 1,
+        "unresolved slot create": 1,
+        "unresolved slot defineProperty": 1,
+        "unresolved slot floor": 1,
+        "unresolved slot fromCharCode": 1,
+        "unresolved slot getOwnPropertyDescriptor": 1,
+        "unresolved slot hasOwnProperty": 1,
+        "unresolved slot indexOf": 1,
+        "unresolved slot join": 1,
+        "unresolved slot map": 1,
+        "unresolved slot min": 1,
+        "unresolved slot pop": 1,
+        "unresolved slot push": 1,
+        "unresolved slot slice": 1,
+        "unresolved slot slot_": 1,
+        "unresolved slot splice": 1,
+        "unresolved slot stringify": 1
+      }
+    }
+  ]
+}

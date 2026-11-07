@@ -8,6 +8,18 @@ impl Executor {
         text: &str,
         reason: Option<&str>,
     ) {
+        let reason = if matches!(
+            kind,
+            "read" | "read_all" | "read_lines" | "read_re" | "table"
+        ) && self
+            .tree
+            .as_ref()
+            .is_some_and(|tree| tree.root.states.iter().any(|s| s == "budget"))
+        {
+            Some("budget")
+        } else {
+            reason
+        };
         self.evidence_log.push(
             serde_json::json!({"sequence":self.evidence_log.len() + self.action_outcomes.len(), "kind":kind, "target":target, "text":text,
             "ready":!matches!(reason, Some("pending_render" | "budget")), "completeness":completeness(reason)}),
@@ -43,17 +55,34 @@ impl Executor {
         }
     }
 
-    pub(super) async fn ready(&mut self, kind: &str, target: &str) -> Result<(), String> {
+    pub(super) async fn ready(&mut self, kind: &str, target: &str) -> Result<bool, String> {
         let surface = self.surface.clone();
         if self.env(surface.settle()).await? {
             self.tree = None;
-            return Ok(());
+            return Ok(true);
         }
-        self.record_observation(kind, target, "", Some("pending_render"));
-        Err("incomplete pending_render: content is still loading; retry after it renders".into())
+        self.record_observation(kind, target, "", Some("budget"));
+        self.tree = None;
+        if matches!(
+            kind,
+            "navigate" | "read" | "read_all" | "read_lines" | "read_re" | "table" | "brief"
+        ) {
+            return Ok(false);
+        }
+        Err("incomplete pending_render: reason=budget; content is still loading; retry after it renders".into())
     }
 
     pub(super) fn rendered_tree(&mut self, kind: &str, target: &str) -> Result<(), String> {
+        if matches!(
+            kind,
+            "read" | "read_all" | "read_lines" | "read_re" | "table" | "brief"
+        ) && self
+            .tree
+            .as_ref()
+            .is_some_and(|t| t.root.states.iter().any(|s| s == "budget"))
+        {
+            return Ok(());
+        }
         if self
             .tree
             .as_ref()

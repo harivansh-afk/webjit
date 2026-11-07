@@ -120,6 +120,7 @@ pub struct ChromeSurface {
     navigation: Option<NavigationBarrier>,
     native_settled: Mutex<Option<bool>>,
     post_action_stamp: std::sync::Mutex<Option<Value>>,
+    exhausted: std::sync::atomic::AtomicBool,
     settle_micros: std::sync::atomic::AtomicU64,
     /// Tree cached between a settle and the next action, to avoid a second lift.
     cache: Mutex<Option<(Tree, Value)>>,
@@ -159,6 +160,7 @@ impl ChromeSurface {
             navigation,
             native_settled: Mutex::new(None),
             post_action_stamp: std::sync::Mutex::new(None),
+            exhausted: std::sync::atomic::AtomicBool::new(false),
             settle_micros: std::sync::atomic::AtomicU64::new(0),
             cache: Mutex::new(None),
             subtrees: Mutex::new(Vec::new()),
@@ -170,24 +172,61 @@ impl ChromeSurface {
 
     /// A read materializes its whole target, independently of overview budgets.
     pub async fn read_tree(&self, target: Option<Target>) -> Result<Tree, SurfaceError> {
-        let budget = webjit_cdp::budget::HOST_CALL;
-        tokio::time::timeout(budget, async {
-            loop {
-                if !self.settle().await? {
-                    return Err(SurfaceError::Action("incomplete pending_render: readiness budget exhausted while content is still loading; retry after pending work completes".into()));
-                }
-                let stamp = self.settler.content_stamp().await.map_err(err)?;
-                let tree = self.materialize_tree(target.clone()).await?;
-                if !stamp.is_null() && self.settler.content_stamp().await.map_err(err)? == stamp {
-                    return Ok(tree);
-                }
+        if let Some(backend) = target.as_ref().and_then(|t| t.r#ref) {
+            let resolved = self
+                .page
+                .cmd("DOM.resolveNode", json!({"backendNodeId":backend}))
+                .await
+                .map_err(err)?;
+            if let Some(object) = resolved["object"]["objectId"].as_str() {
+                self.page
+                    .cmd(
+                        "Runtime.callFunctionOn",
+                        json!({"objectId":object,
+                    "functionDeclaration":"function(){ __webjitQuiet.setScope(this); }"}),
+                    )
+                    .await
+                    .map_err(err)?;
+                let _ = self
+                    .page
+                    .cmd("Runtime.releaseObject", json!({"objectId":object}))
+                    .await;
             }
-        }).await.unwrap_or_else(|_| Err(SurfaceError::Action("incomplete pending_render: content changed or remained busy throughout the read budget; retry after it settles".into())))
+        }
+        let result = match tokio::time::timeout(
+            std::time::Duration::from_secs(13),
+            self.read_scoped_tree(target),
+        )
+        .await
+        {
+            Ok(result) => result,
+            Err(_) => self.budget_tree().await,
+        };
+        let _ = self.page.eval("__webjitQuiet.setScope(null)").await;
+        result
+    }
+
+    async fn read_scoped_tree(&self, target: Option<Target>) -> Result<Tree, SurfaceError> {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(12);
+        loop {
+            let ready = self.settle().await?;
+            let before = self.settler.content_stamp().await.map_err(err)?;
+            let mut tree = self.materialize_tree(target.clone()).await?;
+            let after = self.settler.content_stamp().await.map_err(err)?;
+            if ready && !before.is_null() && before == after {
+                return Ok(tree);
+            }
+            if !ready || std::time::Instant::now() >= deadline {
+                mark_budget(&mut tree);
+                return Ok(tree);
+            }
+        }
     }
 
     async fn materialize_tree(&self, target: Option<Target>) -> Result<Tree, SurfaceError> {
         let _profile = span("read");
         let tree = self.tree().await?;
+        let exhausted = tree.root.states.iter().any(|s| s == "budget");
         let omitted_ref = target
             .as_ref()
             .and_then(|t| t.r#ref)
@@ -201,21 +240,27 @@ impl ChromeSurface {
                 .or_else(|| webjit_core::resolve(&tree, &target).ok().map(|n| n.r#ref));
             if let Some(backend) = backend {
                 let _profile = span("lift.subtree");
-                let tree = webjit_lift::snapshot_subtree(&self.page, backend)
+                let mut tree = webjit_lift::snapshot_subtree(&self.page, backend)
                     .await
                     .map_err(err)?;
                 if tree.root.states.iter().any(|s| s == "partial") {
                     return Err(SurfaceError::Action("incomplete partial_tree: selected subtree contains inaccessible content; choose an accessible target".into()));
                 }
+                if exhausted {
+                    mark_budget(&mut tree);
+                }
                 return Ok(tree);
             }
         }
         let _profile = span("lift.complete");
-        let tree = webjit_lift::complete_snapshot(&self.page)
+        let mut tree = webjit_lift::complete_snapshot(&self.page)
             .await
             .map_err(err)?;
         if tree.root.states.iter().any(|s| s == "partial") {
             return Err(SurfaceError::Action("incomplete partial_tree: inaccessible frame content; read an accessible target instead".into()));
+        }
+        if exhausted {
+            mark_budget(&mut tree);
         }
         Ok(tree)
     }
@@ -302,7 +347,10 @@ impl ChromeSurface {
         if v.get("exceptionDetails").is_some() {
             return Err(anyhow!(
                 "target script failed: {}",
-                v["exceptionDetails"]["text"]
+                v["exceptionDetails"]["exception"]["description"]
+                    .as_str()
+                    .or_else(|| v["exceptionDetails"]["text"].as_str())
+                    .unwrap_or("unknown script error")
             ));
         }
         Ok(v["result"]["value"].clone())
@@ -326,23 +374,78 @@ impl ChromeSurface {
         }
     }
 
-    async fn actionable(&self, r: Ref) -> Result<(f64, f64, String)> {
+    /// Preparation may identify detachment; no browser input has been dispatched.
+    pub async fn prepare_target(
+        &self,
+        r: Ref,
+        editable: bool,
+    ) -> Result<(), webjit_program::PreparationError> {
+        self.actionable(r, editable)
+            .await
+            .map(|_| ())
+            .map_err(
+                |error| match error.downcast::<webjit_program::PreparationError>() {
+                    Ok(error) => error,
+                    Err(error) => webjit_program::PreparationError::Failed(err(error)),
+                },
+            )
+    }
+
+    async fn check_action_node(&self, oid: &str, editable: bool) -> Result<()> {
+        let state = self.call(oid, r#"function(){
+            if(!this.isConnected) return 'detached';
+            const style=this.ownerDocument.defaultView.getComputedStyle(this);
+            if(style.visibility==='hidden' || style.visibility==='collapse' || style.display==='none' || !this.getClientRects().length) return 'not visible';
+            if(this.matches(':disabled') || this.closest('[aria-disabled=true]')) return 'disabled';
+            if(this.readOnly || this.getAttribute('aria-readonly')==='true') return 'readonly';
+            return 'ready';
+        }"#).await?;
+        match state.as_str() {
+            Some("detached") => Err(webjit_program::PreparationError::Detached.into()),
+            Some("readonly") if !editable => Ok(()),
+            Some("ready") => Ok(()),
+            Some(reason) => Err(anyhow!(
+                "target is {reason}; inspect an actionable control before retrying"
+            )),
+            None => Err(anyhow!(
+                "target state unavailable; inspect the page before retrying"
+            )),
+        }
+    }
+
+    /// Measure document/navigation effects in the managed top page even when the
+    /// control belongs to a same-origin child frame. Retain that actual control
+    /// for value/checkedness evidence, rather than the top page's active iframe.
+    async fn mark_target(&self, oid: &str) -> Result<(u64, u64, String, u64, u64)> {
+        let mark = self.settler.mark_action(None).await?;
+        self.call(
+            oid,
+            r#"function(){
+            const q = window.top.__webjitQuiet;
+            q.action.target = this;
+            q.action.value = q.controlState(this);
+        }"#,
+        )
+        .await?;
+        Ok(mark)
+    }
+
+    async fn actionable(&self, r: Ref, editable: bool) -> Result<(f64, f64, String)> {
         // One deadline covers lifting, scrolling, animation frames, hit testing and retries.
         let mut reason = "target did not become stable and visible".to_string();
         let result = tokio::time::timeout(self.settler.budget(), async {
-            let tree = self.tree().await.map_err(|e| anyhow!("{e}"))?;
-            if tree.root.walk().find(|n| n.r#ref == r).is_some_and(|n| n.states.iter().any(|s| s == "disabled")) {
-                return Err(anyhow!("target is disabled"));
-            }
+            // Scrolling can start animation-frame work that ends only on input.
+            // Actionability checks live DOM state/geometry, not page-wide idle.
+            // Cached labels are used only to describe an interceptor below.
+            let tree = self.cache.lock().await.as_ref().map(|(tree, _)| tree.clone());
             let oid = self.object(r).await?;
-            if self.call(&oid, "function(){return this.matches(':disabled') || this.closest('[aria-disabled=true]') !== null}").await? == true {
-                return Err(anyhow!("target is disabled"));
-            }
+            self.check_action_node(&oid, editable).await?;
             self.page.cmd("DOM.scrollIntoViewIfNeeded", json!({"backendNodeId": r})).await?;
             let mut previous = Value::Null;
             let mut obstruction = None;
             loop {
                 self.settler.stable_frame().await?;
+                self.check_action_node(&oid, editable).await?;
                 let quads = self.page.cmd("DOM.getContentQuads", json!({"backendNodeId": r})).await?;
                 if previous != quads || quads["quads"].as_array().is_none_or(|q| q.is_empty()) {
                     previous = quads;
@@ -382,7 +485,7 @@ impl ChromeSurface {
                     "arguments": [{"objectId": oid}], "returnByValue": true,
                     "functionDeclaration": "function(target){ for(let n=this; n; n=n.assignedSlot || n.parentNode || n.host) {if(n===target) return true;} return false; }"})).await?;
                 if check["result"]["value"] == true { return Ok((x.round(), y.round(), oid)); }
-                let description = if let Some(n) = tree.root.walk().find(|n| n.r#ref == hit) {
+                let description = if let Some(n) = tree.as_ref().and_then(|t| t.root.walk().find(|n| n.r#ref == hit)) {
                     format!("{} {}", n.role, webjit_core::quote(&n.name))
                 } else {
                     let n = self.page.cmd("DOM.describeNode", json!({"backendNodeId": hit})).await?;
@@ -409,12 +512,22 @@ impl ChromeSurface {
     }
 
     async fn prepare_action(&self) {
+        self.exhausted
+            .store(false, std::sync::atomic::Ordering::Relaxed);
         if let Some(navigation) = &self.navigation {
             navigation.mark_action().await;
         }
     }
 
     async fn wait(&self) -> Result<bool> {
+        if self.exhausted.load(std::sync::atomic::Ordering::Relaxed) {
+            if !self.settler.content_stamp().await?.is_null() {
+                self.exhausted
+                    .store(false, std::sync::atomic::Ordering::Relaxed);
+            } else {
+                return Ok(false);
+            }
+        }
         let _profile = span("readiness");
         let started = std::time::Instant::now();
         let result = tokio::time::timeout(self.settler.budget(), async {
@@ -435,6 +548,10 @@ impl ChromeSurface {
         })
         .await
         .unwrap_or(Ok(false));
+        if matches!(result, Ok(false)) {
+            self.exhausted
+                .store(true, std::sync::atomic::Ordering::Relaxed);
+        }
         self.settle_micros.fetch_add(
             started.elapsed().as_micros() as u64,
             std::sync::atomic::Ordering::Relaxed,
@@ -450,7 +567,7 @@ impl ChromeSurface {
     ) -> Result<Effect, SurfaceError> {
         self.prepare_action().await;
         let oid = self.object(r).await.map_err(err)?;
-        let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
+        let mark = self.mark_target(&oid).await.map_err(err)?;
         let target = if action.get("click").is_some() {
             self.follow_in_tab(&oid).await.map_err(err)?
         } else {
@@ -504,6 +621,29 @@ impl ChromeSurface {
             .map(|_| ())
     }
 
+    async fn dismiss_input_popup(&self, oid: &str) -> Result<()> {
+        // Chrome handles browser UI before delivering the key to the renderer.
+        // Do not let that same Escape clear a search input or invoke a page's
+        // suggestion/cancel handler (Wikipedia clears its query on Escape).
+        let guard = self.page.cmd("Runtime.callFunctionOn", json!({
+            "objectId":oid, "objectGroup":"webjit-write",
+            "functionDeclaration":r#"function(){
+                const w=this.ownerDocument.defaultView, controller=new w.AbortController();
+                const stop=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation()}};
+                for(const type of ['keydown','keyup']) w.addEventListener(type,stop,{capture:true,signal:controller.signal});
+                return ()=>controller.abort();
+            }"#
+        })).await?;
+        let cleanup = guard["result"]["objectId"]
+            .as_str()
+            .context("could not guard Escape; inspect the input and retry")?;
+        let dispatched = self.key_event("Escape", 0).await;
+        let restored = self.call(cleanup, "function(){this()}").await;
+        dispatched?;
+        restored?;
+        Ok(())
+    }
+
     async fn key_event(&self, key: &str, modifiers: u64) -> Result<()> {
         let (code, vk, text) = key_info(key);
         let (code, vk) = if key.len() == 1 && key.as_bytes()[0].is_ascii_alphanumeric() {
@@ -552,11 +692,39 @@ fn key_info(key: &str) -> (&'static str, u64, Option<&'static str>) {
     }
 }
 
+fn mark_budget(tree: &mut Tree) {
+    for state in ["pending_render", "budget"] {
+        if !tree.root.states.iter().any(|s| s == state) {
+            tree.root.states.push(state.into());
+        }
+    }
+}
+
 fn err(e: anyhow::Error) -> SurfaceError {
     SurfaceError::Action(format!("{e:#}"))
 }
 
 impl ChromeSurface {
+    async fn budget_tree(&self) -> Result<Tree, SurfaceError> {
+        let mut tree = match self.cache.lock().await.clone() {
+            Some((tree, _)) => tree,
+            None => tokio::time::timeout(
+                std::time::Duration::from_secs(1),
+                webjit_lift::snapshot(&self.page),
+            )
+            .await
+            .map_err(|_| {
+                SurfaceError::Action(
+                    "renderer unavailable: could not capture partial content; retry observation"
+                        .into(),
+                )
+            })?
+            .map_err(err)?,
+        };
+        mark_budget(&mut tree);
+        Ok(tree)
+    }
+
     async fn tree_within_budget(&self) -> Result<Tree, SurfaceError> {
         {
             // Validate the small certificate before paying for an owned Tree.
@@ -603,11 +771,11 @@ impl ChromeSurface {
             let stamp = self.settler.content_stamp().await.map_err(err)?;
             let consistent = ready && !before.is_null() && stamp == before;
             if !consistent {
-                t.root.states.push("pending_render".into());
+                mark_budget(&mut t);
             }
+            *self.cache.lock().await =
+                Some((t.clone(), if consistent { stamp } else { Value::Null }));
             if consistent || !ready || std::time::Instant::now() >= deadline {
-                *self.cache.lock().await =
-                    Some((t.clone(), if consistent { stamp } else { Value::Null }));
                 return Ok(t);
             }
         }
@@ -616,9 +784,23 @@ impl ChromeSurface {
 
 #[async_trait]
 impl Surface for ChromeSurface {
+    fn http_replay_surface(&self, url: &str) -> Option<Arc<dyn Surface>> {
+        Some(Arc::new(webjit_program::http_replay::HttpSurface {
+            session: self.page.clone(),
+            url: url.to_owned(),
+        }))
+    }
+
     async fn tree(&self) -> Result<Tree, SurfaceError> {
-        tokio::time::timeout(webjit_cdp::budget::HOST_CALL, self.tree_within_budget())
-            .await.unwrap_or_else(|_| Err(SurfaceError::Action("incomplete pending_render: reason=budget; tree exceeded 15 s; read a smaller target or retry observation".into())))
+        match tokio::time::timeout(
+            std::time::Duration::from_secs(13),
+            self.tree_within_budget(),
+        )
+        .await
+        {
+            Ok(result) => result,
+            Err(_) => self.budget_tree().await,
+        }
     }
 
     async fn fresh_tree(&self) -> Result<Tree, SurfaceError> {
@@ -707,20 +889,22 @@ impl Surface for ChromeSurface {
     }
 
     async fn table(&self, target: Ref) -> Result<Value, SurfaceError> {
-        let budget = webjit_cdp::budget::HOST_CALL;
-        tokio::time::timeout(budget, async {
-            loop {
-                if !self.settle().await? {
-                    return Err(SurfaceError::Action("incomplete pending_render: readiness budget exhausted while table is still loading; retry after it settles".into()));
-                }
-                let before = self.settler.content_stamp().await.map_err(err)?;
-                let value = webjit_lift::table(&self.page, target).await.map_err(err)?;
-                if !before.is_null() && self.settler.content_stamp().await.map_err(err)? == before {
-                    return Ok(value);
-                }
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(12);
+        loop {
+            let ready = self.settle().await?;
+            let before = self.settler.content_stamp().await.map_err(err)?;
+            let mut value = webjit_lift::table(&self.page, target).await.map_err(err)?;
+            let after = self.settler.content_stamp().await.map_err(err)?;
+            if ready && !before.is_null() && before == after {
+                return Ok(value);
             }
-        }).await.unwrap_or_else(|_| Err(SurfaceError::Action("incomplete pending_render: table changed throughout the read budget; retry after it settles".into())))
+            if !ready || std::time::Instant::now() >= deadline {
+                value["completeness"] = json!({"complete":false,"reason":"budget"});
+                return Ok(value);
+            }
+        }
     }
+
     async fn locale(&self) -> Result<String, SurfaceError> {
         Ok(self
             .page
@@ -847,8 +1031,8 @@ impl Surface for ChromeSurface {
         if self.foreground {
             let _ = self.page.bring_to_front().await;
         }
-        let (x, y, oid) = self.actionable(r).await.map_err(err)?;
-        let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
+        let (x, y, oid) = self.actionable(r, false).await.map_err(err)?;
+        let mark = self.mark_target(&oid).await.map_err(err)?;
         let target = self.follow_in_tab(&oid).await.map_err(err)?;
         let dispatched = async {
             self.mouse("mouseMoved", x, y, json!({}))
@@ -875,6 +1059,38 @@ impl Surface for ChromeSurface {
         self.restore_link_target(&oid, target).await;
         dispatched?;
         self.finish(mark).await
+    }
+
+    async fn submission_requests(&self) -> Result<Value, SurfaceError> {
+        let frames = self
+            .page
+            .cmd("Page.getFrameTree", json!({}))
+            .await
+            .map_err(err)?;
+        let frame = frames["frameTree"]["frame"]["id"]
+            .as_str()
+            .unwrap_or_default();
+        let recording = self.page.conn.recording.lock().unwrap();
+        if !recording.enabled() {
+            return Ok(Value::Null);
+        }
+        Ok(Value::Array(
+            recording
+                .rows
+                .iter()
+                .filter(|r| r["session"] == self.page.session && r["request"]["frame_id"] == frame)
+                .map(|r| {
+                    json!({"seq":r["seq"],"url":r["request"]["url"],"method":r["request"]["method"],
+                "resource_type":r["request"]["resource_type"],"page_url":r["page_url"]})
+                })
+                .collect(),
+        ))
+    }
+
+    async fn form_identity(&self, r: Ref) -> Result<Value, SurfaceError> {
+        let oid = self.object(r).await.map_err(err)?;
+        self.call(&oid, "function(){const f=this.form || this.closest?.('form'); const hint=this.type==='search' || !!this.closest?.('[role=search]'); return f ? {name:f.getAttribute('aria-label') || f.getAttribute('name') || '',action:f.action,method:f.method,target:f.target,control_name:this.getAttribute('name') || '',submit_action:this.getAttribute('formaction'),submit_method:this.getAttribute('formmethod'),search_hint:hint} : hint ? {search_hint:true} : null}")
+            .await.map_err(err)
     }
 
     async fn fill_control(&self, r: Ref) -> Result<Ref, SurfaceError> {
@@ -908,45 +1124,59 @@ impl Surface for ChromeSurface {
         if self.foreground {
             let _ = self.page.bring_to_front().await;
         }
-        let (_, _, oid) = self.actionable(r).await.map_err(err)?;
-        let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
-        self.page
-            .cmd(
-                "Runtime.callFunctionOn",
-                json!({"objectId": &oid, "functionDeclaration": "function(){this.focus(); this.select && this.select(); if(this.isContentEditable){ const s=getSelection(), r=document.createRange(); r.selectNodeContents(this); s.removeAllRanges(); s.addRange(r); }}"}),
-            )
-            .await
-            .map_err(err)?;
-        self.key_event("Backspace", 0).await.map_err(err)?;
-        self.page
-            .cmd("Input.insertText", json!({"text": text}))
-            .await
-            .map_err(err)?;
+        let (_, _, oid) = self.actionable(r, true).await.map_err(err)?;
+        let mark = self.mark_target(&oid).await.map_err(err)?;
+        // Browser suggestions are outside the DOM/AX tree. Suppress them where
+        // Chrome permits it, and dismiss with a real key event after focusing.
+        let autocomplete = self.call(&oid, "function(){const old=this.getAttribute('autocomplete'); this.setAttribute('autocomplete','off'); return old}").await.map_err(err)?;
         let read = "function(){return 'value' in this ? this.value : this.textContent}";
-        if self.call(&oid, read).await.map_err(err)?.as_str() != Some(text) {
-            self.call(&oid, "function(){this.focus(); this.select && this.select(); if(this.isContentEditable){const s=getSelection(),r=document.createRange();r.selectNodeContents(this);s.removeAllRanges();s.addRange(r);}}").await.map_err(err)?;
-            self.key_event("Backspace", 0).await.map_err(err)?;
-            for c in text.chars() {
-                let text = c.to_string();
-                for kind in ["keyDown", "keyUp"] {
-                    let mut params = json!({"type": kind, "key": text});
-                    if kind == "keyDown" {
-                        params["text"] = json!(text);
+        let result = async {
+            for attempt in 0..2 {
+                self.call(&oid, "function(){this.focus()}").await.map_err(err)?;
+                self.dismiss_input_popup(&oid).await.map_err(err)?;
+                if self.call(&oid, "function(){return this.getRootNode().activeElement === this}").await.map_err(err)? != true {
+                    return Err(SurfaceError::Action(format!("fill focus moved away from e{r}; inspect the field before retrying")));
+                }
+                if attempt == 0 {
+                    self.call(&oid, "function(){this.select && this.select(); if(this.isContentEditable){const s=getSelection(),r=document.createRange();r.selectNodeContents(this);s.removeAllRanges();s.addRange(r)}}").await.map_err(err)?;
+                    self.key_event("Backspace", 0).await.map_err(err)?;
+                } else {
+                    // Use the browser's editing command rather than the page's
+                    // select method; insertText preserves Unicode and replaces
+                    // the selection without an intermediate empty input event.
+                    self.page.cmd("Input.dispatchKeyEvent", json!({"type":"keyDown", "key":"a", "code":"KeyA", "modifiers":2, "windowsVirtualKeyCode":65, "commands":["selectAll"]})).await.map_err(err)?;
+                    self.page.cmd("Input.dispatchKeyEvent", json!({"type":"keyUp", "key":"a", "code":"KeyA", "modifiers":2, "windowsVirtualKeyCode":65})).await.map_err(err)?;
+                }
+                self.page.cmd("Input.insertText", json!({"text":text})).await.map_err(err)?;
+                // Dismiss again because insertion itself can open suggestions.
+                self.dismiss_input_popup(&oid).await.map_err(err)?;
+                self.settler.restart_quiet_window().await.map_err(err)?;
+                if !self.wait().await.map_err(err)? {
+                    return Err(SurfaceError::Action(format!("fill page did not settle for e{r}; inspect pending page work before retrying")));
+                }
+                if self.call(&oid, read).await.map_err(err)?.as_str() == Some(text) {
+                    if submit {
+                        self.dismiss_input_popup(&oid).await.map_err(err)?;
+                        if self.call(&oid, "function(){return this.getRootNode().activeElement === this ? ('value' in this ? this.value : this.textContent) : null}").await.map_err(err)?.as_str() != Some(text) {
+                            continue;
+                        }
+                        self.key_event("Enter", 0).await.map_err(err)?;
                     }
-                    self.page
-                        .cmd("Input.dispatchKeyEvent", params)
-                        .await
-                        .map_err(err)?;
+                    return Ok(());
                 }
             }
-            if self.call(&oid, read).await.map_err(err)?.as_str() != Some(text) {
-                return Err(SurfaceError::Action(format!(
-                    "fill value did not equal requested text for e{r}"
-                )));
-            }
-        }
-        if submit {
-            self.key_event("Enter", 0).await.map_err(err)?;
+            Err(SurfaceError::Action(format!(
+                "fill value did not equal requested text for e{r} after retry; inspect the field and its input handlers"
+            )))
+        }.await;
+        // Also restore on errors. A submitted navigation may have destroyed the
+        // old document, in which case there is no surviving attribute to restore.
+        let restore = self.page.cmd("Runtime.callFunctionOn", json!({"objectId":oid,
+            "arguments":[{"value":autocomplete}],
+            "functionDeclaration":"function(old){if(old===null)this.removeAttribute('autocomplete');else this.setAttribute('autocomplete',old)}"})).await;
+        result?;
+        if !submit {
+            restore.map_err(err)?;
         }
         let effect = self.finish(mark).await?;
         if !submit
@@ -957,9 +1187,7 @@ impl Surface for ChromeSurface {
                 .as_str()
                 != Some(text)
         {
-            return Err(SurfaceError::Action(format!(
-                "fill value did not equal requested text for e{r}; read the field and retry"
-            )));
+            return Err(SurfaceError::Action(format!("fill value changed after completion for e{r}; inspect the field and its input handlers")));
         }
         Ok(effect)
     }
@@ -972,8 +1200,8 @@ impl Surface for ChromeSurface {
                 .await;
         }
         let _s = span("select");
-        let (_, _, oid) = self.actionable(r).await.map_err(err)?;
-        let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
+        let (_, _, oid) = self.actionable(r, false).await.map_err(err)?;
+        let mark = self.mark_target(&oid).await.map_err(err)?;
         let res = self
             .page
             .cmd(
@@ -1011,6 +1239,28 @@ impl Surface for ChromeSurface {
                 "Shift" => mods |= 8,
                 "Meta" | "Cmd" => mods |= 4,
                 k => key = k,
+            }
+        }
+        if key == "Enter" && mods == 0 {
+            let active = self
+                .page
+                .cmd(
+                    "Runtime.evaluate",
+                    json!({
+                        "expression":"(()=>{let e=document.activeElement;while(e?.shadowRoot?.activeElement)e=e.shadowRoot.activeElement;return e})()", "objectGroup":"webjit-write"
+                    }),
+                )
+                .await
+                .map_err(err)?;
+            if let Some(oid) = active["result"]["objectId"].as_str() {
+                let value = self.call(oid, "function(){return this.matches('input:not([type=button]):not([type=submit]):not([type=reset]),textarea') ? this.value : null}").await.map_err(err)?;
+                if !value.is_null() {
+                    self.dismiss_input_popup(oid).await.map_err(err)?;
+                    let after = self.call(oid, "function(){return this.getRootNode().activeElement === this ? this.value : null}").await.map_err(err)?;
+                    if after != value {
+                        return Err(SurfaceError::Action("field value or focus changed while dismissing suggestions; inspect the field before pressing Enter again".into()));
+                    }
+                }
             }
         }
         self.key_event(key, mods).await.map_err(err)?;

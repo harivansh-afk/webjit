@@ -1,0 +1,1 @@
+<!doctype html><title>Search</title><main><form action="result.html" method="get" onsubmit="event.preventDefault();fetch('/audit/commit',{method:'POST'}).then(()=>location.href='result.html?q='+encodeURIComponent(this.q.value))"><label>Search<input type="search" name="q"></label><button>Search</button></form></main>

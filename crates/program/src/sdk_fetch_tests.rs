@@ -583,7 +583,7 @@ async fn json_html_and_text() {
     assert_eq!(get(&s, &m, "/text").await["body"], "hello");
 }
 #[tokio::test]
-async fn binary_returns_size_and_type_without_bytes() {
+async fn binary_preserves_metadata_and_adds_decoded_text() {
     let s = server(|_| {
         let mut r = Reply::json(json!({}));
         r.headers = "Content-Type: image/png\r\n".into();
@@ -596,6 +596,8 @@ async fn binary_returns_size_and_type_without_bytes() {
         r["body"],
         json!({"binary":true,"size":3,"type":"image/png","bytes_read":3})
     );
+    assert_eq!(r["text"], "\0\u{1}\u{fffd}");
+    assert!(r["json"].is_null());
 }
 #[tokio::test]
 async fn response_cap_has_explicit_truncation() {
@@ -608,6 +610,8 @@ async fn response_cap_has_explicit_truncation() {
     let r = get(&s, &Mock::new(&s.url), "/").await;
     assert_eq!(r["truncated"], true);
     assert_eq!(r["bytes_read"], BODY_LIMIT);
+    assert_eq!(r["text"].as_str().unwrap().len(), BODY_LIMIT);
+    assert!(r["json"].is_null());
     assert_eq!(r["truncation"]["limit"], BODY_LIMIT);
     assert!(crate::sdk::complete_response(&r)
         .unwrap_err()
@@ -639,6 +643,8 @@ async fn charset_windows_1252() {
     .await;
     let r = get(&s, &Mock::new(&s.url), "/").await;
     assert_eq!(r["body"], "caf\u{e9}");
+    assert_eq!(r["text"], r["body"]);
+    assert!(r["json"].is_null());
     assert_eq!(r["encoding_errors"], false);
 }
 #[tokio::test]
@@ -666,7 +672,10 @@ async fn no_content_204_and_not_modified_304() {
     .await;
     let m = Mock::new(&s.url);
     for path in ["/204", "/304"] {
-        assert!(get(&s, &m, path).await["body"].is_null());
+        let response = get(&s, &m, path).await;
+        assert!(response["body"].is_null());
+        assert_eq!(response["text"], "");
+        assert!(response["json"].is_null());
     }
 }
 #[tokio::test]
@@ -689,7 +698,7 @@ async fn timeout_retries_get_once() {
         let n = h.fetch_add(1, Ordering::SeqCst);
         let mut r = Reply::json(json!({"ok":true}));
         if n == 0 {
-            r.delay = 80;
+            r.delay = 750;
         }
         r
     })
@@ -702,7 +711,7 @@ async fn timeout_retries_get_once() {
         Value::Null,
         false,
         vec![],
-        json!({"timeout_ms":30}),
+        json!({"timeout_ms":250}),
     )
     .await
     .unwrap();
@@ -717,7 +726,7 @@ async fn writes_never_retry_timeout_or_auth() {
         h.fetch_add(1, Ordering::SeqCst);
         let mut x = echo(r);
         x.status = 401;
-        x.delay = 80;
+        x.delay = 750;
         x
     })
     .await;
@@ -731,7 +740,7 @@ async fn writes_never_retry_timeout_or_auth() {
         Value::Null,
         true,
         vec![],
-        json!({"timeout_ms":30}),
+        json!({"timeout_ms":250}),
     )
     .await;
     assert!(r.is_err());
@@ -939,12 +948,15 @@ async fn http2_transport() {
 
 #[tokio::test]
 async fn body_timeout_retries_get_once() {
+    // Leave the successful retry scheduler headroom under default-thread builds.
+    // The first body still exceeds its deadline; exact retry/hit assertions stay.
+
     let hits = Arc::new(AtomicUsize::new(0));
     let h = hits.clone();
     let s = server(move |_| {
         let mut r = Reply::json(json!({"fresh":true}));
         if h.fetch_add(1, Ordering::SeqCst) == 0 {
-            r.body_delay = 80;
+            r.body_delay = 750;
         }
         r
     })
@@ -957,7 +969,7 @@ async fn body_timeout_retries_get_once() {
         Value::Null,
         false,
         vec![],
-        json!({"timeout_ms":30}),
+        json!({"timeout_ms":250}),
     )
     .await
     .unwrap();
@@ -1179,4 +1191,297 @@ async fn referer_https_to_http_is_never_downgraded() {
     let request = result["body"]["request"].as_str().unwrap();
     assert!(!request.contains("referer:"), "{request}");
     assert!(!request.contains("token=secret"), "{request}");
+}
+
+#[tokio::test]
+async fn http_replay_uses_profile_cookies_and_grounds_fresh_json_without_a_page() {
+    use crate::{
+        http_replay::{plan, HttpSurface},
+        Executor, Status,
+    };
+    let hits = Arc::new(AtomicUsize::new(0));
+    let requests = hits.clone();
+    let s = server(move |raw| {
+        assert!(raw.contains("session=fixture"), "{raw}");
+        assert!(raw.starts_with("GET /latest.json?order=created "), "{raw}");
+        requests.fetch_add(1, Ordering::SeqCst);
+        Reply::json(json!({"topics":[{"id":7,"title":"Fresh topic"}]}))
+    })
+    .await;
+    let session = Mock::new("http://unrelated.test");
+    *session.cookies.lock().unwrap() =
+        json!([{"name":"session","value":"fixture","domain":"127.0.0.1","httpOnly":true}]);
+    let surface = Arc::new(HttpSurface {
+        session,
+        url: s.url.clone(),
+    });
+    let source = format!("navigate('{}')\ndata = fetch('/latest.json?order=created')\ndone([x['title'] for x in data['body']['topics']])", s.url);
+    let browser = Arc::new(Mock::new(&s.url));
+    *browser.cookies.lock().unwrap() =
+        json!([{"name":"session","value":"fixture","domain":"127.0.0.1","httpOnly":true}]);
+    let mut cold = Executor::new(browser.clone())
+        .with_sdk(None)
+        .with_task("titles of newest topics");
+    let original = cold.run_python(&source).await;
+    assert_eq!(original.status, Status::Done, "{}", original.reason);
+    assert!(cold.proof_summary().is_some());
+    assert_eq!(cold.fetch_records.len(), 1);
+    assert!(browser
+        .calls
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|(m, _)| m == "Page.navigate"));
+    let plan = plan(&source).unwrap();
+    let mut exec = Executor::new(surface.clone())
+        .with_sdk(None)
+        .with_task("titles of newest topics");
+    let result = exec.run_python(&plan.source).await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    assert_eq!(result.answer, "[\"Fresh topic\"]");
+    assert!(exec.proof_summary().is_some());
+    assert_eq!(result.answer, original.answer);
+    assert_eq!(hits.load(Ordering::SeqCst), 2);
+    assert!(!surface
+        .session
+        .calls
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|(m, _)| m == "Runtime.evaluate" || m == "Page.navigate"));
+    assert_eq!(surface.session.cookie_reads.load(Ordering::SeqCst), 1);
+    let result = exec
+        .run_python("data = fetch('/latest.json?order=created')\ndone(['Fabricated result'])")
+        .await;
+    assert_eq!(result.status, Status::Done);
+    assert!(exec.proof_summary().is_none());
+}
+
+#[tokio::test]
+async fn fetch_only_transcript_on_blank_page_is_grounded_recorded_and_replayable() {
+    use crate::{
+        http_replay::{plan, HttpSurface},
+        Executor, Status,
+    };
+    let s = server(|raw| {
+        assert!(raw.starts_with("GET /latest.json?order=created&ascending=false "), "{raw}");
+        Reply::json(json!({"users":[{"id":100,"username":"alice"}],"topic_list":{"topics":[
+            {"title":"Older topic","id":7,"created_at":"2026-11-07T12:04:26.123Z","posts_count":2,"slug":"older-topic"},
+            {"title":"Newest topic","id":8,"created_at":"2026-11-07T12:28:09.123Z","posts_count":1,"slug":"newest-topic"},
+            {"title":"Pinned topic","id":9,"created_at":"2026-11-07T12:58:17.123Z","posts_count":1,"slug":"pinned-topic","pinned":true}
+        ]}}))
+    }).await;
+    let source = include_str!("../tests/fixtures/fetch_topics.py")
+        .replace("https://meta.discourse.org", &s.url);
+    let browser = Arc::new(HttpSurface {
+        session: Mock::new("about:blank"),
+        url: s.url.clone(),
+    });
+    let mut cold = Executor::new(browser.clone())
+        .with_sdk(None)
+        .with_task("newest topics and zero replies");
+    let original = cold.run_python(&source).await;
+    assert_eq!(original.status, Status::Done, "{}", original.reason);
+    assert!(cold.unverified.is_empty(), "{:?}", cold.unverified);
+    assert!(cold.proof_summary().is_some());
+    assert_eq!(cold.fetch_records.len(), 1);
+    assert_eq!(cold.fetch_records[0]["program_fetch"], true);
+    assert!(crate::write_kinds(&source, &cold.action_outcomes).is_empty());
+    let answer: Value = serde_json::from_str(&original.answer).unwrap();
+    assert_eq!(answer[0]["id"], 8);
+    assert_eq!(answer[0]["replies"], 0);
+    assert_eq!(answer.as_array().unwrap().len(), 2);
+    let plan = plan(&source).unwrap();
+    let mut replay = Executor::new(Arc::new(HttpSurface {
+        session: Mock::new("about:blank"),
+        url: plan.url,
+    }))
+    .with_sdk(None)
+    .with_task("newest topics and zero replies");
+    let result = replay.run_python(&plan.source).await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    assert_eq!(result.answer, original.answer);
+    assert!(replay.proof_summary().is_some());
+    assert!(!browser
+        .session
+        .calls
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|(m, _)| m == "Page.navigate"));
+    // Reading one genuine field never grounds an invented field in the same dict.
+    let invented = source.replace("'title':t['title']", "'title':'Fabricated topic'");
+    let result = replay.run_python(&invented).await;
+    assert_eq!(result.status, Status::Done);
+    assert!(replay.proof_summary().is_none());
+}
+
+// Browser-side test double: navigation/settle are observed, HTTP is a real local socket.
+#[async_trait::async_trait]
+impl webjit_core::Surface for Mock {
+    async fn tree(&self) -> Result<webjit_core::Tree, webjit_core::SurfaceError> {
+        Ok(webjit_core::Tree {
+            url: self.url.clone(),
+            ..Default::default()
+        })
+    }
+    async fn brief(&self, _: usize) -> Result<String, webjit_core::SurfaceError> {
+        Ok(format!("url {}", self.url))
+    }
+    async fn url(&self) -> Result<String, webjit_core::SurfaceError> {
+        Ok(self.url.clone())
+    }
+    async fn navigate(&self, url: &str) -> Result<(), webjit_core::SurfaceError> {
+        self.calls
+            .lock()
+            .unwrap()
+            .push(("Page.navigate".into(), json!({"url":url})));
+        Ok(())
+    }
+    async fn settle(&self) -> Result<bool, webjit_core::SurfaceError> {
+        Ok(true)
+    }
+    async fn click(
+        &self,
+        _: webjit_core::Ref,
+    ) -> Result<webjit_core::Effect, webjit_core::SurfaceError> {
+        panic!("unexpected click")
+    }
+    async fn fill(
+        &self,
+        _: webjit_core::Ref,
+        _: &str,
+        _: bool,
+    ) -> Result<webjit_core::Effect, webjit_core::SurfaceError> {
+        panic!("unexpected fill")
+    }
+    async fn select(
+        &self,
+        _: webjit_core::Ref,
+        _: &str,
+    ) -> Result<webjit_core::Effect, webjit_core::SurfaceError> {
+        panic!("unexpected select")
+    }
+    async fn key(&self, _: &str) -> Result<webjit_core::Effect, webjit_core::SurfaceError> {
+        panic!("unexpected key")
+    }
+    async fn scroll(&self, _: i64) -> Result<(), webjit_core::SurfaceError> {
+        panic!("unexpected scroll")
+    }
+    async fn fetch(
+        &self,
+        url: &str,
+        method: &str,
+        body: Value,
+        headers: Value,
+        allow: bool,
+    ) -> Result<Value, webjit_core::SurfaceError> {
+        execute(self, url, method, body, headers, allow, vec![], json!({}))
+            .await
+            .map_err(webjit_core::SurfaceError::Action)
+    }
+}
+
+#[tokio::test]
+async fn fetch_shape_json_loads_regression() {
+    use crate::{Executor, Status};
+    let s = server(|raw| {
+        assert!(raw.starts_with("GET /latest.json?order=created "), "{raw}");
+        Reply::json(json!({"topics":[{"title":"Fresh topic"}]}))
+    })
+    .await;
+    // The production program verbatim, with only its origin redirected to the local fixture.
+    let source = "r = fetch('https://meta.discourse.org/latest.json?order=created')\ndata = json.loads(r['body'])\ndone(data['topics'][0]['title'])"
+        .replace("https://meta.discourse.org", &s.url);
+    let mut exec = Executor::new(Arc::new(Mock::new(&s.url))).with_sdk(None);
+    let result = exec.run_python(&source).await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    assert_eq!(result.answer, "Fresh topic");
+}
+
+#[tokio::test]
+async fn fetch_shape_text_json_and_headers() {
+    use crate::{Executor, Status};
+    let s = server(|raw| {
+        let mut reply = Reply::json(json!({}));
+        reply.body = if raw.starts_with("GET /text ") {
+            reply.headers = "Content-Type: text/plain\r\n".into();
+            b"  plain text\n".to_vec()
+        } else if raw.starts_with("GET /array ") {
+            b" [1, 2] ".to_vec()
+        } else if raw.starts_with("GET /string ") {
+            b" \"hello\" ".to_vec()
+        } else {
+            b" { \"topics\": [ { \"title\": \"Fresh topic\" } ] }\n".to_vec()
+        };
+        reply
+    })
+    .await;
+    let mut exec = Executor::new(Arc::new(Mock::new(&s.url))).with_sdk(None);
+    let result = exec
+        .run_python(
+            r#"
+r = fetch('/object')
+assert r['text'] == ' { "topics": [ { "title": "Fresh topic" } ] }\n'
+assert r['json'] == r['body']
+assert json.loads(r['text']) == r['body']
+assert r['headers']['content-type'] == 'application/json'
+a = fetch('/array')
+assert a['body'] == a['json'] == [1, 2]
+assert a['text'] == ' [1, 2] '
+assert json.loads(a['body']) is a['body']
+t = fetch('/text')
+assert t['body'] == t['text'] == '  plain text\n'
+assert t['json'] is None
+s = fetch('/string')
+assert s['body'] == s['json'] == 'hello'
+assert s['text'] == ' "hello" '
+done(r['body']['topics'][0]['title'])
+"#,
+        )
+        .await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+}
+
+#[tokio::test]
+async fn fetch_shape_json_loads_imports_bytes_and_errors() {
+    use crate::{Executor, Status};
+    let s = server(|_| Reply::json(json!({"title":"Fresh topic"}))).await;
+    let mut exec = Executor::new(Arc::new(Mock::new(&s.url))).with_sdk(None);
+    let result = exec
+        .run_python(
+            r#"
+import json
+import json as j, math
+from json import loads as parse, dumps
+from json import *
+if True:
+    from json import (
+        loads as nested,
+        JSONDecodeError,
+    )
+r = fetch('/object')
+for load in [json.loads, j.loads, parse, nested, loads]:
+    assert load(r['body']) is r['body']
+    rows = [1, {'x': 2}]
+    assert load(rows) is rows
+    assert load(b'{"x":2}') == {'x': 2}
+    assert load(s='{"x":2}') == {'x': 2}
+    assert load(dumps(rows)) == rows
+    try:
+        load('{bad json')
+        assert False
+    except JSONDecodeError:
+        pass
+    try:
+        load(42)
+        assert False
+    except TypeError:
+        pass
+assert math.sqrt(4) == 2
+done(r['body']['title'])
+"#,
+        )
+        .await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
 }

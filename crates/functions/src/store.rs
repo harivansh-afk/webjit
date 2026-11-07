@@ -218,7 +218,7 @@ impl Store {
     /// Persist the transport that actually passed its live contract.
     pub fn remember_tier(&self, scope: &Scope, id: &str, tier: &str) -> Result<()> {
         ensure!(
-            matches!(tier, "process" | "page" | "program"),
+            matches!(tier, "process" | "page" | "program" | "http"),
             "invalid function tier; reload the catalog"
         );
         self.update(
@@ -483,7 +483,10 @@ fn legacy(raw: &Value) -> Result<Function> {
         && (writes.is_empty()
             || (!post.is_empty()
                 && post.iter().all(|effect: &Value| {
-                    effect["identity"].is_string() && !effect["effect"].is_null()
+                    (effect["identity"].is_string()
+                        || effect["identity"].is_object()
+                        || effect["identity"].is_array())
+                        && !effect["effect"].is_null()
                 })));
     let created = raw["created"]
         .as_str()

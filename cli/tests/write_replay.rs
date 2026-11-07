@@ -79,7 +79,7 @@ fn local_form_function_requires_task_and_checks_live_effect() {
             let body = if post {
                 "<!doctype html><title>Saved</title><main>Submitted</main>"
             } else if changed_form.load(Ordering::SeqCst) {
-                "<!doctype html><title>Form</title><main><p>Revised form</p><form method=post action=/submitted><label>Message<input name=message></label><button>Submit</button></form></main>"
+                "<!doctype html><title>Form</title><main><p>Revised form</p><form method=post action=/different-destination><label>Message<input name=message></label><button>Submit</button></form></main>"
             } else {
                 "<!doctype html><title>Form</title><main><form method=post action=/submitted><label>Message<input name=message></label><button>Submit</button></form></main>"
             };

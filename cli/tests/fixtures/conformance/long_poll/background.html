@@ -1,0 +1,16 @@
+<!doctype html>
+<title>Background transports</title>
+<main><p>BACKGROUND-READY</p></main>
+<script>
+fetch('never');
+fetch('stream');
+const poll = new XMLHttpRequest();
+poll.open('GET', 'stream');
+poll.send();
+new EventSource('events');
+new WebSocket(location.origin.replace('http:', 'ws:') + '/long_poll/never');
+setInterval(() => {
+  fetch('tick.json');
+  setTimeout(() => {}, 0); // Telemetry callbacks do not mutate the DOM.
+}, 40);
+</script>

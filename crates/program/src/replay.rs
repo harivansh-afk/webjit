@@ -106,6 +106,12 @@ pub fn denied(text: &str) -> bool {
     })
 }
 
+/// `order` is a sorting query key, while /orders and action=order remain unsafe.
+pub fn denied_query(key: &str, value: &str) -> bool {
+    (key != "order" && denied(key))
+        || matches!(key, "action" | "operation" | "op" | "method" | "order") && denied(value)
+}
+
 pub fn gql_safe(body: &Value) -> bool {
     let Ok(doc) = parse_query::<String>(string(&body["query"])) else {
         return false;

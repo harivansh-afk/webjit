@@ -78,7 +78,7 @@ pub async fn observe(
     };
     Ok(PageBrief {
         text: format!(
-            "url: {}\ntitle: {}\n{hint}\n{fallback}{structure}",
+            "url: {}\ntitle: {}\n{hint}\n{fallback}{structure}\nfetch(url, method='GET', headers=None, body=None) -> {{status, headers, body (parsed JSON or str), text, json}}",
             tree.url, tree.title
         ),
         url: tree.url,

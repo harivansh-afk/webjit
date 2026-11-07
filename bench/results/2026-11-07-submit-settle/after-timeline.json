@@ -1,0 +1,1727 @@
+{
+  "build": "Fixed loader-scoped settle",
+  "events": [
+    {
+      "at_s": 0.0077,
+      "event": "Runtime.executionContextCreated",
+      "params": {
+        "context": {
+          "id": 2,
+          "origin": "://",
+          "name": "",
+          "uniqueId": "-1362914111940059010.3986441746941058983",
+          "auxData": {
+            "isDefault": true,
+            "type": "default",
+            "frameId": "82F55DB13F03914C8D4081040167C59E"
+          }
+        }
+      }
+    },
+    {
+      "at_s": 0.0777,
+      "event": "Page.frameStartedNavigating",
+      "params": {
+        "frameId": "82F55DB13F03914C8D4081040167C59E",
+        "url": "https://www.wikipedia.org/",
+        "loaderId": "8E33C9AD9B8EE101FC431A3DF6329ACC",
+        "navigationType": "differentDocument"
+      }
+    },
+    {
+      "at_s": 0.0786,
+      "event": "Network.requestWillBeSent",
+      "requestId": "8E33C9AD9B8EE101FC431A3DF6329ACC",
+      "type": "Document",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "8E33C9AD9B8EE101FC431A3DF6329ACC",
+      "url": "https://www.wikipedia.org/"
+    },
+    {
+      "at_s": 0.1494,
+      "event": "Runtime.executionContextsCleared",
+      "params": {}
+    },
+    {
+      "at_s": 0.1524,
+      "event": "Runtime.executionContextsCleared",
+      "params": {}
+    },
+    {
+      "at_s": 0.1587,
+      "event": "Page.frameNavigated",
+      "params": {
+        "frame": {
+          "id": "82F55DB13F03914C8D4081040167C59E",
+          "loaderId": "8E33C9AD9B8EE101FC431A3DF6329ACC",
+          "url": "https://www.wikipedia.org/",
+          "domainAndRegistry": "wikipedia.org",
+          "securityOrigin": "https://www.wikipedia.org",
+          "securityOriginDetails": {
+            "isLocalhost": false
+          },
+          "mimeType": "text/html",
+          "adFrameStatus": {
+            "adFrameType": "none"
+          },
+          "secureContextType": "Secure",
+          "crossOriginIsolatedContextType": "NotIsolated",
+          "gatedAPIFeatures": []
+        },
+        "type": "Navigation"
+      }
+    },
+    {
+      "at_s": 0.1637,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.2",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "8E33C9AD9B8EE101FC431A3DF6329ACC",
+      "url": "https://www.wikipedia.org/portal/wikipedia.org/assets/img/Wikipedia-logo-v2.png"
+    },
+    {
+      "at_s": 0.1637,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.3",
+      "type": "Script",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "8E33C9AD9B8EE101FC431A3DF6329ACC",
+      "url": "https://www.wikipedia.org/portal/wikipedia.org/assets/js/index-8dfbdb3a7a.js"
+    },
+    {
+      "at_s": 0.1637,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.4",
+      "type": "Script",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "8E33C9AD9B8EE101FC431A3DF6329ACC",
+      "url": "https://www.wikipedia.org/portal/wikipedia.org/assets/js/gt-ie9-507b16b6be.js"
+    },
+    {
+      "at_s": 0.1637,
+      "event": "Runtime.executionContextCreated",
+      "params": {
+        "context": {
+          "id": 3,
+          "origin": "https://www.wikipedia.org",
+          "name": "",
+          "uniqueId": "8313632119303141028.2363685750463704778",
+          "auxData": {
+            "isDefault": true,
+            "type": "default",
+            "frameId": "82F55DB13F03914C8D4081040167C59E"
+          }
+        }
+      }
+    },
+    {
+      "at_s": 0.1747,
+      "event": "Network.loadingFinished",
+      "requestId": "8E33C9AD9B8EE101FC431A3DF6329ACC"
+    },
+    {
+      "at_s": 0.194,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.2"
+    },
+    {
+      "at_s": 0.3383,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.14",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "8E33C9AD9B8EE101FC431A3DF6329ACC",
+      "url": "https://www.wikipedia.org/portal/wikipedia.org/assets/img/sprite-e49fbf32.svg"
+    },
+    {
+      "at_s": 0.3434,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.14"
+    },
+    {
+      "at_s": 0.3499,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.3"
+    },
+    {
+      "at_s": 0.3797,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.4"
+    },
+    {
+      "at_s": 0.4066,
+      "event": "Page.domContentEventFired",
+      "params": {
+        "timestamp": 1618110.299487
+      }
+    },
+    {
+      "at_s": 0.4066,
+      "event": "Page.frameStoppedLoading",
+      "params": {
+        "frameId": "82F55DB13F03914C8D4081040167C59E"
+      }
+    },
+    {
+      "at_s": 0.4319,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.16",
+      "type": "Other",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "8E33C9AD9B8EE101FC431A3DF6329ACC",
+      "url": "https://www.wikipedia.org/static/favicon/wikipedia.ico"
+    },
+    {
+      "at_s": 0.4498,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.16"
+    },
+    {
+      "at_s": 1.6899,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.17",
+      "type": "Script",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "8E33C9AD9B8EE101FC431A3DF6329ACC",
+      "url": "https://en.wikipedia.org/w/api.php?action=query&format=json&generator=prefixsearch&prop=pageprops%7Cpageimages%7Cdescription&redirects=&ppprop=displaytitle&piprop=thumbnail&pithumbsize=60&pilimit=6&gpssearch=Aardvark&gpsnamespace=0&gpslimit=6&callback=callbackStack.queue%5B0%5D"
+    },
+    {
+      "at_s": 1.8057,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.17"
+    },
+    {
+      "at_s": 1.8291,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.18",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "8E33C9AD9B8EE101FC431A3DF6329ACC",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Orycteropus_afer_175359469.jpg/60px-Orycteropus_afer_175359469.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+    },
+    {
+      "at_s": 1.8291,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.19",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "8E33C9AD9B8EE101FC431A3DF6329ACC",
+      "url": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cpath fill='%23eee' d='M0 0h56v56H0z'/%3E%3Cpath fill='%23999' d='M36.4 13.5H17.8v24.9c0 1.4.9 2.3 2.3 2.3h18.7v-25c.1-1.4-1-2.2-2.4-2.2zM30.2 17h5.1v6.4h-5.1V17zm-8.8 0h6v1.8h-6V17zm0 4.6h6v1.8h-6v-1.8zm0 15.5v-1.8h13.8v1.8H21.4zm13.8-4.5H21.4v-1.8h13.8v1.8zm0-4.7H21.4v-1.8h13.8v1.8z'/%3E%3C/svg%3E"
+    },
+    {
+      "at_s": 1.8291,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.19"
+    },
+    {
+      "at_s": 1.8291,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.20",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "8E33C9AD9B8EE101FC431A3DF6329ACC",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Aardvark_Jazz_Orchestra_photo.jpg/60px-Aardvark_Jazz_Orchestra_photo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+    },
+    {
+      "at_s": 1.8291,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.21",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "8E33C9AD9B8EE101FC431A3DF6329ACC",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Aardvark_demining_vehicle.JPEG/60px-Aardvark_demining_vehicle.JPEG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+    },
+    {
+      "at_s": 1.8366,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.20"
+    },
+    {
+      "at_s": 1.8552,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.21"
+    },
+    {
+      "at_s": 1.8552,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.18"
+    },
+    {
+      "at_s": 1.9979,
+      "event": "Page.frameStartedNavigating",
+      "params": {
+        "frameId": "82F55DB13F03914C8D4081040167C59E",
+        "url": "https://www.wikipedia.org/search-redirect.php?family=wikipedia&search=Aardvark&language=en&go=Go",
+        "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+        "navigationType": "differentDocument"
+      }
+    },
+    {
+      "at_s": 1.9979,
+      "event": "Network.requestWillBeSent",
+      "requestId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "type": "Document",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://www.wikipedia.org/search-redirect.php?family=wikipedia&search=Aardvark&language=en&go=Go"
+    },
+    {
+      "at_s": 2.0241,
+      "event": "Network.requestWillBeSent",
+      "requestId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "type": "Document",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/wiki/Special:Search?search=Aardvark&go=Go"
+    },
+    {
+      "at_s": 2.0887,
+      "event": "Network.requestWillBeSent",
+      "requestId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "type": "Document",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/wiki/Aardvark"
+    },
+    {
+      "at_s": 2.1157,
+      "event": "Runtime.executionContextsCleared",
+      "params": {}
+    },
+    {
+      "at_s": 2.1217,
+      "event": "Runtime.executionContextsCleared",
+      "params": {}
+    },
+    {
+      "at_s": 2.1217,
+      "event": "Page.frameNavigated",
+      "params": {
+        "frame": {
+          "id": "82F55DB13F03914C8D4081040167C59E",
+          "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+          "url": "https://en.wikipedia.org/wiki/Aardvark",
+          "domainAndRegistry": "wikipedia.org",
+          "securityOrigin": "https://en.wikipedia.org",
+          "securityOriginDetails": {
+            "isLocalhost": false
+          },
+          "mimeType": "text/html",
+          "adFrameStatus": {
+            "adFrameType": "none"
+          },
+          "secureContextType": "Secure",
+          "crossOriginIsolatedContextType": "NotIsolated",
+          "gatedAPIFeatures": []
+        },
+        "type": "Navigation"
+      }
+    },
+    {
+      "at_s": 2.1359,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.23",
+      "type": "Stylesheet",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?lang=en&modules=ext.cite.parsoid.styles%7Cext.cite.styles%7Cext.phonos.icons%2Cstyles%7Cext.readingLists.bookmark.icons%2Cstyles%7Cext.uls.interlanguage%7Cext.visualEditor.desktopArticleTarget.noscript%7Cext.wikimediaBadges%7Cext.wikimediaBadges.ulsV2%7Cext.wikimediamessages.styles%7Cjquery.makeCollapsible.styles%7Cmediawiki.page.gallery.styles%7Cskins.vector.icons%2Cstyles%7Cskins.vector.search.codex.styles%7Cwikibase.client.init&only=styles&skin=vector-2022"
+    },
+    {
+      "at_s": 2.1359,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.24",
+      "type": "Script",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?lang=en&modules=startup&only=scripts&raw=1&skin=vector-2022"
+    },
+    {
+      "at_s": 2.1359,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.25",
+      "type": "Stylesheet",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?lang=en&modules=site.styles&only=styles&skin=vector-2022"
+    },
+    {
+      "at_s": 2.1359,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.26",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/static/images/icons/enwiki-25.svg"
+    },
+    {
+      "at_s": 2.1359,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.27",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/static/images/mobile/copyright/wikipedia-wordmark-en-25.svg"
+    },
+    {
+      "at_s": 2.1359,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.28",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/static/images/mobile/copyright/wikipedia-tagline-en-25.svg"
+    },
+    {
+      "at_s": 2.136,
+      "event": "Runtime.executionContextCreated",
+      "params": {
+        "context": {
+          "id": 4,
+          "origin": "https://en.wikipedia.org",
+          "name": "",
+          "uniqueId": "8760246781543153247.-6308167492977557850",
+          "auxData": {
+            "isDefault": true,
+            "type": "default",
+            "frameId": "82F55DB13F03914C8D4081040167C59E"
+          }
+        }
+      }
+    },
+    {
+      "at_s": 2.1645,
+      "event": "Network.loadingFinished",
+      "requestId": "2259E03C0DFAE394E82EDA6483DC311B"
+    },
+    {
+      "at_s": 2.1646,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.25"
+    },
+    {
+      "at_s": 2.1739,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.27"
+    },
+    {
+      "at_s": 2.1837,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.23"
+    },
+    {
+      "at_s": 2.1868,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.24"
+    },
+    {
+      "at_s": 2.2081,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.26"
+    },
+    {
+      "at_s": 2.2153,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.28"
+    },
+    {
+      "at_s": 2.233,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.46",
+      "type": "Script",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?lang=en&modules=ext.gadget.ReferenceTooltips%2Cswitcher&skin=vector-2022&version=wc99c"
+    },
+    {
+      "at_s": 2.2331,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.47",
+      "type": "Script",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?lang=en&modules=ext.visualEditor.core.utils.parsing%7Cext.visualEditor.desktopArticleTarget.init%7Cext.visualEditor.progressBarWidget%2CsupportCheck%2CtargetLoader%2CtempWikitextEditorWidget%2Ctrack%2Cve&skin=vector-2022&version=yhsog"
+    },
+    {
+      "at_s": 2.2331,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.48",
+      "type": "Script",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?lang=en&modules=ext.centralNotice.bannerHistoryLogger%2CbannerSequence%2CchoiceData%2Cdisplay%2CgeoIP%2CimpressionDiet%2CkvStore%2ClargeBannerLimit%2ClegacySupport%2CstartUp%7Cext.centralauth.ForeignApi%2Ccentralautologin%7Cext.checkUser.clientHints%7Cext.cite.ux-enhancements%7Cext.cx.eventlogging.campaigns%7Cext.cx.model%7Cext.cx.uls.quick.actions%7Cext.echo.centralauth%7Cext.eventLogging%2CnavigationTiming%2Cpopups%2CreaderExperiments%2FpreferredSources%2CtestKitchen%2CwikimediaEvents%7Cext.eventLogging.metricsPlatform%7Cext.phonos.init%7Cext.readingLists.bookmark.anonymous%7Cext.scribunto.logs%7Cext.uls.interface%2Cpreferences%2Cwebfonts%7Cext.uls.rewrite.entrypoints%7Cext.urlShortener.toolbar%7Cext.wikimediaCustomizations.donor%2CdonorAccountCreation%7Cext.wikimediaEvents.testKitchen%7Cjquery%2Coojs%2Csite%7Cjquery.client%2CmakeCollapsible%2CtextSelection%7Cmediawiki.ForeignApi%2CString%2CTitle%2Capi%2Cbase%2Ccldr%2Ccookie%2Cexperiments%2CjqueryMsg%2Clanguage%2Crouter%2Cstorage%2Ctoc%2Cuser%2Cutil%2CvisibleTimeout%7Cmediawiki.ForeignApi.core%7Cmediawiki.editfont.styles%7Cmediawiki.libs.pluralruleparser%7Cmediawiki.page.media%2Cready%7Cmediawiki.page.watch.ajax%7Cmmv.bootstrap%7Cmw.cx.SiteMapper%7Cskins.vector.clientPreferences%2Cjs%7Cskins.vector.icons.js%7Cwikibase.client.vector-2022%7Cwikibase.databox.fromWikidata&skin=vector-2022&version=8vy69"
+    },
+    {
+      "at_s": 2.3327,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.49",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?modules=skins.vector.icons&image=menu&format=original&lang=en&skin=vector-2022&version=16vtd"
+    },
+    {
+      "at_s": 2.3327,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.50",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"%23000\"><path d=\"M8 1a7 7 0 015.605 11.191l5.102 5.102-1.414 1.414-5.102-5.102A7 7 0 118 1m0 2a5 5 0 100 10A5 5 0 008 3\"/></svg>"
+    },
+    {
+      "at_s": 2.3327,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.50"
+    },
+    {
+      "at_s": 2.3328,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.51",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+    },
+    {
+      "at_s": 2.3328,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.51"
+    },
+    {
+      "at_s": 2.3328,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.52",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"%23000\"><path d=\"m16.7 8-6 6H9.3l-6-6 1.4-1.4 5.3 5.3 5.3-5.3z\"/></svg>"
+    },
+    {
+      "at_s": 2.3335,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.52"
+    },
+    {
+      "at_s": 2.3335,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.53",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?modules=skins.vector.icons&image=language&variant=progressive&format=original&lang=en&skin=vector-2022&version=16vtd"
+    },
+    {
+      "at_s": 2.3335,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.54",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/skins/Vector/resources/skins.vector.styles/images/arrow-down-progressive.svg?5cd6d"
+    },
+    {
+      "at_s": 2.3335,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.55",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?modules=ext.readingLists.bookmark.icons&image=bookmarkOutline&format=original&lang=en&skin=vector-2022&version=lyjsg"
+    },
+    {
+      "at_s": 2.3335,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.56",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?modules=skins.vector.icons&image=verticalEllipsis&format=original&lang=en&skin=vector-2022&version=16vtd"
+    },
+    {
+      "at_s": 2.3336,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.57",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?modules=ext.phonos.icons&image=volumeUp&format=original&lang=en&skin=vector-2022&version=1ddtf"
+    },
+    {
+      "at_s": 2.3346,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.35",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/94/Symbol_support_vote.svg/20px-Symbol_support_vote.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+    },
+    {
+      "at_s": 2.3346,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.36",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Orycteropus_afer_175359469.jpg/250px-Orycteropus_afer_175359469.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+    },
+    {
+      "at_s": 2.3347,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.37",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Aardvark_%28Orycteropus_afer%29.jpg/250px-Aardvark_%28Orycteropus_afer%29.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+    },
+    {
+      "at_s": 2.3347,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.38",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Status_iucn3.1_LC_WCAG.svg/250px-Status_iucn3.1_LC_WCAG.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+    },
+    {
+      "at_s": 2.3347,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.39",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/OOjs_UI_icon_edit-ltr.svg/20px-OOjs_UI_icon_edit-ltr.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+    },
+    {
+      "at_s": 2.335,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.40",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Aardvark_area.png/250px-Aardvark_area.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+    },
+    {
+      "at_s": 2.3457,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.49"
+    },
+    {
+      "at_s": 2.3457,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.53"
+    },
+    {
+      "at_s": 2.3588,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.54"
+    },
+    {
+      "at_s": 2.3588,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.55"
+    },
+    {
+      "at_s": 2.3588,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.56"
+    },
+    {
+      "at_s": 2.3627,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.57"
+    },
+    {
+      "at_s": 2.3658,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.35"
+    },
+    {
+      "at_s": 2.3662,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.36"
+    },
+    {
+      "at_s": 2.3708,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.37"
+    },
+    {
+      "at_s": 2.3708,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.38"
+    },
+    {
+      "at_s": 2.3708,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.39"
+    },
+    {
+      "at_s": 2.3747,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.40"
+    },
+    {
+      "at_s": 2.3873,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.46"
+    },
+    {
+      "at_s": 2.392,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.47"
+    },
+    {
+      "at_s": 2.3921,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.48"
+    },
+    {
+      "at_s": 2.4549,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.69",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/resources/src/mediawiki.skinning/images/magnify-clip-ltr.svg?8330e"
+    },
+    {
+      "at_s": 2.455,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.70",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/skins/Vector/resources/skins.vector.styles/images/link-external-small-ltr-progressive.svg?fb64d"
+    },
+    {
+      "at_s": 2.455,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.71",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Lock-green.svg"
+    },
+    {
+      "at_s": 2.455,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.72",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Lock-red-alt-2.svg"
+    },
+    {
+      "at_s": 2.4597,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.69"
+    },
+    {
+      "at_s": 2.4598,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.70"
+    },
+    {
+      "at_s": 2.4671,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.71"
+    },
+    {
+      "at_s": 2.4747,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.72"
+    },
+    {
+      "at_s": 2.5078,
+      "event": "Page.domContentEventFired",
+      "params": {
+        "timestamp": 1618112.383406
+      }
+    },
+    {
+      "at_s": 2.5078,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.79",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Icon_pdf_file.png"
+    },
+    {
+      "at_s": 2.5078,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.80",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Wikisource-logo.svg"
+    },
+    {
+      "at_s": 2.5227,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.80"
+    },
+    {
+      "at_s": 2.5228,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.79"
+    },
+    {
+      "at_s": 3.1172,
+      "event": "Page.frameStoppedLoading",
+      "params": {
+        "frameId": "82F55DB13F03914C8D4081040167C59E"
+      }
+    },
+    {
+      "at_s": 3.23,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.81",
+      "type": "Script",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?lang=en&modules=ext.cite.referencePreviews%7Cext.math.popup%7Cext.popups.main&skin=vector-2022&version=1nzen"
+    },
+    {
+      "at_s": 3.23,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.82",
+      "type": "Script",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?lang=en&modules=mw.config.values.wbCurrentSiteDetails%2CwbRepo%7Coojs-ui.styles.icons-editing-core&skin=vector-2022&version=1v2m8"
+    },
+    {
+      "at_s": 3.2738,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.83",
+      "type": "Script",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?lang=en&modules=mediawiki.pulsatingdot&skin=vector-2022&version=m55y3"
+    },
+    {
+      "at_s": 3.2738,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.84",
+      "type": "Script",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/wiki/Special:CentralAutoLogin/start?useformat=desktop&type=script&usesul3=1"
+    },
+    {
+      "at_s": 3.2738,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.85",
+      "type": "Ping",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/ins-502b/v2/events?hasty=true"
+    },
+    {
+      "at_s": 3.2845,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.81"
+    },
+    {
+      "at_s": 3.2854,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.82"
+    },
+    {
+      "at_s": 3.2915,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.83"
+    },
+    {
+      "at_s": 3.3417,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.84",
+      "type": "Script",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://auth.wikimedia.org/metawiki/wiki/Special:CentralAutoLogin/checkLoggedIn?useformat=desktop&wikiid=enwiki&usesul3=1&type=script"
+    },
+    {
+      "at_s": 3.3476,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.85"
+    },
+    {
+      "at_s": 3.3755,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.86",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?modules=skins.vector.icons&image=search&format=original&lang=en&skin=vector-2022&version=16vtd"
+    },
+    {
+      "at_s": 3.3756,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.87",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?modules=skins.vector.icons.js&image=speechBubbles&format=original&lang=en&skin=vector-2022&version=j6s6k"
+    },
+    {
+      "at_s": 3.3756,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.88",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?modules=skins.vector.icons.js&image=article&format=original&lang=en&skin=vector-2022&version=j6s6k"
+    },
+    {
+      "at_s": 3.3756,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.89",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?modules=skins.vector.icons.js&image=history&format=original&lang=en&skin=vector-2022&version=j6s6k"
+    },
+    {
+      "at_s": 3.3756,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.90",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?modules=skins.vector.icons&image=star&format=original&lang=en&skin=vector-2022&version=16vtd"
+    },
+    {
+      "at_s": 3.3756,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.91",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?modules=skins.vector.icons.js&image=wikiText&format=original&lang=en&skin=vector-2022&version=j6s6k"
+    },
+    {
+      "at_s": 3.3756,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.92",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?modules=skins.vector.icons.js&image=edit&format=original&lang=en&skin=vector-2022&version=j6s6k"
+    },
+    {
+      "at_s": 3.3756,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.93",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?modules=skins.vector.icons.js&image=editLock&format=original&lang=en&skin=vector-2022&version=j6s6k"
+    },
+    {
+      "at_s": 3.3756,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.94",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?modules=skins.vector.icons&image=language&format=original&lang=en&skin=vector-2022&version=16vtd"
+    },
+    {
+      "at_s": 3.3756,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.95",
+      "type": "Image",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/w/load.php?modules=skins.vector.icons.js&image=speechBubbleAdd&variant=progressive&format=original&lang=en&skin=vector-2022&version=j6s6k"
+    },
+    {
+      "at_s": 3.3757,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1195496.96",
+      "type": "Other",
+      "frameId": "82F55DB13F03914C8D4081040167C59E",
+      "loaderId": "2259E03C0DFAE394E82EDA6483DC311B",
+      "url": "https://en.wikipedia.org/static/favicon/wikipedia.ico"
+    },
+    {
+      "at_s": 3.3757,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.84"
+    },
+    {
+      "at_s": 3.6037,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.86"
+    },
+    {
+      "at_s": 3.6243,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.87"
+    },
+    {
+      "at_s": 3.6243,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.89"
+    },
+    {
+      "at_s": 3.6244,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.88"
+    },
+    {
+      "at_s": 3.6245,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.90"
+    },
+    {
+      "at_s": 3.6278,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.92"
+    },
+    {
+      "at_s": 3.6311,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.91"
+    },
+    {
+      "at_s": 3.6387,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.96"
+    },
+    {
+      "at_s": 3.654,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.93"
+    },
+    {
+      "at_s": 3.6618,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.95"
+    },
+    {
+      "at_s": 3.6647,
+      "event": "Network.loadingFinished",
+      "requestId": "1195496.94"
+    }
+  ],
+  "samples": [
+    {
+      "at_s": 0.0147,
+      "state": {
+        "url": "about:blank",
+        "state": "complete",
+        "now": 278.09999990463257,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 264.2000000476837,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.1756,
+      "state": {
+        "url": "https://www.wikipedia.org/",
+        "state": "loading",
+        "now": 97.40000009536743,
+        "pending": 0,
+        "requests": [],
+        "reason": "document",
+        "ready": false,
+        "version": 3,
+        "certified": -1,
+        "age": 4,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.3798,
+      "state": {
+        "url": "https://www.wikipedia.org/",
+        "state": "loading",
+        "now": 297.60000014305115,
+        "pending": 1,
+        "requests": [],
+        "reason": "document",
+        "ready": false,
+        "version": 7,
+        "certified": -1,
+        "age": 3.9000000953674316,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.4827,
+      "state": {
+        "url": "https://www.wikipedia.org/",
+        "state": "complete",
+        "now": 404.5,
+        "pending": 1,
+        "requests": [],
+        "reason": "scheduled-work:1",
+        "ready": false,
+        "version": 13,
+        "certified": -1,
+        "age": 78.09999990463257,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.5867,
+      "state": {
+        "url": "https://www.wikipedia.org/",
+        "state": "complete",
+        "now": 506.5,
+        "pending": 1,
+        "requests": [],
+        "reason": "scheduled-work:1",
+        "ready": false,
+        "version": 13,
+        "certified": -1,
+        "age": 180.29999995231628,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.6878,
+      "state": {
+        "url": "https://www.wikipedia.org/",
+        "state": "complete",
+        "now": 610.2999999523163,
+        "pending": 1,
+        "requests": [],
+        "reason": "scheduled-work:1",
+        "ready": false,
+        "version": 13,
+        "certified": -1,
+        "age": 283.89999985694885,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.7927,
+      "state": {
+        "url": "https://www.wikipedia.org/",
+        "state": "complete",
+        "now": 715,
+        "pending": 1,
+        "requests": [],
+        "reason": "scheduled-work:1",
+        "ready": false,
+        "version": 13,
+        "certified": -1,
+        "age": 388.59999990463257,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.8938,
+      "state": {
+        "url": "https://www.wikipedia.org/",
+        "state": "complete",
+        "now": 816.2000000476837,
+        "pending": 1,
+        "requests": [],
+        "reason": "scheduled-work:1",
+        "ready": false,
+        "version": 13,
+        "certified": -1,
+        "age": 489.7999999523163,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.9953,
+      "state": {
+        "url": "https://www.wikipedia.org/",
+        "state": "complete",
+        "now": 917.5,
+        "pending": 1,
+        "requests": [],
+        "reason": "scheduled-work:1",
+        "ready": false,
+        "version": 13,
+        "certified": -1,
+        "age": 591.0999999046326,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.1016,
+      "state": {
+        "url": "https://www.wikipedia.org/",
+        "state": "complete",
+        "now": 1023.4000000953674,
+        "pending": 1,
+        "requests": [],
+        "reason": "scheduled-work:1",
+        "ready": false,
+        "version": 13,
+        "certified": -1,
+        "age": 697,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.213,
+      "state": {
+        "url": "https://www.wikipedia.org/",
+        "state": "complete",
+        "now": 1132.5,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 13,
+        "certified": 13,
+        "age": 807.3999998569489,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.3388,
+      "state": {
+        "url": "https://www.wikipedia.org/",
+        "state": "complete",
+        "now": 1259.4000000953674,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 13,
+        "certified": 13,
+        "age": 934,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.4477,
+      "state": {
+        "url": "https://www.wikipedia.org/",
+        "state": "complete",
+        "now": 1366.6000001430511,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 13,
+        "certified": 13,
+        "age": 1042,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.5678,
+      "state": {
+        "url": "https://www.wikipedia.org/",
+        "state": "complete",
+        "now": 1489.1000001430511,
+        "pending": 0,
+        "requests": [],
+        "reason": "dom-quiescence",
+        "ready": false,
+        "version": 14,
+        "certified": 13,
+        "age": 18.700000047683716,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.6689,
+      "state": {
+        "url": "https://www.wikipedia.org/",
+        "state": "complete",
+        "now": 1591.2999999523163,
+        "pending": 1,
+        "requests": [],
+        "reason": "scheduled-work:1",
+        "ready": false,
+        "version": 16,
+        "certified": 13,
+        "age": 69.59999990463257,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.7701,
+      "state": {
+        "url": "https://www.wikipedia.org/",
+        "state": "complete",
+        "now": 1692.5,
+        "pending": 0,
+        "requests": [],
+        "reason": "dom-quiescence",
+        "ready": false,
+        "version": 17,
+        "certified": 13,
+        "age": 80.60000014305115,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.8712,
+      "state": {
+        "url": "https://www.wikipedia.org/",
+        "state": "complete",
+        "now": 1793.7000000476837,
+        "pending": 0,
+        "requests": [],
+        "reason": "dom-quiescence",
+        "ready": false,
+        "version": 18,
+        "certified": 13,
+        "age": 70.29999995231628,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.9831,
+      "state": {
+        "url": "https://www.wikipedia.org/",
+        "state": "complete",
+        "now": 1903.7999999523163,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 18,
+        "certified": 18,
+        "age": 181.39999985694885,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 2.1398,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "loading",
+        "now": 147.29999995231628,
+        "pending": 0,
+        "requests": [],
+        "reason": "document",
+        "ready": false,
+        "version": 0,
+        "certified": -1,
+        "age": 4.3999998569488525,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 2.3869,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "loading",
+        "now": 394,
+        "pending": 0,
+        "requests": [],
+        "reason": "document",
+        "ready": false,
+        "version": 9,
+        "certified": -1,
+        "age": 5.200000047683716,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 3.119,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 1123.5,
+        "pending": 1,
+        "requests": [],
+        "reason": "scheduled-work:1",
+        "ready": false,
+        "version": 17,
+        "certified": -1,
+        "age": 1.1000001430511475,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 3.2858,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 1293.7999999523163,
+        "pending": 17,
+        "requests": [],
+        "reason": "scheduled-work:17",
+        "ready": false,
+        "version": 19,
+        "certified": -1,
+        "age": 28.40000009536743,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 3.6037,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 1561.3999998569489,
+        "pending": 9,
+        "requests": [],
+        "reason": "scheduled-work:9",
+        "ready": false,
+        "version": 32,
+        "certified": -1,
+        "age": 136.89999985694885,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 3.7119,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 1719.3999998569489,
+        "pending": 0,
+        "requests": [],
+        "reason": "dom-quiescence",
+        "ready": false,
+        "version": 35,
+        "certified": -1,
+        "age": 106.29999995231628,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 3.9366,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 1856.7999999523163,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": false,
+        "version": 35,
+        "certified": -1,
+        "age": 253,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 4.2347,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 2225.699999809265,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 35,
+        "certified": 35,
+        "age": 625.7000000476837,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 4.3494,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 2343.699999809265,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 35,
+        "certified": 35,
+        "age": 743.2000000476837,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 4.4646,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 2460,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 35,
+        "certified": 35,
+        "age": 859.0999999046326,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 4.9673,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 2956.0999999046326,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 35,
+        "certified": 35,
+        "age": 1361.0999999046326,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 5.0789,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 3081.5999999046326,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 35,
+        "certified": 35,
+        "age": 1471.4000000953674,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 5.3501,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 3319.399999856949,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 35,
+        "certified": 35,
+        "age": 1712.2000000476837,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 5.464,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 3464.5999999046326,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 35,
+        "certified": 35,
+        "age": 1857.5,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 5.5659,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 3573.2999999523163,
+        "pending": 0,
+        "requests": [],
+        "reason": "dom-quiescence",
+        "ready": false,
+        "version": 36,
+        "certified": 35,
+        "age": 31.799999952316284,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 5.6686,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 3676.0999999046326,
+        "pending": 0,
+        "requests": [],
+        "reason": "dom-quiescence",
+        "ready": false,
+        "version": 36,
+        "certified": 35,
+        "age": 134.59999990463257,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 5.9336,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 3898.0999999046326,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 36,
+        "certified": 36,
+        "age": 358.5,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 6.0372,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 4042.699999809265,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 36,
+        "certified": 36,
+        "age": 503.19999980926514,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 6.1432,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 4149,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 36,
+        "certified": 36,
+        "age": 609.0999999046326,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 6.249,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 4253.799999952316,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 36,
+        "certified": 36,
+        "age": 714.0999999046326,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 6.3528,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 4360.199999809265,
+        "pending": 0,
+        "requests": [],
+        "reason": "dom-quiescence",
+        "ready": false,
+        "version": 37,
+        "certified": 36,
+        "age": 102.40000009536743,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 6.6616,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 4624.699999809265,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 37,
+        "certified": 37,
+        "age": 373.10000014305115,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 6.7728,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 4772.899999856949,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 37,
+        "certified": 37,
+        "age": 521.6000001430511,
+        "paragraphs": 41
+      },
+      "error": null
+    },
+    {
+      "at_s": 6.8863,
+      "state": {
+        "url": "https://en.wikipedia.org/wiki/Aardvark",
+        "state": "complete",
+        "now": 4886.5,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 37,
+        "certified": 37,
+        "age": 635,
+        "paragraphs": 41
+      },
+      "error": null
+    }
+  ]
+}
