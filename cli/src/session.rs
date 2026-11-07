@@ -38,40 +38,28 @@ pub fn load(name: &str) -> Option<Session> {
 }
 
 pub async fn lock(name: &str) -> Result<std::fs::File> {
-    use std::os::fd::AsRawFd;
-    std::fs::create_dir_all(dir())?;
-    let lock = std::fs::OpenOptions::new()
-        .create(true)
-        .truncate(false)
-        .write(true)
-        .open(path(name).with_extension("lock"))?;
-    loop {
-        if unsafe { libc::flock(lock.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0 {
-            return Ok(lock);
-        }
-        let error = std::io::Error::last_os_error();
-        if !matches!(
-            error.kind(),
-            std::io::ErrorKind::WouldBlock | std::io::ErrorKind::Interrupted
-        ) {
-            return Err(error.into());
-        }
-        // Cancellation must not leave a spawn_blocking flock waiter alive.
-        tokio::time::sleep(std::time::Duration::from_millis(5)).await;
-    }
+    crate::browser::lock(path(name).with_extension("lock")).await
 }
 
 pub fn save(name: &str, s: &Session) -> Result<()> {
     use std::os::unix::fs::PermissionsExt;
     std::fs::create_dir_all(dir())?;
     std::fs::set_permissions(dir(), std::fs::Permissions::from_mode(0o700))?;
-    let temporary = path(&format!("{name}.tmp-{}", std::process::id()));
-    std::fs::write(&temporary, serde_json::to_string(s)?).context("write session")?;
-    std::fs::rename(temporary, path(name)).context("save session")
+    crate::browser::files::write_atomic(&path(name), &serde_json::to_vec(s)?)
+        .context("Cannot save session; check runtime directory permissions and retry")
 }
 
 pub fn clear(name: &str) {
-    let _ = std::fs::remove_file(path(name));
+    // Never unlink the stable flock file: another caller may already hold it.
+    for extension in [
+        "json",
+        "refs.json",
+        "task.json",
+        "navigation.json",
+        "prefetch.json",
+    ] {
+        let _ = std::fs::remove_file(path(name).with_extension(extension));
+    }
 }
 
 pub async fn attach(
@@ -115,6 +103,24 @@ mod tests {
     use serde_json::json;
     use webjit_core::Surface;
 
+    // Ops records graph observations for HTTP pages. Keep lifecycle fixtures
+    // local while exercising the same path used by normal browser sessions.
+    async fn fixture(html: &'static str) -> Result<(String, tokio::task::JoinHandle<()>)> {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+        let url = format!("http://{}/", listener.local_addr()?);
+        let server = tokio::spawn(async move {
+            while let Ok((mut stream, _)) = listener.accept().await {
+                tokio::spawn(async move {
+                    let _ = stream.read(&mut [0; 8192]).await;
+                    let response = format!("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{html}", html.len());
+                    let _ = stream.write_all(response.as_bytes()).await;
+                });
+            }
+        });
+        Ok((url, server))
+    }
+
     #[tokio::test]
     #[ignore = "requires a disposable Chromium at WEBJIT_CDP"]
     async fn background_target_stays_hidden_and_does_not_activate() -> Result<()> {
@@ -154,14 +160,15 @@ mod tests {
         let anchor = browser.new_target("about:blank", false).await?;
         let name = format!("closed-tab-test-{}", std::process::id());
         let ops = crate::ops::Ops::new(Some(endpoint));
+        let (url, server) =
+            fixture("<title>Recovered</title><main>Session survived</main>").await?;
         let result = async {
             let page = browser.attach(&anchor).await?;
             page.bring_to_front().await?;
-            let url = "data:text/html,<title>Recovered</title><main>Session survived</main>";
-            ops.look(&name, Some(url), None).await?;
+            ops.look(&name, Some(&url), None).await?;
             let first = load(&name).context("session not saved")?.target;
             browser.close_target(&first).await?;
-            let brief = ops.look(&name, Some(url), None).await?;
+            let brief = ops.look(&name, Some(&url), None).await?;
             let second = load(&name).context("replacement session not saved")?.target;
             anyhow::ensure!(first != second && brief.contains("Session survived"));
             anyhow::ensure!(page.eval("document.visibilityState").await? == "visible");
@@ -186,6 +193,7 @@ mod tests {
             Ok(())
         }
         .await;
+        server.abort();
         ops.close(&name).await?;
         browser.close_target(&anchor).await?;
         result
@@ -199,11 +207,12 @@ mod tests {
         let anchor = browser.new_target("about:blank", false).await?;
         let name = format!("background-input-test-{}", std::process::id());
         let ops = crate::ops::Ops::new(Some(endpoint));
+        let (url, server) = fixture("<main><button onclick=\"document.getElementById('out').textContent='Clicked'\">Click me</button><input aria-label=Message><select aria-label=Choice><option>A</option><option>B</option></select><p id=out>Ready</p></main>").await?;
         let result = async {
             let page = browser.attach(&anchor).await?;
             page.bring_to_front().await?;
             page.eval("window.changes=[];document.addEventListener('visibilitychange',()=>changes.push(document.visibilityState))").await?;
-            ops.look(&name, Some("data:text/html,<main><button onclick=\"document.getElementById('out').textContent='Clicked'\">Click me</button><input aria-label=Message><select aria-label=Choice><option>A</option><option>B</option></select><p id=out>Ready</p></main>"), None).await?;
+            ops.look(&name, Some(&url), None).await?;
             let output = ops.do_task(&name, "click('button Click me')\nfill('textbox Message', 'Background fill')\nselect('combobox Choice', 'B')\npress('Backspace')\ndone(read('main'))", "Exercise background input").await?;
             anyhow::ensure!(output.success, "{}", output.text());
             let target = load(&name).context("session not saved")?.target;
@@ -222,6 +231,7 @@ mod tests {
             println!("background program: click=Clicked, fill+Backspace=Background fil, select=B; anchor about:blank visible, visibility events=[]");
             Ok(())
         }.await;
+        server.abort();
         ops.close(&name).await?;
         browser.close_target(&anchor).await?;
         result
