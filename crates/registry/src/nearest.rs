@@ -11,19 +11,19 @@ pub struct Site {
 
 impl Site {
     pub fn from_goal(goal: &str) -> Self {
-        let raw = goal
-            .split_whitespace()
-            .find(|s| s.starts_with("http://") || s.starts_with("https://"))
-            .unwrap_or(goal);
+        let raw = goal_url(goal).unwrap_or(goal);
         Self::from(raw)
     }
 }
 
 impl From<&str> for Site {
     fn from(raw: &str) -> Self {
-        let parsed = url::Url::parse(raw)
-            .or_else(|_| url::Url::parse(&format!("https://{raw}")))
-            .ok();
+        let absolute = if raw.contains("://") {
+            raw.to_owned()
+        } else {
+            format!("https://{raw}")
+        };
+        let parsed = parse_site_url(&absolute);
         let platform = parsed
             .as_ref()
             .and_then(|u| {
@@ -39,14 +39,22 @@ impl From<&str> for Site {
         Self {
             host: parsed
                 .as_ref()
-                .and_then(|u| u.host_str())
-                .unwrap_or(raw)
-                .trim_start_matches("www.")
-                .to_lowercase(),
+                .and_then(|u| webjit_core::url::site_key_for_url(u).ok())
+                .unwrap_or_default(),
             platform,
             path: parsed.map(|u| u.path().to_owned()).unwrap_or_default(),
         }
     }
+}
+
+// Identity may come from a task containing userinfo. Never pass those credentials
+// to the SDK loader; transport callers use core's strict parse_http_url instead.
+fn parse_site_url(raw: &str) -> Option<webjit_core::url::Url> {
+    let mut url = webjit_core::url::Url::parse(raw).ok()?;
+    webjit_core::url::site_key_for_url(&url).ok()?;
+    url.set_username("").ok()?;
+    url.set_password(None).ok()?;
+    Some(url)
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -83,21 +91,45 @@ impl Registry {
             site.path = task_site.path;
         }
         let wanted = tokens(task);
-        let entries = self.list(None);
-        let parents: BTreeMap<_, _> = entries.iter().map(|(path, cap)| (id(path), cap)).collect();
-        let mut ranked = entries
+        if k == 0 || site.host.is_empty() {
+            return Vec::new();
+        }
+        let snapshot = match self.snapshot(None) {
+            Ok(snapshot) => snapshot,
+            Err(e) => {
+                eprintln!("registry: {e:#}");
+                return Vec::new();
+            }
+        };
+        for d in &snapshot.status.diagnostics {
+            eprintln!("registry {}: {}", d.path.display(), d.message);
+        }
+        let parents: BTreeMap<_, _> = snapshot
+            .entries
             .iter()
-            .cloned()
-            .filter_map(|(path, mut cap)| {
+            .map(|e| (id(&e.path), &e.cap))
+            .collect();
+        // Resolve each missing platform at most once per host in this request.
+        let mut platforms = BTreeMap::new();
+        let mut ranked = snapshot
+            .entries
+            .iter()
+            .filter_map(|entry| {
+                let path = &entry.path;
+                let cap = &entry.cap;
                 if !cap.replay_eligible() || cap.fail > cap.ok.saturating_add(2) {
                     return None;
                 }
                 let same_host = cap.site == site.host;
                 // The first visit may publish its atlas only after storing this program.
-                if cap.platform.is_none() && site.platform.is_some() {
-                    cap.platform = Site::from_goal(&cap.goal_template).platform;
-                }
-                let same_platform = site.platform.is_some() && site.platform == cap.platform;
+                let platform = cap.platform.clone().or_else(|| {
+                    site.platform.as_ref()?;
+                    platforms
+                        .entry(cap.site.clone())
+                        .or_insert_with(|| Site::from_goal(&cap.goal_template).platform)
+                        .clone()
+                });
+                let same_platform = site.platform.is_some() && site.platform == platform;
                 if !same_host && !same_platform {
                     return None;
                 }
@@ -114,7 +146,7 @@ impl Registry {
                 let cap_path = cap
                     .goal_template
                     .split_whitespace()
-                    .find_map(|word| url::Url::parse(word).ok())
+                    .find_map(parse_site_url)
                     .map(|u| u.path().to_owned())
                     .unwrap_or_default();
                 let prefix = site
@@ -133,30 +165,38 @@ impl Registry {
                     .and_then(|v| v.parse::<u64>().ok())
                     .unwrap_or(0);
                 let score = (same_host, same_platform, shared, prefix, rate, recent);
-                Some((
-                    score,
-                    Nearest {
-                        id: id(&path),
-                        capability: cap,
-                    },
-                ))
+                Some((score, (path, cap, platform)))
             })
             .collect::<Vec<_>>();
-        ranked.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.id.cmp(&b.1.id)));
-        ranked.into_iter().take(k).map(|(_, item)| item).collect()
+        ranked.sort_by(|a, b| b.0.cmp(&a.0).then(id(a.1 .0).cmp(&id(b.1 .0))));
+        ranked
+            .into_iter()
+            .take(k)
+            .map(|(_, (path, cap, platform))| {
+                let mut capability = cap.clone();
+                capability.platform = platform;
+                Nearest {
+                    id: id(path),
+                    capability,
+                }
+            })
+            .collect()
     }
 
     /// Bind only complete Python string literals; argument values never become code.
     /// Omitted slots retain their stored examples; unknown slots and ambiguous ids fail closed.
     pub fn bind(&self, wanted: &str, args: &BTreeMap<String, String>) -> Result<Bound> {
-        let mut matches = self.list(None).into_iter().filter(|(p, _)| id(p) == wanted);
-        let (path, cap) = matches
-            .next()
+        let snapshot = self.snapshot(None)?;
+        let matches = snapshot
+            .by_id
+            .get(wanted)
             .context("unknown capability id; run registry nearest or list")?;
         anyhow::ensure!(
-            matches.next().is_none(),
+            matches.len() == 1,
             "ambiguous capability id; remove the colliding entry"
         );
+        let entry = &snapshot.entries[matches[0]];
+        let cap = &entry.cap;
         anyhow::ensure!(
             cap.replay_eligible(),
             "capability lacks current grounding proof; run a fresh program"
@@ -176,10 +216,10 @@ impl Registry {
                 .unwrap_or_else(|| value.to_string())
         });
         Ok(Bound {
-            capability: cap,
+            capability: cap.clone(),
             args: values,
             program,
-            path,
+            path: entry.path.clone(),
         })
     }
 
@@ -258,8 +298,9 @@ impl webjit_program::ReuseRegistry for Registry {
         })
     }
     fn record(&self, wanted: &str, success: bool) {
-        if let Ok(bound) = self.bind(wanted, &BTreeMap::new()) {
-            self.record(&bound.path, success);
+        match self.bind(wanted, &BTreeMap::new()) {
+            Ok(bound) => self.record(&bound.path, success),
+            Err(e) => eprintln!("registry cannot record capability {wanted}: {e:#}"),
         }
     }
 }

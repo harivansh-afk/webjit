@@ -62,3 +62,48 @@ The only interpreter edits are one `"reuse"` entry in `FUNCTIONS` and a three-li
 early dispatch in `Executor::python_host_inner` (`crates/program/src/python.rs`).
 All sub-program behavior lives in `crates/program/src/reuse.rs`; executor state
 and its default are each one new field, plus the module declaration/re-export.
+
+## Registry storage
+
+Tasks, programs and slot examples are sensitive local data. Registry roots/site directories
+are created or repaired to 0700; capabilities, locks and quarantine files use 0600. Explicit
+exports remain the export owner's responsibility. Symlinked store paths are rejected.
+Site keys use the parsed host even when a task URL contains userinfo; credentials never
+become a site-directory component. Task/program contents remain sensitive private data.
+
+Each capability has independent `schema_version`, `evidence_version` and `contract_version`
+fields. Missing, stale and unknown future versions cannot replay. Reads never upgrade old
+proofs. A fresh successful program replaces known older entries; future versions require an
+upgrade or moving the file aside. `status` reports current/stale/corrupt/future counts with
+paths and repair guidance. `list_checked`, `find_checked`, `record_checked`, `clear_checked`
+return errors; older wrappers keep their signatures and report diagnostics to stderr.
+
+A bounded metadata generation cache (eight snapshots) indexes site/id and compiles each
+entry's template once. Atomic rename/inode, size, nanosecond mtime/ctime and mode invalidate
+the cache, including replacements by other processes. Reads accept at most 256 KiB per entry,
+32 MiB of candidate input and 8192 paths per snapshot, across at most 256 site directories.
+Excess stores require pruning or moving excess entries aside; missing files differ from
+invalid or unreadable files. Directory enumeration/permission errors are never missing state.
+
+Mutations acquire the root `.registry.lock`, then a site's stable `.lock`, with a five-second
+bounded nonblocking wait. Locks are never unlinked. Root locking serializes global retention;
+site locking protects capability transactions. Writes sync a unique private temporary file,
+rename it, then sync the directory. Interrupted temporary files cannot replace committed JSON
+and are removed during maintenance. Counters saturate and successful stores preserve failures.
+
+Every store enforces these defaults; `gc(Limits)` also allows explicit maintenance:
+
+| Scope | Entries | Bytes | Age |
+| --- | ---: | ---: | ---: |
+| Site capabilities | 64 | 4 MiB | 90 days |
+| All capabilities | 256 | 16 MiB | 90 days |
+| Global quarantine | 8 | 1 MiB | 7 days |
+
+Oldest filesystem modification time is evicted first, then path breaks ties. The newly stored
+entry is protected. Malformed/oversized entries move to private quarantine without rewriting
+their bytes, then quarantine caps apply (a single oversized original may be evicted).
+`prune` also removes stale evidence; future versions survive unless ordinary retention evicts
+them. `clear_checked` removes JSON paths even when malformed and, for global clear, quarantine.
+Deletion failures name the path and are errors. Counts exclude stable lock files/directories;
+site directories remain to preserve lock identity, bounded to 256. Neither store nor maintenance
+loads arbitrary files or follows a symlink outside the selected root.
