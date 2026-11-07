@@ -327,6 +327,51 @@ fn brief_leads_with_saved_programs_their_task_parameters_and_call_syntax() {
     );
 }
 #[test]
+fn blocked_programs_stay_listed_with_their_reason_but_never_replay() {
+    let temp = Temp::new();
+    let store = Store::open(&temp.0);
+    let task = "https://books.test/ price of Dune";
+    let source = "navigate('https://books.test/')\ndone(read('e42'))";
+    let mut saved = from_program(
+        task,
+        source,
+        goal_slots(task, source).unwrap(),
+        &[],
+        &evidence(),
+        &[],
+    )
+    .unwrap();
+    saved.id = "blocked".into();
+    saved.name = "book_price".into();
+    saved.named = true;
+    saved.replay_blocked = Some("ref e42 is not in the page overview".into());
+    store.upsert(saved.clone()).unwrap();
+    assert!(store.find_program(task).unwrap().is_none());
+    let error = match saved.bind_program(&BTreeMap::new()) {
+        Ok(_) => panic!("blocked program bound"),
+        Err(error) => error.to_string(),
+    };
+    assert!(
+        error.contains("not replayable") && error.contains("e42"),
+        "{error}"
+    );
+    let hint = catalog(vec![saved.clone()]).brief_section("https://books.test/", "", None, 1400);
+    assert!(
+        hint.contains("; not replayable: ref e42 is not in the page overview")
+            && !hint.contains("look("),
+        "{hint}"
+    );
+    let shown = catalog(vec![saved.clone()]).descriptions("https://books.test/", "", "price", 4);
+    assert_eq!(shown[0]["program"], source);
+    assert_eq!(
+        shown[0]["not_replayable"],
+        "ref e42 is not in the page overview"
+    );
+    saved.replay_blocked = None;
+    store.upsert(saved).unwrap();
+    assert!(store.find_program(task).unwrap().is_some());
+}
+#[test]
 fn rendering_is_budgeted_and_shares_stable_callable_names_with_prelude() {
     let mut verbose = function("verbose", "article", host());
     verbose.named = true;

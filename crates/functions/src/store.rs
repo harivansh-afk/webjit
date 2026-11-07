@@ -546,6 +546,7 @@ fn legacy(raw: &Value) -> Result<Function> {
         page_types: BTreeSet::new(),
         disabled_on_hosts: BTreeSet::new(),
         source_weight: 1.0,
+        replay_blocked: None,
     };
     f.validate()?;
     Ok(f)

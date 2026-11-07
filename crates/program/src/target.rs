@@ -57,9 +57,42 @@ pub fn parse_target(text: &str) -> Result<Target, ParseError> {
     target(text.trim(), text.trim())
 }
 
+/// `role:nth-of-type(n)`: one structural step below an anchor.
+fn step(token: &str) -> Option<(String, usize)> {
+    let (role, rest) = token.split_once(":nth-of-type(")?;
+    let nth: usize = rest.strip_suffix(')')?.parse().ok()?;
+    (!role.is_empty() && nth > 0 && role.chars().all(|c| c.is_alphanumeric() || c == '_'))
+        .then(|| (role.to_owned(), nth))
+}
+
 fn target(s: &str, line: &str) -> Result<Target, ParseError> {
+    let all = tokens(s);
+    let mut segments: Vec<Vec<(String, bool)>> = vec![Vec::new()];
+    for (i, (tok, quoted)) in all.iter().enumerate() {
+        let separator = !quoted
+            && tok == ">"
+            && all
+                .get(i + 1)
+                .is_some_and(|(next, quoted)| !quoted && step(next).is_some());
+        if separator {
+            segments.push(Vec::new());
+        } else {
+            segments.last_mut().unwrap().push((tok.clone(), *quoted));
+        }
+    }
+    let mut steps = Vec::new();
+    for segment in segments.iter().skip(1) {
+        match segment.as_slice() {
+            [(tok, false)] if step(tok).is_some() => steps.push(step(tok).unwrap()),
+            _ => {
+                return Err(ParseError(format!(
+                    "structural step must be role:nth-of-type(n) in {line:?}"
+                )))
+            }
+        }
+    }
     let mut t = Target::default();
-    for (tok, quoted) in tokens(s) {
+    for (tok, quoted) in segments.swap_remove(0) {
         let index = tok
             .strip_prefix('@')
             .filter(|s| !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit()));
@@ -91,6 +124,12 @@ fn target(s: &str, line: &str) -> Result<Target, ParseError> {
     if t.role.is_empty() && t.name.is_empty() && t.r#ref.is_none() {
         return Err(ParseError(format!("missing target in {line:?}")));
     }
+    if t.r#ref.is_some() && !steps.is_empty() {
+        return Err(ParseError(format!(
+            "a structural path needs a role anchor, not a ref, in {line:?}"
+        )));
+    }
+    t.path = steps;
     Ok(t)
 }
 

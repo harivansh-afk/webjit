@@ -13,7 +13,8 @@ pub mod table;
 pub mod target;
 pub mod typed;
 pub use target::{
-    canonical, compatible_role, resolve, resolve_write, target_suggestions, TargetIndex,
+    canonical, compatible_role, resolve, resolve_write, stable_target, target_suggestions,
+    TargetIndex,
 };
 pub mod url;
 
@@ -341,12 +342,39 @@ impl Tree {
 }
 
 /// An element the model names, resolved on fresh state: role plus accessible name.
+/// `path` descends from that anchor by role and one-based position among same-role
+/// siblings (`region "Tags" > heading:nth-of-type(2)`), never by the text it contains.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 pub struct Target {
     pub role: String,
     pub name: String,
     pub index: usize,
     pub r#ref: Option<Ref>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub path: Vec<(String, usize)>,
+}
+
+impl Target {
+    /// The form a program writes: `eNN`, `role "name" @n`, then `> role:nth-of-type(k)` steps.
+    pub fn text(&self) -> String {
+        if let Some(r) = self.r#ref {
+            return format!("e{r}");
+        }
+        let mut out = self.role.clone();
+        if !self.name.is_empty() {
+            if !out.is_empty() {
+                out.push(' ');
+            }
+            out.push_str(&quote(&self.name));
+        }
+        if self.index > 0 {
+            out.push_str(&format!(" @{}", self.index + 1));
+        }
+        for (role, nth) in &self.path {
+            out.push_str(&format!(" > {role}:nth-of-type({nth})"));
+        }
+        out
+    }
 }
 
 /// A typed browser primitive called by the Python runtime.

@@ -11,7 +11,7 @@ impl Executor {
         let first = self
             .resolve_read_target(tree, &first_target)
             .map_err(surface_error)?;
-        if target.r#ref.is_some() {
+        if target.r#ref.is_some() || !target.path.is_empty() {
             return self.collection_values(&[first]);
         }
         let role = target.role.trim().to_lowercase();

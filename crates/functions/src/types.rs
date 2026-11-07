@@ -165,6 +165,10 @@ pub struct Function {
     pub page_types: BTreeSet<String>,
     pub disabled_on_hosts: BTreeSet<String>,
     pub source_weight: f64,
+    /// Why this program must not replay: a target that has no structural
+    /// selector on a fresh document. Shown with the function; a fresh save clears it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replay_blocked: Option<String>,
 }
 impl Function {
     pub fn validate(&self) -> Result<()> {
@@ -231,6 +235,11 @@ impl Function {
             self.contract.proven,
             "function lacks current contract evidence; run a fresh program"
         );
+        if let Some(reason) = &self.replay_blocked {
+            anyhow::bail!(
+                "program is not replayable: {reason}; look at the page and save a fresh program"
+            );
+        }
         ensure!(
             supplied
                 .keys()

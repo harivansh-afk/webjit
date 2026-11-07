@@ -74,6 +74,7 @@ fn base(
         page_types: BTreeSet::new(),
         disabled_on_hosts: BTreeSet::new(),
         source_weight: 1.0,
+        replay_blocked: None,
     }
 }
 /// Recorded endpoint JSON. Program fetches retain their task/resource compiler name.

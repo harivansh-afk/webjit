@@ -101,13 +101,7 @@ fn completeness(reason: Option<&str>) -> serde_json::Value {
         "continuation":reason.map(|_| serde_json::json!({"command":["get","text"]}))})
 }
 fn target_text(target: &Target) -> String {
-    if let Some(r) = target.r#ref {
-        return format!("e{r}");
-    }
-    if target.name.is_empty() {
-        return target.role.clone();
-    }
-    format!("{} {}", target.role, webjit_core::quote(&target.name))
+    target.text()
 }
 fn visible_effect(effect: &Effect) -> bool {
     effect.dom_mutated || effect.value_changed || effect.url_changed || effect.navigation_started
@@ -238,8 +232,12 @@ pub struct Executor {
     capture: Option<Capture>,
     /// First emitted node of a structured read, paired with the value to reject stale bindings.
     line_targets: HashMap<String, (String, webjit_core::Ref)>,
-    /// Ref targets that resolved, as role-and-name targets, so the program can be stored.
-    canon: std::collections::HashMap<webjit_core::Ref, Target>,
+    /// Ref targets that resolved, as structural selectors so the program can be
+    /// stored, or the reason the ref cannot be rewritten.
+    canon: std::collections::HashMap<webjit_core::Ref, Result<Target, String>>,
+    /// Replay only: stored target text to (target as recorded, recorded excerpt).
+    /// A live empty read where the recording was not is target drift.
+    recorded_reads: HashMap<String, (String, String)>,
     brief_refs: RefMemory,
     queried_css: HashMap<webjit_core::Ref, (String, String)>,
     proof_summary: Option<std::collections::BTreeMap<String, String>>,
