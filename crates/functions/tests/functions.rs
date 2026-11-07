@@ -972,3 +972,21 @@ fn program_endpoint_retains_task_name_and_topic_rows_in_ranked_brief() {
         "{brief}"
     );
 }
+
+#[test]
+fn all_skips_noncanonical_host_directories_left_by_earlier_releases() {
+    let temp = Temp::new();
+    let store = Store::open(&temp.0);
+    store
+        .upsert(function(
+            "hn",
+            "top_story",
+            Scope::Host("news.ycombinator.com".into()),
+        ))
+        .unwrap();
+    let stale = temp.0.join("www.gradescope.com");
+    std::fs::create_dir_all(&stale).unwrap();
+    std::fs::write(stale.join("functions.json"), b"{}").unwrap();
+    let names: Vec<_> = store.all().unwrap().into_iter().map(|f| f.name).collect();
+    assert_eq!(names, vec!["top_story"]);
+}

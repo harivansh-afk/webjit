@@ -235,23 +235,24 @@ impl Store {
             false,
         )
     }
+    /// Every function in the atlas. Directories whose name is not a canonical
+    /// scope key (for example `www.host` written by an earlier release) are
+    /// skipped rather than failing every catalog-wide operation.
     pub fn all(&self) -> Result<Vec<Function>> {
         let mut out = Vec::new();
         for dir in directories(&self.root)? {
-            out.extend(
-                self.load(&Scope::Host(
-                    dir.file_name().unwrap().to_string_lossy().into(),
-                ))?
-                .functions,
-            );
+            let scope = Scope::Host(dir.file_name().unwrap().to_string_lossy().into());
+            if scope_key(&scope).is_err() {
+                continue;
+            }
+            out.extend(self.load(&scope)?.functions);
         }
         for dir in directories(&self.root.join(".platforms"))? {
-            out.extend(
-                self.load(&Scope::Platform(
-                    dir.file_name().unwrap().to_string_lossy().into(),
-                ))?
-                .functions,
-            );
+            let scope = Scope::Platform(dir.file_name().unwrap().to_string_lossy().into());
+            if scope_key(&scope).is_err() {
+                continue;
+            }
+            out.extend(self.load(&scope)?.functions);
         }
         Ok(out)
     }
