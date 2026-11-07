@@ -201,6 +201,9 @@ def run(args):
     tasks = json.loads((ROOT / "bench/reliability-tasks.json").read_text())
     if args.command == "backfill":
         tasks = [t for t in tasks if t["backfill"]]
+    if args.tasks != "all":
+        wanted = args.tasks.split(",")
+        tasks = [t for t in tasks if t["id"] in wanted]
     arms = args.arms.split(",")
     name = f"{dt.datetime.now(dt.UTC):%Y-%m-%d}-{args.label or 'reliability-' + args.command}"
     output = ROOT / "bench/results" / f"{name}.jsonl"
@@ -295,6 +298,7 @@ def main():
         p.add_argument("--phase", choices=["cold"], default="cold")
         p.add_argument("--parallel", type=int, choices=[1, 2], default=2)
         p.add_argument("--label")
+        p.add_argument("--tasks", default="all", help="comma-separated task ids, or all")
         p.add_argument("--dry-run", action="store_true")
     sub.add_parser("report").add_argument("results", type=Path)
     args = parser.parse_args()
