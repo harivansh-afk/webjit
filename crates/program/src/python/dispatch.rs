@@ -167,6 +167,8 @@ impl Executor {
                     target,
                     before,
                     document,
+                    form,
+                    self.env(self.surface.clone().submission_requests()).await?,
                 ))
             }
         } else {
@@ -238,7 +240,7 @@ impl Executor {
             self.writes.attempted = true;
             self.writes.reports.push(serde_json::json!({"effect":null}));
         }
-        if let Some((key, url, target, before, document)) = dom_contract {
+        if let Some((key, url, target, before, document, form, requests_before)) = dom_contract {
             let tree = self
                 .surface
                 .tree()
@@ -258,7 +260,7 @@ impl Executor {
             {
                 report["control_changed"] = serde_json::json!(after != before);
             }
-            let effect = if tree.url != url {
+            let mut effect = if tree.url != url {
                 serde_json::json!({"url":tree.url})
             } else if after != before {
                 serde_json::json!({"target":target.map(|t| target_text(&t)),"value":after})
@@ -267,6 +269,59 @@ impl Executor {
             } else {
                 serde_json::Value::Null
             };
+            let requests_after = self.env(self.surface.clone().submission_requests()).await?;
+            if let Some(report) = self
+                .action_outcomes
+                .iter_mut()
+                .skip(action_count)
+                .find(|r| r["kind"] == action_kind)
+            {
+                report["form"] = form.clone();
+                report["page_url"] = serde_json::json!(url);
+                report["submission_read_only"] = serde_json::json!(
+                    write_contract::submission_read_only(&url, &requests_before, &requests_after)
+                );
+            }
+            if let Some(site) = write_contract::search_submission(
+                &form,
+                &url,
+                &tree.url,
+                &requests_before,
+                &requests_after,
+            ) {
+                // Keep the identity/effect contract even though this is navigation.
+                // A changed form method fails before dispatch; a changed actual
+                // request fails the effect check and cannot fall through to retry.
+                effect["search"] = serde_json::json!(site);
+                // Separate fill/select calls in this same form are local edits of
+                // the now-certified GET search. Their original effect contracts
+                // remain in the ledger and are still checked on replay.
+                for report in self.action_outcomes[..action_count].iter_mut().rev() {
+                    if report["kind"] == "navigate"
+                        || report["effect"]["navigation_started"] == true
+                    {
+                        break;
+                    }
+                    if matches!(report["kind"].as_str(), Some("fill" | "select"))
+                        && report["page_url"] == url
+                        && report["submission_read_only"] == true
+                        && write_contract::same_form(&report["form"], &form)
+                    {
+                        report["write"] = serde_json::json!(false);
+                        report["search"] = serde_json::json!(site);
+                    }
+                }
+                if let Some(report) = self
+                    .action_outcomes
+                    .iter_mut()
+                    .skip(action_count)
+                    .find(|r| r["kind"] == action_kind)
+                {
+                    report["write"] = serde_json::json!(false);
+                    report["search"] = serde_json::json!(site);
+                    report["submission_method"] = serde_json::json!("GET");
+                }
+            }
             self.after_write(key, effect)?;
         }
         if matches!(

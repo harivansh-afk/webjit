@@ -107,8 +107,27 @@ pub fn write_kinds(source: &str, reports: &[Value]) -> Vec<WriteKind> {
     if reports.iter().any(|r| r["kind"] == "fetch") {
         statements.kinds.remove(&WriteKind::Fetch);
     }
+    for (kind, actions) in [
+        (WriteKind::Fill, &["fill"][..]),
+        (WriteKind::Select, &["select"][..]),
+        (WriteKind::Press, &["key", "press"][..]),
+        (WriteKind::Submit, &["fill"][..]),
+    ] {
+        if reports
+            .iter()
+            .any(|r| r["kind"].as_str().is_some_and(|a| actions.contains(&a)))
+        {
+            statements.kinds.remove(&kind);
+        }
+    }
     let mut clicks = 0;
     for report in reports {
+        if report["write"] == false && report["search"].is_string() {
+            if report["kind"] == "click" {
+                clicks += 1;
+            }
+            continue;
+        }
         let effect = &report["effect"];
         match report["kind"].as_str() {
             Some("js" | "reuse" | "unknown") => {

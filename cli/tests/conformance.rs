@@ -138,7 +138,10 @@ impl Server {
                         let safe = Path::new(path)
                             .components()
                             .all(|c| matches!(c, Component::Normal(_)));
-                        let body = if path == "exec_errors/oversized.json" {
+                        let body = if path == "replay/slow.html" {
+                            thread::sleep(Duration::from_secs(8));
+                            Some(b"<!doctype html><main>Slow result ready</main>".to_vec())
+                        } else if path == "exec_errors/oversized.json" {
                             Some(format!("{{\"dates\":[\"2027-03-01\"],\"padding\":\"{}\",\"last\":\"2027-03-31\"}}", "x".repeat(1024 * 1024)).into_bytes())
                         } else if path == "exec_errors/headers.json" {
                             Some(serde_json::to_vec(&json!({"headers":request})).unwrap())
@@ -210,7 +213,9 @@ impl Run {
         Self {
             root,
             server: Server::new(),
-            binary: PathBuf::from(env!("CARGO_BIN_EXE_webjit")),
+            binary: std::env::var_os("WEBJIT_TEST_BINARY")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_webjit"))),
         }
     }
 
@@ -1477,6 +1482,131 @@ fn replay_gate_navigate_does_not_own_page_posts() {
     );
     assert!(
         result["writes"].as_array().is_none_or(Vec::is_empty),
+        "{result}"
+    );
+}
+
+#[test]
+#[ignore = "hermetic search fixture: starts isolated stock Chromium"]
+fn replay_get_search_automatic_and_new_slot() {
+    let run = Run::new("get_search");
+    run.start();
+    for fixture in ["search.html", "search-default.html", "search-widget.html"] {
+        let path = run.root.join("search.py");
+        fs::write(&path, format!("navigate('{}/replay/{fixture}')\nfill('searchbox Search', 'Aardvark', submit=True)\ndone(read('main'))", run.server.base)).unwrap();
+        let task = format!("search {fixture} for Aardvark");
+        let first = run.cli_jit(&["do", path.to_str().unwrap(), "--task", &task], true);
+        assert_eq!(first["success"], true, "{first}");
+        assert!(
+            first["writes"].as_array().is_none_or(Vec::is_empty),
+            "{first}"
+        );
+        assert!(
+            first["text"]
+                .as_str()
+                .unwrap_or_default()
+                .contains("writes: none; search: 127.0.0.1"),
+            "{first}"
+        );
+        let registry = webjit_registry::Registry::open(run.root.join("data/webjit/registry"));
+        let nearest = registry.nearest("127.0.0.1", &task, 1);
+        assert!(nearest[0].capability.writes.is_empty());
+        assert_eq!(nearest[0].capability.search_sites(), vec!["127.0.0.1"]);
+        let id = &nearest[0].id;
+        for term in ["Aardvark", "Platypus"] {
+            let goal = task.replace("Aardvark", term);
+            let args = format!(r#"{{"p1":"{term}"}}"#);
+            let explicit = run.cli_jit(
+                &["do", "--reuse", id, "--args", &args, "--task", &goal],
+                true,
+            );
+            assert_eq!(explicit["replayed"], true, "{explicit}");
+            let auto = run.cli_jit(
+                &[
+                    "look",
+                    &format!("{}/replay/{fixture}", run.server.base),
+                    "--task",
+                    &goal,
+                ],
+                true,
+            );
+            assert_eq!(auto["replayed"], true, "{auto}");
+            assert!(auto["url"].as_str().unwrap().contains(term), "{auto}");
+        }
+    }
+}
+
+#[test]
+#[ignore = "hermetic search fixture: starts isolated stock Chromium"]
+fn replay_search_post_is_still_a_write() {
+    let run = Run::new("post_search");
+    run.start();
+    for fixture in ["search-post.html", "search-hidden-post.html"] {
+        let path = run.root.join("search.py");
+        fs::write(&path, format!("navigate('{}/replay/{fixture}')\nfill('searchbox Search', 'Aardvark', submit=True)\ndone(read('main'))", run.server.base)).unwrap();
+        let task = format!("search {fixture} for Aardvark");
+        let first = run.cli_jit(&["do", path.to_str().unwrap(), "--task", &task], true);
+        assert_eq!(first["success"], true, "{first}");
+        assert!(!first["writes"].as_array().unwrap().is_empty(), "{first}");
+        let registry = webjit_registry::Registry::open(run.root.join("data/webjit/registry"));
+        let nearest = registry.nearest("127.0.0.1", &task, 1);
+        assert!(!nearest[0].capability.writes.is_empty());
+        let auto = run.cli_jit(
+            &[
+                "look",
+                &format!("{}/replay/{fixture}", run.server.base),
+                "--task",
+                &task,
+            ],
+            true,
+        );
+        assert_ne!(auto["replayed"], true, "{auto}");
+    }
+}
+
+#[test]
+#[ignore = "hermetic replay deadline fixture: starts isolated stock Chromium"]
+fn automatic_replay_uses_program_deadline() {
+    let run = Run::new("replay_deadline");
+    run.start();
+    let task = "read both slow pages";
+    record_replay_gate(&run, "navigate('FIXTURE/replay/slow.html?first')\nnavigate('FIXTURE/replay/slow.html?second')\ndone(read('main'))", task);
+    let result = run.cli(&[
+        "look",
+        &format!("{}/replay/slow.html?first", run.server.base),
+        "--task",
+        task,
+    ]);
+    assert_eq!(result["replayed"], true, "{result}");
+    assert!(result["wall_s"].as_f64().unwrap() > 15., "{result}");
+}
+
+#[test]
+#[ignore = "hermetic search fixture: starts isolated stock Chromium"]
+fn replay_get_search_separate_fill_and_submit() {
+    let run = Run::new("get_search_separate");
+    run.start();
+    let path = run.root.join("search.py");
+    fs::write(&path, format!("navigate('{}/replay/search-default.html')\nfill('searchbox Search', 'Aardvark')\nclick('button Search')\ndone(read('main'))", run.server.base)).unwrap();
+    let task = "search separately for Aardvark";
+    let first = run.cli_jit(&["do", path.to_str().unwrap(), "--task", task], true);
+    assert_eq!(first["success"], true, "{first}");
+    assert!(
+        first["writes"].as_array().is_none_or(Vec::is_empty),
+        "{first}"
+    );
+    let result = run.cli_jit(
+        &[
+            "look",
+            &format!("{}/replay/search-default.html", run.server.base),
+            "--task",
+            "search separately for Platypus",
+        ],
+        true,
+    );
+    assert_eq!(result["replayed"], true, "{result}");
+    assert!(
+        result["url"].as_str().unwrap().contains("Platypus"),
         "{result}"
     );
 }

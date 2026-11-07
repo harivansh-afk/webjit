@@ -526,6 +526,11 @@ pub trait Surface: Send + Sync {
     }
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError>;
     async fn click(&self, r: Ref) -> Result<Effect, SurfaceError>;
+    /// Bounded request metadata for the active top-level frame. Null means unavailable;
+    /// no submission may be certified read-only without observed network evidence.
+    async fn submission_requests(&self) -> Result<serde_json::Value, SurfaceError> {
+        Ok(serde_json::Value::Null)
+    }
     /// Stable form association for a write target. DOM backends include the submission
     /// destination/method; refs, focus, input values and autocomplete IDs are not identity.
     async fn form_identity(&self, r: Ref) -> Result<serde_json::Value, SurfaceError> {

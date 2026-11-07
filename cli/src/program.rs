@@ -33,6 +33,7 @@ pub struct ProgramResult {
     pub failure: Option<webjit_program::RuntimeFailure>,
     pub url: String,
     pub wall_s: f64,
+    pub host_calls: Vec<Value>,
     pub replayed: bool,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub writes: Vec<webjit_registry::WriteKind>,
@@ -175,7 +176,26 @@ impl ProgramResult {
     fn full_text(&self) -> String {
         let _profile = crate::profile::span("trailer");
         let mut text = self.error.clone().unwrap_or_default();
-        let write_marker = if self.writes.is_empty() {
+        let searches = self
+            .action_outcomes
+            .iter()
+            .filter_map(|r| r["search"].as_str())
+            .collect::<std::collections::BTreeSet<_>>();
+        let write_marker = if !searches.is_empty() {
+            format!(
+                "\n[writes: {}; search: {}]",
+                if self.writes.is_empty() {
+                    "none".into()
+                } else {
+                    self.writes
+                        .iter()
+                        .map(|w| w.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                },
+                searches.into_iter().collect::<Vec<_>>().join(", ")
+            )
+        } else if self.writes.is_empty() {
             String::new()
         } else {
             format!(
@@ -200,7 +220,12 @@ impl ProgramResult {
         for action in &self.action_outcomes {
             if action["kind"] == "write_contract" {
                 text.push_str(&format!(
-                    "\nwrite contract: {}",
+                    "\n{} contract: {}",
+                    if action["report"]["effect"]["search"].is_string() {
+                        "search"
+                    } else {
+                        "write"
+                    },
                     if action["checked"] == true {
                         "checked"
                     } else {
@@ -600,6 +625,7 @@ pub async fn execute(
     });
     let screenshots = captures.load(std::sync::atomic::Ordering::Relaxed);
     Ok(ProgramResult {
+        host_calls: outcome.host_calls,
         writes: webjit_program::write_kinds(src, &exec.action_outcomes),
         continuation,
         navigation_urls: exec.navigation_urls(),
@@ -721,6 +747,7 @@ async fn replay_bound(
         };
         return Ok(Some(ProgramResult {
             wall_s: start.elapsed().as_secs_f64(),
+            host_calls: outcome.host_calls,
             failure: outcome.failure,
             writes: bound.capability.writes.clone(),
             navigation_urls: exec.navigation_urls(),
@@ -747,6 +774,7 @@ async fn replay_bound(
         }));
     }
     Ok(accepted.then(|| ProgramResult {
+        host_calls: outcome.host_calls,
         writes: bound.capability.writes,
         navigation_urls: exec.navigation_urls(),
         success: true,

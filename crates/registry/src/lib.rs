@@ -54,6 +54,13 @@ pub struct Capability {
 }
 
 impl Capability {
+    pub fn search_sites(&self) -> Vec<&str> {
+        self.proof_summary
+            .iter()
+            .flat_map(|p| p.keys())
+            .filter_map(|key| key.strip_prefix("__webjit_search:"))
+            .collect()
+    }
     pub fn write_label(&self) -> String {
         self.writes
             .iter()
@@ -264,15 +271,18 @@ impl Registry {
                 args.insert(name.to_string(), v);
             }
 
+            let mut values = cap.params.clone();
+            values.extend(args.clone());
             let program = rewrite_python_strings(&cap.program, |value| {
-                args.iter()
+                values
+                    .iter()
                     .find(|(name, _)| value == format!("{{{name}}}"))
                     .map(|(_, value)| value.clone())
                     .unwrap_or_else(|| value.to_string())
             });
             let cand = Bound {
-                capability: cap.clone(),
-                args,
+                capability: nearest::bind_capability(cap, &values)?,
+                args: values,
                 program,
                 path: entry.path.clone(),
             };

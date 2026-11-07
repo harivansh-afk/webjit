@@ -145,6 +145,40 @@ fn bind_contract_value(value: &mut serde_json::Value, replacements: &BTreeMap<St
     }
 }
 
+pub(crate) fn bind_capability(
+    cap: &Capability,
+    values: &BTreeMap<String, String>,
+) -> Result<Capability> {
+    let mut capability = cap.clone();
+    let replacements = cap
+        .params
+        .iter()
+        .filter_map(|(key, old)| {
+            values
+                .get(key)
+                .filter(|new| *new != old)
+                .map(|new| (old.clone(), new.clone()))
+        })
+        .collect::<BTreeMap<_, _>>();
+    if !replacements.is_empty() {
+        if let Some(proof) = &mut capability.proof_summary {
+            let keys: Vec<_> = proof
+                .keys()
+                .filter(|key| key.starts_with("__webjit_write_contracts:"))
+                .cloned()
+                .collect();
+            for key in keys {
+                let mut contracts: serde_json::Value =
+                    serde_json::from_str(key.strip_prefix("__webjit_write_contracts:").unwrap())?;
+                bind_contract_value(&mut contracts, &replacements);
+                let kind = proof.remove(&key).unwrap();
+                proof.insert(format!("__webjit_write_contracts:{contracts}"), kind);
+            }
+        }
+    }
+    Ok(capability)
+}
+
 impl Registry {
     /// Site-local suggestions, with same-platform hosts as a fallback. Never executes code.
     /// Identity, shared task tokens, path prefix, success rate, recency, then id break ties.
@@ -279,34 +313,7 @@ impl Registry {
                 .cloned()
                 .unwrap_or_else(|| value.to_string())
         });
-        let mut capability = cap.clone();
-        let replacements = cap
-            .params
-            .iter()
-            .filter_map(|(key, old)| {
-                values
-                    .get(key)
-                    .filter(|new| *new != old)
-                    .map(|new| (old.clone(), new.clone()))
-            })
-            .collect::<BTreeMap<_, _>>();
-        if !replacements.is_empty() {
-            if let Some(proof) = &mut capability.proof_summary {
-                let keys: Vec<_> = proof
-                    .keys()
-                    .filter(|key| key.starts_with("__webjit_write_contracts:"))
-                    .cloned()
-                    .collect();
-                for key in keys {
-                    let mut contracts: serde_json::Value = serde_json::from_str(
-                        key.strip_prefix("__webjit_write_contracts:").unwrap(),
-                    )?;
-                    bind_contract_value(&mut contracts, &replacements);
-                    let kind = proof.remove(&key).unwrap();
-                    proof.insert(format!("__webjit_write_contracts:{contracts}"), kind);
-                }
-            }
-        }
+        let capability = bind_capability(cap, &values)?;
         Ok(Bound {
             capability,
             args: values,
@@ -348,7 +355,17 @@ impl Registry {
                 clip(&slots, 32),
                 clip(&summary, 24),
                 c.ok,
-                if c.writes.is_empty() {
+                if !c.search_sites().is_empty() {
+                    format!(
+                        " [writes: {}; search: {}]",
+                        if c.writes.is_empty() {
+                            "none".into()
+                        } else {
+                            c.write_label()
+                        },
+                        c.search_sites().join(", ")
+                    )
+                } else if c.writes.is_empty() {
                     String::new()
                 } else {
                     format!(" [writes: {}]", c.write_label())

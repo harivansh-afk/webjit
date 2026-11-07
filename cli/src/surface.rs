@@ -981,9 +981,35 @@ impl Surface for ChromeSurface {
         self.finish(mark).await
     }
 
+    async fn submission_requests(&self) -> Result<Value, SurfaceError> {
+        let frames = self
+            .page
+            .cmd("Page.getFrameTree", json!({}))
+            .await
+            .map_err(err)?;
+        let frame = frames["frameTree"]["frame"]["id"]
+            .as_str()
+            .unwrap_or_default();
+        let recording = self.page.conn.recording.lock().unwrap();
+        if !recording.enabled() {
+            return Ok(Value::Null);
+        }
+        Ok(Value::Array(
+            recording
+                .rows
+                .iter()
+                .filter(|r| r["session"] == self.page.session && r["request"]["frame_id"] == frame)
+                .map(|r| {
+                    json!({"seq":r["seq"],"url":r["request"]["url"],"method":r["request"]["method"],
+                "resource_type":r["request"]["resource_type"],"page_url":r["page_url"]})
+                })
+                .collect(),
+        ))
+    }
+
     async fn form_identity(&self, r: Ref) -> Result<Value, SurfaceError> {
         let oid = self.object(r).await.map_err(err)?;
-        self.call(&oid, "function(){const f=this.form || this.closest('form'); return f ? {name:f.getAttribute('aria-label') || f.getAttribute('name') || '',action:f.action,method:f.method,target:f.target,control_name:this.getAttribute('name') || '',submit_action:this.getAttribute('formaction'),submit_method:this.getAttribute('formmethod')} : null}")
+        self.call(&oid, "function(){const f=this.form || this.closest('form'); const hint=this.type==='search' || !!this.closest('[role=search]'); return f ? {name:f.getAttribute('aria-label') || f.getAttribute('name') || '',action:f.action,method:f.method,target:f.target,control_name:this.getAttribute('name') || '',submit_action:this.getAttribute('formaction'),submit_method:this.getAttribute('formmethod'),search_hint:hint} : hint ? {search_hint:true} : null}")
             .await.map_err(err)
     }
 
