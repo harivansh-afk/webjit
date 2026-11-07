@@ -247,7 +247,7 @@ impl Run {
         // timeouts, other exit codes and malformed output remain child failures.
         let rejected = output.status.code() == Some(1)
             && !output.timed_out
-            && args.first() == Some(&"program")
+            && matches!(args.first(), Some(&"program" | &"do"))
             && parsed.as_ref().is_ok_and(|value| {
                 value["success"] == false
                     && value["answer"].is_string()
@@ -1263,3 +1263,6 @@ fn harness_cleanup_survives_failed_and_killed_cli() {
 
 #[path = "support/audit_cases.rs"]
 mod audit_cases;
+
+#[path = "support/playwright_actionability.rs"]
+mod playwright_actionability;

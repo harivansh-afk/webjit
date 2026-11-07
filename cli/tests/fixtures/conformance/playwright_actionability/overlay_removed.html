@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Actionability fixture</title>
+<style>body{height:3000px}button{position:absolute;top:1800px;width:200px;height:80px}</style>
+<button onclick="audit.clicks++;report.textContent='UNCOVERED'">Covered briefly</button>
+<div id="overlay" style="position:fixed;inset:0;background:#ddd;z-index:9" onpointerdown="audit.overlayClicks++"></div>
+<p id="report">UNCHANGED</p><script>window.audit={clicks:0,overlayClicks:0,removed:false};
+addEventListener('scroll',()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{overlay.remove();audit.removed=true})),{once:true});
+</script>

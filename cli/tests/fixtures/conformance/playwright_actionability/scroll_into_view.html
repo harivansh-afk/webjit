@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><title>Actionability fixture</title>
+<style>body{width:3400px;height:5000px}button{position:absolute;left:2600px;top:4000px;width:200px;height:80px}</style>
+<button onclick="audit.clicks++;audit.x=scrollX;audit.y=scrollY;const r=this.getBoundingClientRect();audit.inView=r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight;report.textContent='SCROLLED'">Far away</button>
+<p id="report">UNCHANGED</p><script>window.audit={clicks:0};</script>

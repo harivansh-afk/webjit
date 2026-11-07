@@ -1,0 +1,3 @@
+<!doctype html><meta charset="utf-8"><title>Actionability fixture</title>
+<button style="padding:0;width:200px;height:80px" onclick="audit.clicks++;audit.descendant=event.target===this.firstElementChild;report.textContent='CHILD-HIT'"><span style="display:block;width:100%;height:100%">Child hit</span></button>
+<p id="report">UNCHANGED</p><script>window.audit={clicks:0,descendant:false};</script>

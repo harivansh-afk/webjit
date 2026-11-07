@@ -1,0 +1,3 @@
+<!doctype html><meta charset="utf-8"><title>Actionability fixture</title>
+<button style="width:200px;height:80px" onclick="audit.clicks++;audit.self=event.target===this;report.textContent='SELF-HIT'">Self hit</button>
+<p id="report">UNCHANGED</p><script>window.audit={clicks:0,self:false};</script>

@@ -1,0 +1,3 @@
+<!doctype html><meta charset="utf-8"><title>Actionability fixture</title>
+<input id="target" aria-label="Frame note" oninput="parent.audit.inputs++">
+<button onclick="parent.audit.clicks++;parent.audit.value=target.value;parent.document.getElementById('report').textContent='FRAME-SAVED'">Frame save</button>

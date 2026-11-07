@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Actionability fixture</title>
+<style>body{height:3000px}#target{position:absolute;top:1800px;width:200px;height:80px}</style>
+<button id="target">Save replacement</button><p id="report">UNCHANGED</p><script>
+window.audit={clicks:0,replacements:0,oldClicks:0};target.onclick=()=>{audit.oldClicks++;report.textContent='OLD'};
+// Detach during the action's scroll/check phase, not between two completed actions.
+addEventListener('scroll',()=>{const old=target;const fresh=old.cloneNode(true);fresh.onclick=()=>{audit.clicks++;report.textContent='REPLACEMENT'};old.replaceWith(fresh);audit.replacements++},{once:true});
+</script>

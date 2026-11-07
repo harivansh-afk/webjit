@@ -1,0 +1,3 @@
+<!doctype html><meta charset="utf-8"><title>Actionability fixture</title>
+<style>@keyframes move{from{transform:translateX(0)}to{transform:translateX(150px)}}input{animation:move 1s linear infinite alternate}</style>
+<input id="target" aria-label="Message"><p id="report">UNCHANGED</p><script>window.audit={inputs:0};target.oninput=()=>{audit.inputs++;report.textContent=target.value};</script>

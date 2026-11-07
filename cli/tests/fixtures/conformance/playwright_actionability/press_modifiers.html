@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><title>Actionability fixture</title>
+<input id="target" aria-label="Message"><p id="report">UNCHANGED</p><script>
+window.audit={keys:[]};target.onkeydown=e=>{if(e.key.toLowerCase()==='k'){e.preventDefault();audit.keys.push({ctrl:e.ctrlKey,shift:e.shiftKey,alt:e.altKey,meta:e.metaKey});report.textContent=e.ctrlKey&&e.shiftKey?'MODIFIED':'RELEASED'}};
+</script>
