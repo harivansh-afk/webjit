@@ -126,6 +126,7 @@ pub enum LookResult {
         url: String,
         title: String,
         completeness: Value,
+        wall_s: f64,
     },
     Replay {
         #[serde(flatten)]
@@ -337,6 +338,7 @@ impl Ops {
         url: Option<&str>,
         task: Option<&str>,
     ) -> Result<LookResult> {
+        let start = Instant::now();
         let setup =
             tokio::time::timeout(webjit_cdp::budget::HOST_CALL, self.open_session(name, None))
                 .await;
@@ -400,6 +402,7 @@ impl Ops {
                 url: brief.url,
                 title: brief.title,
                 completeness: brief.completeness,
+                wall_s: start.elapsed().as_secs_f64(),
             })
         })
         .await

@@ -9,6 +9,12 @@ if(mode==='nested-shadow') {
 }
 if(mode==='deep-frame') main.innerHTML='<iframe title="Level one" src="frame.html?depth=1"></iframe>';
 if(mode==='foreign-frame') main.innerHTML=`<iframe title="Restricted records" sandbox src="${location.origin.replace('127.0.0.1','localhost')}/audit/frame.html?depth=3"></iframe>`;
+if(mode==='foreign-sibling') main.innerHTML=`<section aria-label="Safe"><p>SAFE-71</p></section><iframe title="Restricted records" sandbox src="${location.origin.replace('127.0.0.1','localhost')}/audit/frame.html?depth=3"></iframe>`;
+if(mode==='held-worker') {
+  main.innerHTML='<article>HELD-WORKER-71</article>';
+  // The bootstrap request never completes; the document itself is rendered.
+  new Worker('/audit/held-worker.js');
+}
 if(mode==='virtual') {
   main.innerHTML='<div role="list" aria-label="Records" ><div style="height:3000px"><p role="listitem">ROW-001</p></div></div>';
   window.onscroll=()=>{main.querySelector('[role=listitem]').textContent='ROW-100';};

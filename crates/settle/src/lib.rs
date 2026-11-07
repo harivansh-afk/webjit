@@ -1,6 +1,6 @@
 //! Quiescence: "the page has finished reacting to what we just did".
 //!
-//! Readiness follows pending browser/framework work and renderer idle checkpoints.
+//! Readiness follows pending browser/framework work and renderer task checkpoints.
 //! Budget exhaustion is incomplete evidence, never proof of readiness.
 
 mod navigation;
@@ -55,17 +55,31 @@ const BACKGROUND_TYPES: &[&str] = &[
 // work, not a network-idle condition. Parser/deferred resources still fence
 // rendering; an open data response (including one with headers) does not.
 const REQUEST_WINDOW: Duration = Duration::from_millis(500);
+// Autonomous fetch/XHR work started after load shares a shorter tail. Input,
+// explicit agent scripts and the document's own loading keep the cohort.
+const NETWORK_TAIL: Duration = Duration::from_millis(100);
 
 struct Request {
     kind: String,
     started: Instant,
     admitted: bool,
+    // Autonomous post-load fetch/XHR expire at the tail; input-owned data
+    // requests keep the whole cohort window.
+    tail: Option<Instant>,
+    // Request ownership is a document (frame + loader), not just a frame. A
+    // frame survives navigation, while its old document's work cannot fence
+    // the replacement document.
+    frame: Option<String>,
+    loader: Option<String>,
 }
 
 impl Request {
     fn deadline(&self) -> Option<Instant> {
-        (!matches!(self.kind.as_str(), "Document" | "Script" | "Stylesheet"))
-            .then_some(self.started + REQUEST_WINDOW)
+        if matches!(self.kind.as_str(), "Document" | "Script" | "Stylesheet") {
+            return None;
+        }
+        let window = self.started + REQUEST_WINDOW;
+        Some(self.tail.map_or(window, |tail| tail.min(window)))
     }
 
     fn blocking(&self, now: Instant) -> bool {
@@ -80,11 +94,9 @@ impl Request {
 #[derive(Default)]
 struct NetState {
     pending: HashMap<String, Request>,
-    // Request ownership is a document (frame + loader), not just a frame. A
-    // frame survives navigation, while its old document's work cannot fence
-    // the replacement document.
-    frames: HashMap<String, (String, String)>,
     request_until: Option<Instant>,
+    loaded: Option<Instant>,
+    action: Option<Instant>,
     requests: u64,
     navigations: u64,
     lost_events: bool,
@@ -97,14 +109,34 @@ impl NetState {
         self.request_until = Some(now + REQUEST_WINDOW);
     }
 
-    fn start(&mut self, id: String, kind: String, now: Instant) {
+    fn mark_action(&mut self, now: Instant) {
+        self.action = Some(now);
+        self.restart(now);
+    }
+
+    fn start(
+        &mut self,
+        id: String,
+        kind: String,
+        now: Instant,
+        frame: Option<&str>,
+        loader: Option<&str>,
+    ) {
         let admitted = self.request_until.is_none_or(|until| now <= until);
+        let owned = self.action.is_some_and(|at| now <= at + REQUEST_WINDOW);
+        // Autonomous post-load fetch/XHR cannot keep extending readiness.
+        let tail = (!owned && matches!(kind.as_str(), "Fetch" | "XHR"))
+            .then(|| self.loaded.map(|loaded| loaded + NETWORK_TAIL))
+            .flatten();
         self.pending.insert(
             id,
             Request {
                 kind,
                 started: now,
                 admitted,
+                tail,
+                frame: frame.map(str::to_owned),
+                loader: loader.map(str::to_owned),
             },
         );
     }
@@ -113,21 +145,22 @@ impl NetState {
         // An OOPIF handoff (reason=swap) moves completion events to another
         // CDP session. Detached frame requests cannot fence the parent forever.
         self.pending
-            .retain(|id, _| self.frames.get(id).is_none_or(|(f, _)| f != frame));
-        self.frames.retain(|_, (f, _)| f != frame);
+            .retain(|_, request| request.frame.as_deref() != Some(frame));
     }
 
     fn commit_document(&mut self, frame: &str, loader: &str) {
-        // Chrome can abandon old-document JSONP scripts without sending a
-        // loadingFinished/loadingFailed event. Only retire known old loaders;
-        // preserve the incoming Document and its scripts/styles, other frames,
-        // and requests whose ownership is unknown. Attribution counters survive.
-        self.pending.retain(|id, _| {
-            self.frames
-                .get(id)
-                .is_none_or(|(f, l)| f != frame || l.is_empty() || loader.is_empty() || l == loader)
+        // Chrome can abandon old-document JSONP scripts (or a favicon request)
+        // without sending a loadingFinished/loadingFailed event. Only retire
+        // this frame's known old loaders; preserve the incoming Document and
+        // its scripts/styles, other frames, and requests whose ownership is
+        // unknown. Attribution counters survive.
+        self.pending.retain(|_, request| {
+            request.frame.as_deref().is_some_and(|f| f != frame)
+                || request
+                    .loader
+                    .as_deref()
+                    .is_none_or(|l| l.is_empty() || loader.is_empty() || l == loader)
         });
-        self.frames.retain(|id, _| self.pending.contains_key(id));
     }
 
     fn quiet(&self) -> bool {
@@ -152,15 +185,26 @@ impl Settler {
     /// Installs the in-page instrumentation for current and future documents and starts
     /// following network events.
     pub async fn attach(page: Page) -> Result<Self> {
-        page.cmd(
-            "Page.addScriptToEvaluateOnNewDocument",
-            json!({"source": QUIET_SCRIPT}),
-        )
-        .await?;
+        // Background tabs must still service rendering frames. Emulation does
+        // not select the tab or steal the user's actual browser focus.
+        tokio::try_join!(
+            page.cmd(
+                "Emulation.setFocusEmulationEnabled",
+                json!({"enabled":true})
+            ),
+            page.cmd(
+                "Page.addScriptToEvaluateOnNewDocument",
+                json!({"source":QUIET_SCRIPT})
+            ),
+        )?;
         let _ = page
             .cmd("Runtime.evaluate", json!({"expression": QUIET_SCRIPT}))
             .await;
-        let mut initial = NetState::default();
+        let loaded = page.eval("document.readyState === 'complete'").await? == true;
+        let mut initial = NetState {
+            loaded: loaded.then(Instant::now),
+            ..Default::default()
+        };
         initial.restart(Instant::now());
         let net = Arc::new(Mutex::new(initial));
         let changed = Arc::new(Notify::new());
@@ -200,6 +244,12 @@ impl Settler {
                             s.writes += 1;
                         }
                         let kind = ev.params["type"].as_str().unwrap_or_default().to_string();
+                        // Worker bootstrap requests have no document loader and
+                        // finish on the worker target, not this page session.
+                        // Their DOM effects still invalidate renderer certificates.
+                        if worker_bootstrap(&ev.params) {
+                            continue;
+                        }
                         let now = Instant::now();
                         if kind == "Document" {
                             s.restart(now);
@@ -207,22 +257,28 @@ impl Settler {
                         if s.pending.len() >= 4096 {
                             s.lost_events = true;
                         } else {
-                            if let Some(frame) = ev.params["frameId"].as_str() {
-                                let loader = ev.params["loaderId"].as_str().unwrap_or_default();
-                                s.frames
-                                    .insert(id.clone(), (frame.to_owned(), loader.to_owned()));
-                            }
-                            s.start(id, kind, now);
+                            s.start(
+                                id,
+                                kind,
+                                now,
+                                ev.params["frameId"].as_str(),
+                                ev.params["loaderId"].as_str(),
+                            );
                         }
                     }
                     "Page.domContentEventFired" => s.restart(Instant::now()),
+                    "Page.loadEventFired" => {
+                        s.loaded = Some(Instant::now());
+                    }
                     "Page.frameDetached" => {
+                        // OOPIF bootstrap requests finish on the new renderer's
+                        // session. Retire only that frame's requests; accessible
+                        // same-origin frame loads must retain their network fence.
                         if let Some(frame) = ev.params["frameId"].as_str() {
                             s.detach_frame(frame);
                         }
                     }
                     "Network.loadingFinished" | "Network.loadingFailed" => {
-                        s.frames.remove(&id);
                         s.pending.remove(&id);
                     }
                     "Page.frameRequestedNavigation" => {
@@ -235,11 +291,17 @@ impl Settler {
                     }
                     "Page.frameNavigated" => {
                         s.navigations += 1;
-                        if let (Some(frame), Some(loader)) = (
-                            ev.params["frame"]["id"].as_str(),
-                            ev.params["frame"]["loaderId"].as_str(),
-                        ) {
-                            s.commit_document(frame, loader);
+                        let frame = &ev.params["frame"];
+                        match (frame["id"].as_str(), frame["loaderId"].as_str()) {
+                            (Some(id), Some(loader)) => s.commit_document(id, loader),
+                            // A committed document without ownership evidence
+                            // cannot be certified from the old request state.
+                            _ if frame["parentId"].is_null() => s.lost_events = true,
+                            _ => {}
+                        }
+                        if frame["parentId"].is_null() {
+                            s.loaded = None;
+                            s.action = None;
                         }
                     }
                     "Page.frameStartedNavigating" | "Page.navigatedWithinDocument" => {
@@ -259,7 +321,7 @@ impl Settler {
         })
     }
 
-    /// Invalidate the idle certificate at the input boundary.
+    /// Invalidate the render certificate at the input boundary.
     pub async fn restart_quiet_window(&self) -> Result<()> {
         self.net.lock().unwrap().restart(Instant::now());
         let result = self
@@ -295,16 +357,21 @@ impl Settler {
             .unwrap()
             .mark(&self.page.session, kind, target)
     }
+    /// Explicit agent scripts own their asynchronous work, just like input.
+    pub fn mark_script(&self) {
+        self.net.lock().unwrap().mark_action(Instant::now());
+    }
+
     /// Reset in-page counters and retain the actual focus/target nodes across the action.
     /// CDP counters survive document replacement, unlike the injected script.
     pub async fn mark_action(
         &self,
         object_id: Option<&str>,
     ) -> Result<(u64, u64, String, u64, u64)> {
-        self.net.lock().unwrap().restart(Instant::now());
+        self.net.lock().unwrap().mark_action(Instant::now());
         let function = r#"function() {
             const q = window.__webjitQuiet;
-            q.restart();
+            (q.markAction || q.restart)();
             q.action = {focus: document.activeElement, target: this === window ? document.activeElement : this,
                         url: location.href, dom: q.domDigest()};
             const t = q.action.target;
@@ -381,7 +448,7 @@ impl Settler {
     }
 
     pub fn budget(&self) -> Duration {
-        // Leave room inside the 15 s host-call wall to lift partial evidence.
+        // Leave room inside the host-call wall to lift partial evidence.
         webjit_cdp::budget::scaled(self.timeout).min(Duration::from_secs(10))
     }
 
@@ -406,6 +473,7 @@ impl Settler {
                 );
                 return Ok(false);
             }
+            let navigation = self.net.lock().unwrap().navigations;
             let left = budget.saturating_sub(start.elapsed());
             let expression = format!("{QUIET_WAIT}({})", left.as_millis());
             let renderer_span = profile::span("readiness.renderer");
@@ -427,10 +495,19 @@ impl Settler {
             if !ready {
                 return Ok(false);
             }
-            if self.network_quiet() {
-                return Ok(true);
+            {
+                let net = self.net.lock().unwrap();
+                // A fast certificate from the old execution context cannot
+                // certify the document that committed while it was in flight.
+                if net.navigations != navigation {
+                    continue;
+                }
+                if net.quiet() {
+                    return Ok(true);
+                }
             }
             let _network_span = profile::span("readiness.network");
+            let left = budget.saturating_sub(start.elapsed());
             let delay = {
                 let now = Instant::now();
                 self.net
@@ -441,22 +518,15 @@ impl Settler {
                     .filter(|request| request.blocking(now))
                     .filter_map(Request::deadline)
                     .min()
-                    .map(|deadline| deadline.saturating_duration_since(now))
-                    .unwrap_or_else(|| budget.saturating_sub(start.elapsed()))
+                    .map_or(left, |deadline| deadline.saturating_duration_since(now))
             };
-            if tokio::time::timeout(budget.saturating_sub(start.elapsed()), async {
-                tokio::select! {
-                    _ = self.changed.notified() => {},
-                    _ = tokio::time::sleep(delay) => {},
-                }
-            })
-            .await
-            .is_err()
-            {
-                return Ok(false);
-            }
+            let _ = tokio::time::timeout(delay.min(left), self.changed.notified()).await;
         }
     }
+}
+
+fn worker_bootstrap(params: &Value) -> bool {
+    params["type"] == "Script" && params["loaderId"] == "" && params["initiator"]["type"] == "other"
 }
 
 impl Drop for Settler {
@@ -468,6 +538,10 @@ impl Drop for Settler {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn start(state: &mut NetState, id: &str, kind: &str, now: Instant) {
+        state.start(id.into(), kind.into(), now, None, None);
+    }
 
     #[test]
     fn committed_document_retires_only_its_old_loader() {
@@ -482,10 +556,7 @@ mod tests {
             ("child", "Script", "child", "other"),
             ("unknown", "Script", "main", ""),
         ] {
-            state.start(id.into(), kind.into(), now);
-            state
-                .frames
-                .insert(id.into(), (frame.into(), loader.into()));
+            state.start(id.into(), kind.into(), now, Some(frame), Some(loader));
         }
         state.requests = 7;
         state.submissions = 1;
@@ -493,7 +564,6 @@ mod tests {
         assert!(!state.pending.contains_key("suggestion"));
         assert!(!state.pending.contains_key("xhr"));
         assert_eq!(state.pending.len(), 5);
-        assert_eq!(state.frames.len(), 5);
         assert_eq!((state.requests, state.submissions), (7, 1));
         assert!(!state.ready_at(now + Duration::from_secs(5)));
         // An uncommitted navigation must not discard current resource fences.
@@ -505,27 +575,105 @@ mod tests {
         assert!(state.ready_at(now));
         state.lost_events = true;
         state.commit_document("main", "next");
+        assert!(
+            !state.ready_at(now),
+            "navigation cannot repair lost evidence"
+        );
+    }
+
+    #[test]
+    fn navigation_retires_old_requests_but_preserves_the_new_document() {
+        let mut state = NetState::default();
+        let now = Instant::now();
+        for (id, loader, kind) in [
+            ("favicon", "old", "Other"),
+            ("document", "new", "Document"),
+            ("script", "new", "Script"),
+        ] {
+            state.start(id.into(), kind.into(), now, None, Some(loader));
+        }
+        state.commit_document("main", "new");
+        assert!(!state.pending.contains_key("favicon"));
+        assert_eq!(state.pending.len(), 2);
         assert!(!state.ready_at(now));
+        state.pending.remove("document");
+        assert!(!state.ready_at(now));
+        state.pending.remove("script");
+        assert!(state.ready_at(now));
     }
 
     #[test]
     fn detached_frame_releases_only_its_requests() {
         let mut state = NetState::default();
         let now = Instant::now();
-        state.start("parent".into(), "Fetch".into(), now);
-        state.start("child".into(), "Document".into(), now);
-        state
-            .frames
-            .insert("parent".into(), ("main".into(), "parent-loader".into()));
-        state
-            .frames
-            .insert("child".into(), ("playground".into(), "child-loader".into()));
+        state.start(
+            "parent".into(),
+            "Fetch".into(),
+            now,
+            Some("main"),
+            Some("parent-loader"),
+        );
+        state.start(
+            "child".into(),
+            "Document".into(),
+            now,
+            Some("playground"),
+            Some("child-loader"),
+        );
         state.detach_frame("playground");
         assert!(!state.pending.contains_key("child"));
         assert!(state.pending.contains_key("parent"));
         assert!(!state.ready_at(now));
         state.pending.clear();
+        assert!(
+            state.ready_at(now),
+            "renderer certificates own mutation quiescence"
+        );
+    }
+
+    #[test]
+    fn worker_bootstrap_is_not_a_page_script_request() {
+        let worker = json!({"type":"Script","loaderId":"","initiator":{"type":"other"}});
+        assert!(worker_bootstrap(&worker));
+        assert!(!worker_bootstrap(
+            &json!({"type":"Script","loaderId":"document","initiator":{"type":"other"}})
+        ));
+        assert!(!worker_bootstrap(
+            &json!({"type":"Script","loaderId":"","initiator":{"type":"parser"}})
+        ));
+        assert!(!worker_bootstrap(
+            &json!({"type":"Fetch","loaderId":"","initiator":{"type":"other"}})
+        ));
+    }
+
+    #[test]
+    fn post_load_background_tail_does_not_expire_content_or_lost_events() {
+        let mut state = NetState::default();
+        let now = Instant::now();
+        state.loaded = Some(now);
+        start(&mut state, "late", "Fetch", now);
+        assert!(!state.ready_at(now + NETWORK_TAIL - Duration::from_millis(1)));
+        assert!(
+            state.ready_at(now + NETWORK_TAIL),
+            "autonomous post-load data expires at the tail"
+        );
+        state.pending.clear();
+        state.mark_action(now);
+        start(&mut state, "content", "Fetch", now);
+        assert!(!state.ready_at(now));
+        assert!(
+            !state.ready_at(now + NETWORK_TAIL),
+            "input-owned data keeps the whole cohort window, not the tail"
+        );
+        assert!(state.ready_at(now + REQUEST_WINDOW));
+        state.pending.remove("content");
         assert!(state.ready_at(now));
+        // Requests after the input window are autonomous again.
+        let later = now + REQUEST_WINDOW + Duration::from_millis(1);
+        start(&mut state, "poll", "Fetch", later);
+        assert!(state.ready_at(later), "the input window has closed");
+        state.lost_events = true;
+        assert!(!state.ready_at(now));
     }
 
     #[test]
@@ -541,21 +689,21 @@ mod tests {
             "EventSource",
             "WebSocket",
         ] {
-            state.start(kind.into(), kind.into(), now);
+            start(&mut state, kind, kind, now);
         }
         assert!(state.ready_at(now));
         for kind in ["Document", "Stylesheet", "Script", "Fetch", "XHR"] {
-            state.start("content".into(), kind.into(), now);
+            start(&mut state, "content", kind, now);
             assert!(
                 !state.ready_at(now),
                 "{kind} must retain its readiness fence"
             );
             state.pending.remove("content");
         }
-        state.start("slow".into(), "Script".into(), now);
+        start(&mut state, "slow", "Script", now);
         assert!(
             !state.ready_at(now + Duration::from_secs(5)),
-            "deferred scripts still fence rendering"
+            "deferred scripts still fence rendering; age never completes them"
         );
         state.pending.remove("slow");
         assert!(state.ready_at(now));
@@ -566,12 +714,12 @@ mod tests {
         let mut state = NetState::default();
         let now = Instant::now();
         state.restart(now);
-        state.start("poll".into(), "XHR".into(), now);
-        state.start("fetch".into(), "Fetch".into(), now);
+        start(&mut state, "poll", "XHR", now);
+        start(&mut state, "fetch", "Fetch", now);
         assert!(!state.ready_at(now + REQUEST_WINDOW - Duration::from_millis(1)));
         assert!(state.ready_at(now + REQUEST_WINDOW));
         let later = now + REQUEST_WINDOW + Duration::from_millis(1);
-        state.start("next-poll".into(), "XHR".into(), later);
+        start(&mut state, "next-poll", "XHR", later);
         assert!(
             state.ready_at(later),
             "background traffic cannot extend the cohort"
@@ -581,7 +729,7 @@ mod tests {
             state.ready_at(later),
             "a new action must not re-enroll old polls"
         );
-        state.start("action-data".into(), "Fetch".into(), later);
+        start(&mut state, "action-data", "Fetch", later);
         assert!(!state.ready_at(later));
         state.pending.remove("action-data");
         assert!(

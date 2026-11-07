@@ -16,6 +16,11 @@ use webjit_cdp::Browser;
 use webjit_core::Surface;
 
 const CASES: &[(&str, &str, Option<&str>)] = &[
+    (
+        "mdn",
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+        None,
+    ),
     ("books", "https://books.toscrape.com/", None),
     (
         "dropdown",
@@ -57,7 +62,7 @@ async fn run(browser: &Browser, url: &str, selector: Option<&str>) -> Result<Val
         let brief = webjit_lift::compact(&tree, 1200, false);
         let compact = start.elapsed().as_secs_f64() * 1000.;
         let mut row = json!({"attach":attach,"navigate":navigate,"settle":settle,
-            "lift":lift,"compact":compact,"total":navigate+settle+lift+compact,
+            "lift":lift,"compact":compact,"readiness_total":s.settle_time_ms(),"total":navigate+settle+lift+compact,
             "quiet":quiet,"brief_bytes":brief.len(),"nodes":tree.root.walk().count(),"url":tree.url,"title":tree.title});
         if let Some(selector) = selector {
             let r = s.find_css(selector).await?[0];

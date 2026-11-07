@@ -140,11 +140,6 @@ impl ChromeSurface {
         // This applies only to our tab, including attached/headed Chrome.
         page.cmd("Network.setCacheDisabled", json!({"cacheDisabled":true}))
             .await?;
-        page.cmd(
-            "Emulation.setFocusEmulationEnabled",
-            json!({"enabled": true}),
-        )
-        .await?;
         let use_agent = page.agent_available().await?;
         let navigation = if use_agent {
             Some(NavigationBarrier::attach(page.clone()).await?)
@@ -244,7 +239,7 @@ impl ChromeSurface {
                     .await
                     .map_err(err)?;
                 if tree.root.states.iter().any(|s| s == "partial") {
-                    return Err(SurfaceError::Action("incomplete partial_tree: selected subtree contains inaccessible content; choose an accessible target".into()));
+                    return Err(incomplete_tree_error(&tree));
                 }
                 if exhausted {
                     mark_budget(&mut tree);
@@ -257,7 +252,7 @@ impl ChromeSurface {
             .await
             .map_err(err)?;
         if tree.root.states.iter().any(|s| s == "partial") {
-            return Err(SurfaceError::Action("incomplete partial_tree: inaccessible frame content; read an accessible target instead".into()));
+            return Err(incomplete_tree_error(&tree));
         }
         if exhausted {
             mark_budget(&mut tree);
@@ -677,6 +672,15 @@ impl ChromeSurface {
     }
 }
 
+fn incomplete_tree_error(tree: &Tree) -> SurfaceError {
+    let reason = if tree.root.states.iter().any(|s| s == "cross-origin") {
+        "cross-origin"
+    } else {
+        "partial_tree"
+    };
+    SurfaceError::Action(format!("incomplete reason={reason}: selected scope contains inaccessible content; read an accessible target instead"))
+}
+
 fn key_info(key: &str) -> (&'static str, u64, Option<&'static str>) {
     match key {
         "Enter" => ("Enter", 13, Some("\r")),
@@ -926,7 +930,14 @@ impl Surface for ChromeSurface {
     async fn js(&self, expression: &str) -> Result<Value, SurfaceError> {
         self.record_action("js", None, expression).await;
         self.invalidate().await;
-        self.page.js(expression).await.map_err(err)
+        self.settler.mark_script();
+        // Older in-page hooks have no markAction; they fall back to restart.
+        self.page
+            .js(&format!(
+                "(window.__webjitQuiet && ((window.__webjitQuiet.markAction || window.__webjitQuiet.restart || Object)()), ({expression}))"
+            ))
+            .await
+            .map_err(err)
     }
     async fn fetch(
         &self,
@@ -1499,6 +1510,30 @@ mod hit_test_tests {
 #[cfg(test)]
 mod observation_contract_tests {
     use super::*;
+    #[tokio::test]
+    #[ignore = "requires disposable stock Chromium at WEBJIT_CDP"]
+    async fn inaccessible_frame_marks_document_but_not_accessible_subtree() -> Result<()> {
+        let browser = Browser::connect(&std::env::var("WEBJIT_CDP")?).await?;
+        let target = browser.new_target("about:blank", true).await?;
+        let result = async {
+            let surface = ChromeSurface::attach(&browser, &target, false).await?;
+            surface.navigate("data:text/html,<main><p>Safe text</p><iframe sandbox srcdoc='<p>Restricted text</p>'></iframe></main>").await?;
+            assert!(surface.settle().await?);
+            let tree = surface.tree().await?;
+            assert_eq!(webjit_lift::completeness(&tree, None)["reason"], "cross-origin");
+            let main = surface.find_css("main").await?[0];
+            let error = surface.read_tree(Some(Target { r#ref: Some(main), ..Default::default() })).await.unwrap_err();
+            assert!(error.to_string().contains("reason=cross-origin"), "{error}");
+            let paragraph = surface.find_css("main > p").await?[0];
+            let tree = surface.read_tree(Some(Target { r#ref: Some(paragraph), ..Default::default() })).await?;
+            assert_eq!(webjit_lift::completeness(&tree, None)["complete"], true);
+            assert!(tree.root.prose().contains("Safe text"));
+            Ok::<_, anyhow::Error>(())
+        }.await;
+        browser.close_target(&target).await?;
+        result
+    }
+
     #[tokio::test]
     #[ignore = "requires disposable stock Chromium at WEBJIT_CDP"]
     async fn css_batches_preserve_selector_order_and_cache_rejects_mutation() -> Result<()> {
