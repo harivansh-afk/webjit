@@ -16,10 +16,7 @@ fn read(path: &Path) -> Option<Value> {
     serde_json::from_slice(&std::fs::read(path).ok()?).ok()
 }
 fn write(path: &Path, value: &Value) -> Result<()> {
-    let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
-    std::fs::write(&tmp, serde_json::to_vec(value)?)?;
-    std::fs::rename(tmp, path)?;
-    Ok(())
+    crate::browser::files::write_atomic(path, &serde_json::to_vec(value)?)
 }
 fn root() -> PathBuf {
     crate::browser::state_dir().join("prefetch")
@@ -130,15 +127,14 @@ pub async fn run(cdp: Option<&str>, name: &str, raw: &str, notify: bool) -> Resu
     let log = root().join(format!("{id}.log"));
     let mut record =
         json!({"id":id,"url":url.as_str(),"session":name,"outcome":"running","ms":0,"log":log});
-    // A process watchdog also covers spawn_blocking browser locks/runtime shutdown.
-    // Tokio cancellation alone cannot terminate a blocked flock worker.
+    // Hard watchdog covers helper/runtime failures beyond the async deadline.
     let (done, watchdog) = std::sync::mpsc::channel::<()>();
     let mut expired = record.clone();
     std::thread::spawn(move || {
-        if watchdog
-            .recv_timeout(Duration::from_secs(8).saturating_sub(start.elapsed()))
-            .is_err()
-        {
+        if matches!(
+            watchdog.recv_timeout(Duration::from_secs(8).saturating_sub(start.elapsed())),
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout)
+        ) {
             expired["outcome"] = json!("timeout");
             expired["ms"] = json!(start.elapsed().as_millis() as u64);
             expired["error"] = json!("hard eight-second prefetch deadline");
@@ -195,7 +191,10 @@ pub async fn run(cdp: Option<&str>, name: &str, raw: &str, notify: bool) -> Resu
             let surface = crate::session::attach(&browser, &target, &endpoint).await?;
             eprintln!("prefetch {id}: navigate {url}");
             surface.navigate(url.as_str()).await?;
-            surface.settle().await?;
+            anyhow::ensure!(
+                surface.settle().await?,
+                "Speculative tab did not settle; retry with look(url) to inspect readiness"
+            );
             anyhow::ensure!(
                 surface.url().await? != "about:blank",
                 "navigation left speculative tab blank"
@@ -271,7 +270,6 @@ pub async fn run(cdp: Option<&str>, name: &str, raw: &str, notify: bool) -> Resu
     }
     write(&root().join("latest.json"), &record)?;
     eprintln!("prefetch outcome: {record}");
-    // Exit bypasses any outstanding blocking browser-lock thread after timeout.
     // This subcommand is exclusively a detached/one-shot helper.
     unsafe {
         libc::close(libc::STDOUT_FILENO);

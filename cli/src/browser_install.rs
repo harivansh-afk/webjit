@@ -1,11 +1,13 @@
-//! Verified patched-browser releases. The source manifest is explicit and portable.
+//! Patched releases: HTTPS/file manifests are explicitly trusted publishers.
+//! SHA-256 verifies bytes against that manifest, not independent authenticity.
+use crate::browser::{download, files};
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeMap,
     fs,
-    io::{Read, Write},
+    io::{Read, Seek, SeekFrom},
     os::unix::fs::PermissionsExt,
     path::{Path, PathBuf},
     time::Duration,
@@ -50,18 +52,6 @@ pub fn platform() -> String {
         }
     )
 }
-fn local(url: &str) -> Result<Option<PathBuf>> {
-    let url = reqwest::Url::parse(url)
-        .context("manifest and asset locations must be https:// URLs or file:// URLs")?;
-    match url.scheme() {
-        "file" => Ok(Some(
-            url.to_file_path()
-                .map_err(|_| anyhow::anyhow!("invalid file URL"))?,
-        )),
-        "https" | "http" => Ok(None),
-        _ => bail!("unsupported download scheme; use https:// or file://"),
-    }
-}
 fn validate(manifest: &Manifest, asset: &Asset) -> Result<()> {
     anyhow::ensure!(
         !manifest.chromium.is_empty()
@@ -84,32 +74,23 @@ fn validate(manifest: &Manifest, asset: &Asset) -> Result<()> {
         asset.kind != "appimage" || cfg!(target_os = "linux"),
         "AppImage assets require Linux"
     );
+    download::local(&asset.url)?;
     Ok(())
 }
 async fn manifest(http: &reqwest::Client, url: &str) -> Result<Manifest> {
-    match local(url)? {
-        Some(path) => Ok(serde_json::from_slice(&fs::read(path)?)?),
-        None => Ok(http
-            .get(url)
-            .send()
-            .await?
-            .error_for_status()?
-            .json()
-            .await?),
-    }
+    let bytes = download::read(http, url, download::MANIFEST_BYTES).await?;
+    serde_json::from_slice(&bytes)
+        .context("Invalid browser manifest JSON; check the manifest and retry browser install")
 }
 
 pub async fn install(override_url: Option<&str>) -> Result<Option<Installed>> {
     let Some(url) = override_url else {
         return Ok(None);
     };
-    let http = reqwest::Client::builder()
-        .connect_timeout(Duration::from_secs(20))
-        .timeout(Duration::from_secs(900))
-        .build()?;
+    let http = download::client()?;
     let manifest = match tokio::time::timeout(Duration::from_secs(30), manifest(&http, url)).await {
         Ok(Ok(m)) => m,
-        Ok(Err(e)) => return Err(e.context("cannot read patched browser manifest")),
+        Ok(Err(e)) => return Err(e.context("Cannot read patched browser manifest; check its HTTPS/file URL and retry `webjit browser install --manifest URL`")),
         Err(_) => bail!("patched browser manifest timed out; retry browser install"),
     };
     let Some(asset) = manifest.assets.get(&platform()) else {
@@ -123,6 +104,7 @@ pub async fn install(override_url: Option<&str>) -> Result<Option<Installed>> {
     let root = webjit_core::data_dir().join("browser");
     install_asset(&http, &manifest, asset, &root)
         .await
+        .context("Cannot install patched browser; check the manifest/asset URL and retry `webjit browser install --manifest URL`")
         .map(Some)
 }
 
@@ -139,58 +121,36 @@ async fn install_asset(
     } else {
         "webjit-chromium"
     });
-    let temporary = destination.join("download.tmp");
+    let mut temporary = tempfile::NamedTempFile::new_in(&destination)?;
     eprintln!(
         "webjit: downloading patched Chromium {} ({}) from {}",
         manifest.chromium,
         platform(),
         asset.url
     );
-    let transfer: Result<()> = async {
-        let mut file = fs::File::create(&temporary)?;
-        let mut hash = Sha256::new();
-        let mut size = 0u64;
-        if let Some(source) = local(&asset.url)? {
-            let mut input = fs::File::open(source)?;
-            let mut buffer = vec![0; 1024 * 1024];
-            loop {
-                let n = input.read(&mut buffer)?;
-                if n == 0 {
-                    break;
-                }
-                file.write_all(&buffer[..n])?;
-                hash.update(&buffer[..n]);
-                size += n as u64;
-            }
-        } else {
-            let mut response = http.get(&asset.url).send().await?.error_for_status()?;
-            while let Some(chunk) = response.chunk().await? {
-                file.write_all(&chunk)?;
-                hash.update(&chunk);
-                size += chunk.len() as u64;
-            }
+    download::transfer(http, &asset.url, temporary.as_file_mut()).await?;
+    temporary.as_file_mut().seek(SeekFrom::Start(0))?;
+    let mut hash = Sha256::new();
+    let mut buffer = [0; 64 * 1024];
+    loop {
+        let n = temporary.read(&mut buffer)?;
+        if n == 0 {
+            break;
         }
-        let actual = format!("{:x}", hash.finalize());
-        anyhow::ensure!(
-            actual.eq_ignore_ascii_case(&asset.sha256),
-            "browser checksum mismatch: expected {}, received {}; previous installation preserved",
-            asset.sha256,
-            actual
-        );
-        file.sync_all()?;
-        fs::set_permissions(&temporary, fs::Permissions::from_mode(0o755))?;
-        fs::rename(&temporary, &path)?;
-        eprintln!(
-            "webjit: verified sha256; installed {} MiB",
-            size / (1024 * 1024)
-        );
-        Ok(())
+        hash.update(&buffer[..n]);
     }
-    .await;
-    if transfer.is_err() {
-        let _ = fs::remove_file(&temporary);
-    }
-    transfer?;
+    let actual = format!("{:x}", hash.finalize());
+    anyhow::ensure!(actual.eq_ignore_ascii_case(&asset.sha256),
+        "browser checksum mismatch: expected {}, received {}; previous installation preserved; check the trusted manifest and retry browser install",
+        asset.sha256, actual);
+    temporary
+        .as_file()
+        .set_permissions(fs::Permissions::from_mode(0o755))?;
+    temporary.persist(&path).map_err(|e| e.error)?;
+    eprintln!(
+        "webjit: verified SHA-256 against the supplied manifest; installed {}",
+        path.display()
+    );
     let record = Installed {
         chromium: manifest.chromium.clone(),
         kind: asset.kind.clone(),
@@ -198,11 +158,10 @@ async fn install_asset(
         path,
         sha256: asset.sha256.clone(),
     };
-    fs::write(
-        root.join("installed.json.tmp"),
-        serde_json::to_vec_pretty(&record)?,
+    files::write_atomic(
+        &root.join("installed.json"),
+        &serde_json::to_vec_pretty(&record)?,
     )?;
-    fs::rename(root.join("installed.json.tmp"), root.join("installed.json"))?;
     Ok(record)
 }
 
@@ -215,10 +174,39 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn plaintext_manifests_and_assets_fail_before_publication() {
+        let error = install(Some("http://127.0.0.1:1/manifest.json"))
+            .await
+            .unwrap_err();
+        assert!(format!("{error:#}").contains("use https:// or file://"));
+        let root = tempfile::tempdir().unwrap();
+        let manifest = Manifest {
+            chromium: "1.2.3.4".into(),
+            assets: BTreeMap::new(),
+        };
+        let asset = Asset {
+            url: "http://127.0.0.1:1/browser".into(),
+            sha256: "0".repeat(64),
+            kind: "executable".into(),
+            args: vec![],
+        };
+        assert!(validate(&manifest, &asset).is_err());
+        assert!(
+            install_asset(&download::client().unwrap(), &manifest, &asset, root.path())
+                .await
+                .is_err()
+        );
+        assert!(!root.path().join("installed.json").exists());
+        assert_eq!(
+            fs::read_dir(root.path().join("1.2.3.4")).unwrap().count(),
+            0
+        );
+    }
+
+    #[tokio::test]
     async fn local_asset_is_verified_and_failed_replacement_preserves_installation() {
-        let root =
-            std::env::temp_dir().join(format!("webjit-browser-install-{}", std::process::id()));
-        fs::create_dir_all(&root).unwrap();
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
         let source = root.join("source");
         fs::write(&source, b"#!/bin/sh\nexit 0\n").unwrap();
         let bytes = fs::read(&source).unwrap();

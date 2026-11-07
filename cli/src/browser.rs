@@ -11,6 +11,14 @@ use std::{
     time::Duration,
 };
 
+pub(crate) mod download;
+pub(crate) mod files;
+
+#[cfg(test)]
+#[path = "browser/tests.rs"]
+mod lifecycle_tests;
+
+const ATTACH_AUTHORITY: &str = "Attached CDP grants access to this browser profile, cookies and signed-in accounts, including JavaScript and authenticated HTTP requests. Remote endpoints grant the same authority. Background tabs do not isolate account privileges.";
 const DEFAULT: Option<&str> = option_env!("WEBJIT_CHROMIUM_DEFAULT");
 const NAMES: &[&str] = &[
     "chromium",
@@ -25,6 +33,8 @@ const NAMES: &[&str] = &[
 
 #[derive(Subcommand)]
 pub enum BrowserCmd {
+    #[command(hide = true)]
+    Log,
     /// Start the persistent browser, keeping it offscreen when a display exists.
     Start {
         /// Show the browser window so you can log in.
@@ -38,13 +48,28 @@ pub enum BrowserCmd {
     Stop,
     /// Show the owned browser's status.
     Status,
-    /// Prefer an already-running Chrome; omit ENDPOINT to discover local CDP.
+    /// Use a running Chrome profile and its signed-in accounts.
+    ///
+    /// CDP grants JavaScript and HTTP access with that profile's cookies and storage,
+    /// including on remote endpoints. Background tabs do not isolate privileges.
+    /// Omit ENDPOINT to discover local CDP.
     Attach { endpoint: Option<String> },
     /// Revert to the owned browser without stopping the attached browser.
     Detach,
-    /// Allow temporary foreground action retries (default off).
-    Foreground { policy: ForegroundPolicy },
+    /// Delete owned downloads or profile data after stopping the owned browser.
+    Clean {
+        /// Delete downloaded browsers; system browsers are preserved.
+        #[arg(long, required_unless_present = "profile")]
+        downloads: bool,
+        /// Delete the owned profile, including cookies and signed-in accounts.
+        #[arg(long)]
+        profile: bool,
+    },
     /// Install stable Chrome for Testing, or a patched browser from --manifest.
+    ///
+    /// HTTPS authenticates the selected publisher; a supplied manifest's checksum
+    /// verifies its asset, not independent authenticity. CfT relies on HTTPS alone.
+    /// Local file manifests and executables are explicitly trusted input.
     Install {
         /// Install patched Chromium from an HTTPS or file manifest URL.
         #[arg(long)]
@@ -52,17 +77,9 @@ pub enum BrowserCmd {
     },
 }
 
-#[derive(Clone, Copy, clap::ValueEnum)]
-pub enum ForegroundPolicy {
-    On,
-    Off,
-}
-
 #[derive(Default, Serialize, Deserialize)]
 struct Preferences {
     endpoint: Option<String>,
-    #[serde(default)]
-    foreground: bool,
 }
 
 fn preferences() -> Result<Preferences> {
@@ -75,14 +92,10 @@ fn preferences() -> Result<Preferences> {
 }
 
 fn save_preferences(p: &Preferences) -> Result<()> {
-    let tmp = state_dir().join("attachment.json.tmp");
-    fs::write(&tmp, serde_json::to_vec_pretty(p)?)?;
-    fs::rename(tmp, state_dir().join("attachment.json"))?;
-    Ok(())
-}
-
-pub fn foreground_allowed() -> bool {
-    preferences().is_ok_and(|p| p.foreground)
+    files::write_atomic(
+        &state_dir().join("attachment.json"),
+        &serde_json::to_vec_pretty(p)?,
+    )
 }
 
 /// Explicit endpoints are external too, unless they identify our owned browser.
@@ -153,8 +166,8 @@ async fn attach(endpoint: Option<&str>) -> Result<Value> {
             p.endpoint = Some(endpoint.clone());
             save_preferences(&p)?;
             return Ok(
-                json!({"mode":"attached","cdp":endpoint,"version":v["Browser"],"foreground":p.foreground,
-                "text":format!("attached {} at {endpoint}; foreground retries {}", v["Browser"].as_str().unwrap_or("Chrome"), if p.foreground {"on"} else {"off"})}),
+                json!({"mode":"attached","cdp":endpoint,"version":v["Browser"],"authority":ATTACH_AUTHORITY,
+                "text":format!("attached {} at {endpoint}. {ATTACH_AUTHORITY}", v["Browser"].as_str().unwrap_or("Chrome"))}),
             );
         }
     }
@@ -289,16 +302,21 @@ fn discover() -> Result<Binary> {
             });
         }
     }
-    #[cfg(target_os = "macos")]
-    for root in [
-        PathBuf::from("/Applications"),
-        directories::BaseDirs::new()
-            .map(|base| base.home_dir().join("Applications"))
-            .unwrap_or_default(),
-    ]
-    .into_iter()
-    .filter(|root| !root.as_os_str().is_empty())
-    {
+    if cfg!(target_os = "macos") {
+        if let Some(binary) = mac_applications(&[
+            PathBuf::from("/Applications"),
+            directories::BaseDirs::new()
+                .map(|b| b.home_dir().join("Applications"))
+                .unwrap_or_default(),
+        ]) {
+            return Ok(binary);
+        }
+    }
+    bail!("No browser found: searched WEBJIT_CHROMIUM, the compiled default, installed patched Chromium, installed Chrome for Testing, PATH ({}) and macOS Applications folders; run `webjit browser install` or set WEBJIT_CHROMIUM", NAMES.join(", "))
+}
+
+fn mac_applications(roots: &[PathBuf]) -> Option<Binary> {
+    for root in roots.iter().filter(|r| !r.as_os_str().is_empty()) {
         for app in [
             "Google Chrome",
             "Chromium",
@@ -307,7 +325,7 @@ fn discover() -> Result<Binary> {
         ] {
             let path = root.join(format!("{app}.app/Contents/MacOS/{app}"));
             if executable(&path) {
-                return Ok(Binary {
+                return Some(Binary {
                     path,
                     kind: Kind::Stock,
                     args: vec![],
@@ -316,7 +334,24 @@ fn discover() -> Result<Binary> {
             }
         }
     }
-    bail!("No browser found: searched WEBJIT_CHROMIUM, the compiled default, installed patched Chromium, installed Chrome for Testing, PATH ({}) and macOS Applications folders; run `webjit browser install` or set WEBJIT_CHROMIUM", NAMES.join(", "))
+    None
+}
+
+/// One installation attempt per first run; explicit overrides never trigger downloads.
+async fn first_run_binary(
+    discover: impl Fn() -> Result<Binary>,
+    install: impl std::future::Future<Output = Result<Value>>,
+    explicit_override: bool,
+) -> Result<Binary> {
+    match discover() {
+        Ok(binary) => Ok(binary),
+        Err(error) if explicit_override => Err(error),
+        Err(_) => {
+            eprintln!("webjit: no browser found; running `webjit browser install` (one attempt)");
+            install.await.context("Automatic browser installation failed; run `webjit browser install`, or install Chrome/Chromium and set WEBJIT_CHROMIUM to its executable, then retry")?;
+            discover().context("Installed browser could not be discovered; run `webjit doctor` and set WEBJIT_CHROMIUM to the installed executable")
+        }
+    }
 }
 
 #[derive(Serialize, Deserialize)]
@@ -362,10 +397,7 @@ fn load() -> Option<State> {
     serde_json::from_slice(&fs::read(state_path()).ok()?).ok()
 }
 fn save(s: &State) -> Result<()> {
-    let tmp = state_dir().join("browser.json.tmp");
-    fs::write(&tmp, serde_json::to_vec_pretty(s)?)?;
-    fs::rename(tmp, state_path())?;
-    Ok(())
+    files::write_atomic(&state_path(), &serde_json::to_vec_pretty(s)?)
 }
 
 /// Recover a launch interrupted before the state file was written. Never adopt
@@ -493,11 +525,21 @@ pub async fn endpoint(explicit: Option<&str>) -> Result<String> {
             return Ok(s.endpoint());
         }
     }
-    run(&BrowserCmd::Start {
-        headed: false,
-        headless: false,
-    })
-    .await?;
+    {
+        let _lock = lock(state_dir().join("browser.lock")).await?;
+        // MCP prewarm discards stderr. Preserve its failure for the first tool,
+        // rather than repeating a potentially long failed download silently.
+        if owned().is_none() {
+            let failure = state_dir().join("start-error.json");
+            if let Ok(bytes) = fs::read(&failure) {
+                fs::remove_file(&failure)?;
+                let message: String = serde_json::from_slice(&bytes)
+                    .context("Invalid browser startup diagnostic; run `webjit browser start`")?;
+                bail!("Previous browser startup failed: {message}; run `webjit browser start` to retry");
+            }
+        }
+        start_recorded(false, false).await?;
+    }
     let endpoint = load()
         .context("Browser state missing after launch; run `webjit doctor`")?
         .endpoint();
@@ -526,6 +568,10 @@ pub async fn backfill_endpoint(explicit: Option<&str>) -> Result<String> {
 }
 
 pub async fn run(cmd: &BrowserCmd) -> Result<Value> {
+    if matches!(cmd, BrowserCmd::Log) {
+        files::copy_log(std::io::stdin().lock(), &state_dir())?;
+        return Ok(json!({}));
+    }
     fs::create_dir_all(state_dir())?;
     let _lock = lock(state_dir().join("browser.lock")).await?;
     if matches!(cmd, BrowserCmd::Start { .. } | BrowserCmd::Install { .. })
@@ -534,7 +580,8 @@ pub async fn run(cmd: &BrowserCmd) -> Result<Value> {
         bail!("An external Chrome is attached; run `webjit browser detach` before starting or installing an owned browser");
     }
     match cmd {
-        BrowserCmd::Start { headed, headless } => start(*headed, *headless).await,
+        BrowserCmd::Log => unreachable!("log helper handled before lifecycle lock"),
+        BrowserCmd::Start { headed, headless } => start_recorded(*headed, *headless).await,
         BrowserCmd::Stop => stop().await,
         BrowserCmd::Status => status().await,
         BrowserCmd::Attach { endpoint } => attach(endpoint.as_deref()).await,
@@ -545,12 +592,35 @@ pub async fn run(cmd: &BrowserCmd) -> Result<Value> {
             save_preferences(&p)?;
             Ok(json!({"mode":"owned","text":"detached; preferred browser is owned"}))
         }
-        BrowserCmd::Foreground { policy } => {
-            let mut p = preferences()?;
-            p.foreground = matches!(policy, ForegroundPolicy::On);
-            save_preferences(&p)?;
+        BrowserCmd::Clean { downloads, profile } => {
+            anyhow::ensure!(
+                owned().is_none(),
+                "Owned browser is running; run `webjit browser stop` before cleaning its data"
+            );
+            let data = webjit_core::data_dir();
+            for path in [
+                downloads.then(|| data.join("chrome")),
+                downloads.then(|| data.join("browser")),
+                profile.then(|| data.join("profile")),
+            ]
+            .into_iter()
+            .flatten()
+            {
+                match fs::remove_dir_all(&path) {
+                    Ok(()) => (),
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
+                    Err(e) => {
+                        return Err(e).with_context(|| {
+                            format!(
+                                "Cannot clean {}; check permissions and retry",
+                                path.display()
+                            )
+                        })
+                    }
+                }
+            }
             Ok(
-                json!({"foreground":p.foreground,"text":format!("temporary foreground retries {}", if p.foreground {"on"} else {"off"})}),
+                json!({"text":"Owned browser data cleaned", "downloads":downloads, "profile":profile}),
             )
         }
         BrowserCmd::Install { manifest } => install_browser(manifest.as_deref()).await,
@@ -558,24 +628,52 @@ pub async fn run(cmd: &BrowserCmd) -> Result<Value> {
 }
 
 pub(crate) async fn lock(path: PathBuf) -> Result<fs::File> {
-    tokio::task::spawn_blocking(move || {
-        fs::create_dir_all(path.parent().context("lock directory missing")?)?;
-        let lock = fs::OpenOptions::new()
-            .create(true)
-            .truncate(false)
-            .write(true)
-            .open(&path)?;
-        // Serializes start/stop/status across CLI processes; released on file close.
-        if unsafe { libc::flock(lock.as_raw_fd(), libc::LOCK_EX) } != 0 {
-            bail!(
-                "cannot lock {}: {}; retry the command",
-                path.display(),
-                std::io::Error::last_os_error()
-            );
+    use std::os::unix::fs::OpenOptionsExt;
+    fs::create_dir_all(path.parent().context("lock directory missing")?)?;
+    let file = fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .mode(0o600)
+        .open(&path)
+        .with_context(|| {
+            format!(
+                "Cannot open lock {}; check permissions and retry",
+                path.display()
+            )
+        })?;
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(30);
+    loop {
+        if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0 {
+            return Ok(file);
         }
-        Ok(lock)
-    })
-    .await?
+        let error = std::io::Error::last_os_error();
+        if !matches!(
+            error.kind(),
+            std::io::ErrorKind::WouldBlock | std::io::ErrorKind::Interrupted
+        ) {
+            return Err(error)
+                .with_context(|| format!("Cannot lock {}; retry the command", path.display()));
+        }
+        anyhow::ensure!(tokio::time::Instant::now() < deadline,
+            "Timed out waiting for lock {}; wait for the other browser command to finish, then retry", path.display());
+        // Dropping this future closes its descriptor; no worker survives cancellation.
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+}
+
+async fn start_recorded(headed: bool, headless: bool) -> Result<Value> {
+    let result = start(headed, headless).await;
+    let path = state_dir().join("start-error.json");
+    match &result {
+        Ok(_) => {
+            let _ = fs::remove_file(path);
+        }
+        Err(error) => {
+            files::write_atomic(&path, &serde_json::to_vec(&format!("{error:#}"))?)?;
+        }
+    }
+    result
 }
 
 async fn install_browser(manifest: Option<&str>) -> Result<Value> {
@@ -593,7 +691,7 @@ async fn status() -> Result<Value> {
         let v = version(&endpoint).await.ok();
         return Ok(
             json!({"mode":"attached","running":v.is_some(),"cdp":endpoint,"version":v.as_ref().map(|v| &v["Browser"]),
-            "foreground":foreground_allowed(),"text":format!("attached browser at {endpoint} ({})", if v.is_some() {"reachable"} else {"unavailable; restart Chrome or run `webjit browser detach`"})}),
+            "authority":ATTACH_AUTHORITY,"text":format!("attached browser at {endpoint} ({})", if v.is_some() {"reachable"} else {"unavailable; restart Chrome or run `webjit browser detach`"})}),
         );
     }
     let Some(s) = owned() else {
@@ -666,21 +764,13 @@ async fn start(headed: bool, headless: bool) -> Result<Value> {
     drop(probe);
     let profile = webjit_core::data_dir().join("profile");
     fs::create_dir_all(&profile)?;
-    let binary = match discover() {
-        Ok(binary) => binary,
-        Err(error) if std::env::var_os("WEBJIT_CHROMIUM").is_some_and(|v| !v.is_empty()) => {
-            return Err(error)
-        }
-        Err(_) => {
-            eprintln!("webjit: no browser found; running `webjit browser install` (one attempt)");
-            install_browser(None).await.context("Automatic browser installation failed; install Chromium with your package manager and set WEBJIT_CHROMIUM, then retry")?;
-            discover()?
-        }
-    };
-    let log = fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(state_dir().join("browser.log"))?;
+    let binary = first_run_binary(
+        discover,
+        install_browser(None),
+        std::env::var_os("WEBJIT_CHROMIUM").is_some_and(|v| !v.is_empty()),
+    )
+    .await?;
+    let log = files::browser_log(&state_dir())?;
     let mut command = binary.command();
     command
         .args([
@@ -719,7 +809,7 @@ async fn start(headed: bool, headless: bool) -> Result<Value> {
             Ok(())
         });
     }
-    let mut child = command.spawn().context("launch Chromium")?;
+    let mut child = command.spawn().with_context(|| format!("Cannot launch {}; check its permissions or set WEBJIT_CHROMIUM to a working Chrome executable, then retry `webjit browser start`", binary.path.display()))?;
     let pid = child.id();
     // Retain and reap the child even when this async start future is cancelled.
     std::thread::spawn(move || {
@@ -729,7 +819,7 @@ async fn start(headed: bool, headless: bool) -> Result<Value> {
         pid,
         port,
         profile,
-        start_ticks: birth(pid).context("Chromium exited during launch")?,
+        start_ticks: birth(pid).with_context(|| format!("Chromium {} exited during launch; see {} and set WEBJIT_CHROMIUM to a working Chrome executable, then retry `webjit browser start`", binary.path.display(), state_dir().join("browser.log").display()))?,
         headless: headless || !display,
         browser_kind: Some(binary.kind),
     };
@@ -850,19 +940,22 @@ fn platform() -> Result<&'static str> {
 }
 
 async fn install() -> Result<Value> {
-    use std::io::Write;
     let platform = platform()?;
-    let http = reqwest::Client::builder()
-        .timeout(Duration::from_secs(600))
-        .build()?;
-    let manifest: Value = http.get("https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json")
-        .send().await?.error_for_status()?.json().await?;
+    let http = download::client()?;
+    let metadata = download::read(&http, "https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json", download::MANIFEST_BYTES).await
+        .context("Cannot download Chrome for Testing metadata; check network access or install Chrome and set WEBJIT_CHROMIUM, then retry browser install")?;
+    let manifest: Value = serde_json::from_slice(&metadata).context(
+        "Invalid Chrome for Testing metadata; retry browser install or set WEBJIT_CHROMIUM",
+    )?;
     let stable = &manifest["channels"]["Stable"];
     let version = stable["version"]
         .as_str()
         .context("Stable Chrome version missing; retry `webjit browser install`")?;
     anyhow::ensure!(
-        version.bytes().all(|c| c.is_ascii_digit() || c == b'.'),
+        !version.is_empty()
+            && version
+                .split('.')
+                .all(|part| !part.is_empty() && part.bytes().all(|c| c.is_ascii_digit())),
         "Invalid Chrome version in download manifest"
     );
     let url = stable["downloads"]["chrome"].as_array().and_then(|a| a.iter().find(|v| v["platform"] == platform))
@@ -870,49 +963,48 @@ async fn install() -> Result<Value> {
     let root = webjit_core::data_dir().join("chrome");
     fs::create_dir_all(&root)?;
     let destination = root.join(format!("{version}-{platform}"));
+    download::local(url)?;
+    anyhow::ensure!(
+        reqwest::Url::parse(url)?.scheme() == "https",
+        "Chrome for Testing requires an HTTPS archive; retry browser install with trusted metadata"
+    );
     if !destination.exists() {
-        let staging = root.join("download.tmp");
-        if staging.exists() {
-            fs::remove_dir_all(&staging)?;
-        }
-        fs::create_dir(&staging)?;
-        let archive = staging.join("chrome.zip");
-        let mut file = fs::File::create(&archive)?;
-        let mut response = http.get(url).send().await?.error_for_status()?;
-        while let Some(chunk) = response.chunk().await? {
-            file.write_all(&chunk)?;
-        }
-        drop(file);
-        let unpack = staging.clone();
+        let staging = tempfile::tempdir_in(&root)?;
+        let archive = staging.path().join("chrome.zip");
+        download::transfer(&http, url, &mut fs::File::create(&archive)?).await
+            .context("Cannot download Chrome for Testing archive; check network access or set WEBJIT_CHROMIUM, then retry browser install")?;
+        // Keep the staging guard in the blocking job so cancellation cannot race
+        // extraction cleanup. No persistent version is visible until validated.
+        let destination_copy = destination.clone();
         tokio::task::spawn_blocking(move || -> Result<()> {
-            zip::ZipArchive::new(fs::File::open(&archive)?)?.extract(&unpack)?;
-            fs::remove_file(archive)?;
+            download::extract(&archive, staging.path())?;
+            fs::remove_file(&archive)?;
+            let binary = cft_binary(staging.path(), platform);
+            anyhow::ensure!(executable(&binary), "Downloaded Chrome is not executable at {}; install Chrome and set WEBJIT_CHROMIUM or retry browser install", binary.display());
+            fs::rename(staging.path(), &destination_copy)?;
             Ok(())
-        })
-        .await??;
-        fs::rename(staging, &destination)?;
+        }).await??;
     }
-    let binary =
-        destination
-            .join(format!("chrome-{platform}"))
-            .join(if cfg!(target_os = "macos") {
-                "Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
-            } else {
-                "chrome"
-            });
+    let binary = cft_binary(&destination, platform);
     anyhow::ensure!(
         executable(&binary),
         "Downloaded Chrome is not executable; remove {} and retry `webjit browser install`",
         destination.display()
     );
-    fs::write(
-        root.join("current.tmp"),
-        binary.to_string_lossy().as_bytes(),
-    )?;
-    fs::rename(root.join("current.tmp"), root.join("current"))?;
+    files::write_atomic(&root.join("current"), binary.to_string_lossy().as_bytes())?;
     Ok(
-        json!({"version":version,"path":binary,"text":format!("Installed Chrome for Testing {version}: {}", binary.display())}),
+        json!({"version":version,"path":binary,"authentication":"HTTPS metadata and archive; no independent digest","text":format!("Installed Chrome for Testing {version}: {} (HTTPS metadata/archive; no independent digest)", binary.display())}),
     )
+}
+
+fn cft_binary(destination: &std::path::Path, platform: &str) -> PathBuf {
+    destination
+        .join(format!("chrome-{platform}"))
+        .join(if platform.starts_with("mac-") {
+            "Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
+        } else {
+            "chrome"
+        })
 }
 
 fn bytes(path: &std::path::Path) -> u64 {
@@ -1009,12 +1101,13 @@ pub async fn doctor(explicit: Option<&str>) -> Result<Value> {
         "built in; deterministic local compiler".to_owned()
     };
     let atlas = webjit_core::atlas_dir();
-    let foreground = preferred.foreground;
-    let text = format!("JIT: {jit}\natlas: {} ({} bytes)\nbrowser: {browser}\nkind: {browser_kind} — {features}\npreferred: {mode}; foreground retries: {foreground}\nAgent engine probe (owned only): {agent:?}\nowned browser: {}\nCDP: {} ({})\nregistry: {} ({} bytes)\ndata: {} ({} bytes)\nstate: {} ({} bytes)\nsessions: {} ({} bytes)",
-        atlas.display(), bytes(&atlas), if owned.is_some() { "running" } else { "stopped" }, endpoint.as_deref().unwrap_or("not started; first browser command starts it"), if reachable { "reachable" } else { "not connected" },
+    let profile = data.join("profile");
+    let downloads = bytes(&data.join("chrome")).saturating_add(bytes(&data.join("browser")));
+    let text = format!("JIT: {jit}\natlas: {} ({} bytes)\nbrowser: {browser}\nkind: {browser_kind} — {features}\npreferred: {mode}\nCDP authority: {ATTACH_AUTHORITY}\nprofile: {} ({} bytes; cookies and account storage)\ndownloads: {downloads} bytes; stop owned browser then use `webjit browser clean --downloads` or `--profile`\nAgent engine probe (owned only): {agent:?}\nowned browser: {}\nCDP: {} ({})\nregistry: {} ({} bytes)\ndata: {} ({} bytes)\nstate: {} ({} bytes)\nsessions: {} ({} bytes)",
+        atlas.display(), bytes(&atlas), profile.display(), bytes(&profile), if owned.is_some() { "running" } else { "stopped" }, endpoint.as_deref().unwrap_or("not started; first browser command starts it"), if reachable { "reachable" } else { "not connected" },
         registry.display(), bytes(&registry), data.display(), bytes(&data), state.display(), bytes(&state), sessions.display(), bytes(&sessions));
     Ok(
-        json!({"jit":jit,"atlas":atlas,"browser":browser,"browser_kind":browser_kind,"mode":mode,"foreground":foreground,"features":features,"agent_engine":agent,"browser_found":binary.is_ok(),"running":reachable,"cdp":endpoint,"reachable":reachable,"registry":registry,"data_dir":data,"state_dir":state,"session_dir":sessions,"text":text}),
+        json!({"jit":jit,"atlas":atlas,"browser":browser,"browser_kind":browser_kind,"mode":mode,"authority":ATTACH_AUTHORITY,"profile_bytes":bytes(&profile),"download_bytes":downloads,"features":features,"agent_engine":agent,"browser_found":binary.is_ok(),"running":reachable,"cdp":endpoint,"reachable":reachable,"registry":registry,"data_dir":data,"state_dir":state,"session_dir":sessions,"text":text}),
     )
 }
 
@@ -1030,12 +1123,8 @@ mod tests {
         assert!(normalize_endpoint("ws://localhost:9222/devtools/browser/id").is_err());
         assert!(normalize_endpoint("file:///tmp/DevToolsActivePort").is_err());
         assert!(normalize_endpoint("localhost:9222").is_err());
-        let p: Preferences =
+        let _p: Preferences =
             serde_json::from_str(r#"{"endpoint":"http://localhost:9222"}"#).unwrap();
-        assert!(
-            !p.foreground,
-            "older attachment state must fail closed on foreground permission"
-        );
     }
     #[test]
     fn recovery_handles_chromium_process_titles_and_wrapper_switches() {
@@ -1107,6 +1196,98 @@ mod tests {
         );
         fs::remove_dir_all(root).unwrap();
     }
+    #[tokio::test(flavor = "current_thread")]
+    async fn cancelled_browser_waiter_closes_its_descriptor() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("browser.lock");
+        let first = lock(path.clone()).await.unwrap();
+        for _ in 0..4 {
+            let waiter = tokio::spawn(lock(path.clone()));
+            tokio::time::sleep(Duration::from_millis(20)).await;
+            waiter.abort();
+            assert!(waiter.await.unwrap_err().is_cancelled());
+        }
+        #[cfg(target_os = "linux")]
+        {
+            let descriptors = fs::read_dir("/proc/self/fd")
+                .unwrap()
+                .filter_map(|e| fs::read_link(e.ok()?.path()).ok())
+                .filter(|p| p == &path)
+                .count();
+            assert_eq!(
+                descriptors, 1,
+                "cancelled waiters retained browser lock descriptors"
+            );
+        }
+        drop(first);
+        drop(
+            tokio::time::timeout(Duration::from_millis(100), lock(path))
+                .await
+                .unwrap()
+                .unwrap(),
+        );
+    }
+
+    #[tokio::test]
+    async fn first_run_macos_fake_app_and_failed_download_have_next_steps() {
+        use std::{cell::Cell, os::unix::fs::PermissionsExt};
+        let root = tempfile::tempdir().unwrap();
+        let calls = Cell::new(0);
+        let app = root
+            .path()
+            .join("Applications/Google Chrome.app/Contents/MacOS/Google Chrome");
+        let applications = root.path().join("Applications");
+        let discovered = || {
+            calls.set(calls.get() + 1);
+            mac_applications(std::slice::from_ref(&applications)).context("No fake macOS browser")
+        };
+        let binary = first_run_binary(
+            discovered,
+            async {
+                fs::create_dir_all(app.parent().unwrap())?;
+                fs::write(&app, b"#!/bin/sh\nexit 0\n")?;
+                fs::set_permissions(&app, fs::Permissions::from_mode(0o755))?;
+                Ok(json!({"path":app}))
+            },
+            false,
+        )
+        .await
+        .unwrap();
+        assert_eq!(calls.get(), 2);
+        assert_eq!(binary.path, app);
+        assert_eq!(cft_binary(root.path(), "mac-arm64"), root.path().join("chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"));
+        let missing =
+            || mac_applications(&[root.path().join("missing")]).context("No fake macOS browser");
+        let result = first_run_binary(
+            missing,
+            async {
+                download::read(
+                    &download::client()?,
+                    "file:///nonexistent/webjit-macos-manifest.json",
+                    download::MANIFEST_BYTES,
+                )
+                .await?;
+                Ok(json!({}))
+            },
+            false,
+        )
+        .await;
+        let error = format!("{:#}", result.err().unwrap());
+        assert!(
+            error.contains("Automatic browser installation failed")
+                && error.contains("WEBJIT_CHROMIUM")
+                && error.contains("file:// path"),
+            "{error}"
+        );
+        let result = first_run_binary(
+            missing,
+            async { panic!("must not download for an invalid override") },
+            true,
+        )
+        .await;
+        assert!(result.is_err());
+    }
+
     #[test]
     fn pid_identity_rejects_reused_pid() {
         let pid = std::process::id();
