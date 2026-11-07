@@ -1914,3 +1914,92 @@ fn http_replay_fetch_only_transcript_stores_after_repair_and_compiles() {
     assert_eq!(replay["replay_mode"], "http", "{replay}");
     assert_eq!(replay["answer"], cold["answer"]);
 }
+
+#[test]
+#[ignore = "grounding regression: isolated stock Chromium and loopback JSON"]
+fn grounded_computation_cold_and_http_replay() {
+    let run = Run::new("grounded_computation");
+    run.start();
+    let source = include_str!("../../crates/program/tests/fixtures/fetch_topics_fstring.py")
+        .replace(
+            "https://meta.discourse.org",
+            &format!("{}/http_replay", run.server.base),
+        )
+        .replace("/latest?order=", "/index.html?order=")
+        .replace("/latest.json?", "/derived.json?");
+    let file = run.root.join("derived.py");
+    let registry = webjit_registry::Registry::open(run.root.join("data/webjit/registry"));
+    let url = format!("{}/http_replay/index.html?order=created", run.server.base);
+    fs::write(&file, source).unwrap();
+    let task = "list newest topics and count their replies";
+    let cold = run.cli_jit(&["do", file.to_str().unwrap(), "--task", task], true);
+    assert_eq!(cold["success"], true, "{cold}");
+    assert_eq!(cold["unverified"], json!([]), "{cold}");
+    let answer: Value = serde_json::from_str(cold["answer"].as_str().unwrap()).unwrap();
+    assert_eq!(answer.as_array().unwrap().len(), 5);
+    assert_eq!(answer[0]["title"], "Newest topic");
+    assert_eq!(answer[0]["replies"], 14);
+    assert!(
+        registry
+            .find(&format!("{}/ {task}", run.server.base))
+            .is_some(),
+        "grounded program not stored"
+    );
+    let replay = run.cli_jit(&["look", &url, "--task", task], true);
+    assert_eq!(replay["success"], true, "{replay}");
+    assert_eq!(replay["replayed"], true, "{replay}");
+    assert_eq!(replay["replay_mode"], "http", "{replay}");
+    assert_eq!(replay["unverified"], json!([]), "{replay}");
+    assert_eq!(replay["answer"], cold["answer"]);
+}
+
+#[test]
+#[ignore = "grounding negatives: isolated stock Chromium and loopback JSON"]
+fn grounded_computation_rejects_fabricated_leaves() {
+    let run = Run::new("ungrounded_computation");
+    run.start();
+    let source = include_str!("../../crates/program/tests/fixtures/fetch_topics_fstring.py")
+        .replace(
+            "https://meta.discourse.org",
+            &format!("{}/http_replay", run.server.base),
+        )
+        .replace("/latest?order=", "/index.html?order=")
+        .replace("/latest.json?", "/derived.json?");
+    let file = run.root.join("derived.py");
+    let registry = webjit_registry::Registry::open(run.root.join("data/webjit/registry"));
+    let url_expression = format!(
+        "f\"{}/http_replay/t/{{t['slug']}}/{{t['id']}}\"",
+        run.server.base
+    );
+    for (index, (from, to, missing)) in [
+        (
+            url_expression.as_str(),
+            "'https://fabricated.invalid/never/999999'",
+            "fabricated.invalid",
+        ),
+        ("t['posts_count']-1", "987654321", "987654321"),
+        ("t['title']", "'Newest subject'", "Newest subject"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let negative = source.replace(from, to);
+        fs::write(&file, negative).unwrap();
+        let task = format!("inspect topics variant {index}");
+        let result = run.cli_jit(&["do", file.to_str().unwrap(), "--task", &task], true);
+        assert!(
+            result["unverified"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|v| v.as_str().unwrap_or("").contains(missing)),
+            "{result}"
+        );
+        assert!(
+            registry
+                .find(&format!("{}/ {task}", run.server.base))
+                .is_none(),
+            "fabrication was stored"
+        );
+    }
+}

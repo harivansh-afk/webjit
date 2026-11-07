@@ -34,6 +34,7 @@ impl Executor {
         name: &str,
         args: &CallArgs,
         vars: &mut HashMap<String, String>,
+        derived_values: &[serde_json::Value],
     ) -> Result<Obj, String> {
         self.host_budget.charge(4096)?;
         for value in args.args() {
@@ -180,7 +181,10 @@ impl Executor {
         let action_kind = if name == "press" { "key" } else { name };
         let action_count = self.action_outcomes.len();
         let observation_count = self.evidence_log.len();
-        let value = match self.python_host_inner(name, args, vars).await {
+        let value = match self
+            .python_host_inner(name, args, vars, derived_values)
+            .await
+        {
             Ok(value) => {
                 if matches!(
                     name,
@@ -408,6 +412,7 @@ impl Executor {
         name: &str,
         args: &CallArgs,
         vars: &mut HashMap<String, String>,
+        derived_values: &[serde_json::Value],
     ) -> Result<Obj, String> {
         if name == "_write_guard" {
             let passed = boolean(args, 0, "passed", false)?;
@@ -528,8 +533,13 @@ impl Executor {
                 );
             }
             self.count_evidence(&answer)?;
-            self.unverified =
-                crate::grounding::unverified(&answer, &self.task, &self.evidence, &self.guards);
+            self.unverified = crate::grounding::unverified_value(
+                &value,
+                &self.task,
+                &self.evidence,
+                &self.guards,
+                derived_values,
+            );
             if self.unverified.is_empty() {
                 self.proof_summary = Some(std::collections::BTreeMap::from([(
                     "automatic grounding".into(),
