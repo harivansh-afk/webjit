@@ -330,6 +330,17 @@ def report(path):
                       f"{sum(v['impossible_task'] for v in verdicts)}/{len(group)} | {len(group) - len(verdicts)}/{len(group)} |")
 
 
+def arm_guidance(arm, binary=WEBJIT):
+    is_webjit = arm in {"webjit", "webjit-hook", "webjit-real"}
+    guidance = command([binary, "skills", "get"] if is_webjit else ["agent-browser", "skills", "get", "core"])
+    guidance += ("\nBenchmark: use only the supplied MCP browser tools; complete the whole task with look/do.\n" if is_webjit else
+                 "\nBenchmark: AGENT_BROWSER_SESSION and the isolated profile are inherited by every Bash call. Keep them; do not derive or override the session. Use only agent-browser commands, no external AI/chat, install, or browser attachment.\n")
+    if arm in REAL_ARMS:
+        guidance = guidance.replace("or browser attachment", "or changing browser attachment")
+        guidance += "\nThe harness already attached this session to its headed stock Chrome. Keep that connection; do not launch, reconnect, detach, or close the browser.\n"
+    return guidance
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -414,13 +425,7 @@ def main():
             if args.suite != "smoke":
                 manifest.update(suite=args.suite, prompt="task goal verbatim")
         for arm in arms:
-            is_webjit = arm in {"webjit", "webjit-hook", "webjit-real"}
-            guidance = command([manifest.get("webjit_binary", WEBJIT), "skills", "get"] if is_webjit else ["agent-browser", "skills", "get", "core"])
-            guidance += ("\nBenchmark: use only the supplied MCP browser tools; complete the whole task with look/do.\n" if is_webjit else
-                         "\nBenchmark: AGENT_BROWSER_SESSION and the isolated profile are inherited by every Bash call. Keep them; do not derive or override the session. Use only agent-browser commands, no external AI/chat, install, or browser attachment.\n")
-            if arm in REAL_ARMS:
-                guidance = guidance.replace("or browser attachment", "or changing browser attachment")
-                guidance += "\nThe harness already attached this session to its headed stock Chrome. Keep that connection; do not launch, reconnect, detach, or close the browser.\n"
+            guidance = arm_guidance(arm, manifest.get("webjit_binary", WEBJIT))
             manifest["guidance_sha256"][arm] = hashlib.sha256(guidance.encode()).hexdigest()
             if not manifest_path.exists():
                 (artifacts / f"{arm}-guidance.md").write_text(guidance)

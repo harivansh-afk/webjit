@@ -4,13 +4,143 @@ These are measurements of the Rust runtime with host-authored Python programs. R
 
 ## Method
 
-Each attempt runs real headless Claude Code through `claude -p`, rather than a model SDK or a synthetic agent loop. Both arms receive the same task prompt and recorded model. The available runs record `claude-opus-5-5`; manifests and transcripts identify the actual model, binary, guidance and versions. The exact protocol and metric definitions are in [bench/README.md](../bench/README.md); the harness and judge are [measure.py](../bench/measure.py) and [judge.py](../bench/judge.py).
+Each attempt runs real headless Claude Code through `claude -p`, rather than a model SDK or a synthetic agent loop. Both arms receive the same task prompt and recorded model. The earlier runs record `claude-opus-5-5`; the Reliability cohort below uses Sonnet. Manifests and transcripts identify the actual model, binary, guidance and versions. The exact protocol and metric definitions are in [bench/README.md](../bench/README.md); the harness and judge are [measure.py](../bench/measure.py) and [judge.py](../bench/judge.py).
 
 Headless browser arms use isolated per-task profiles and local storage. A warm webjit attempt retains its own learned registry/atlas state but gets a fresh browser profile; agent-browser gets another fresh attempt. The real-Chrome arms attach to separate harness-owned headed Chromium profiles, running under a private display when needed. Their profiles persist within each arm across tasks; they are initially clean profiles, not the user's authenticated daily Chrome. Claude Code remains headless even when Chrome is headed. Parallel workers and profile history can affect timing.
 
 The smoke suite uses substring checks on final answers. Those checks do not prove task completion, factual correctness or that an action happened. Online-Mind2Web uses a strict Opus text-evidence judge: it checks every task requirement against recorded tool inputs/results and the final answer. Submitted code and plausible claims are not evidence of execution. Screenshots are omitted, so this is not the official visual WebJudge protocol. Missing, errored or invalidated judgments are pending, never passes. No recorded attempt is excluded for CAPTCHA, blocked access, impossible tasks, execution errors or poor answers. Selected development cohorts remain labelled as selected cohorts. The OMW split is named Easy; descriptions of hard sites here refer to live-site difficulty, not a different dataset split.
 
 Wall time includes Claude/browser startup through Claude process exit and excludes harness preparation, cleanup and judging. Turns are Claude's `num_turns`, not tool calls. Tokens sum input, output, cache-read and cache-creation input tokens. Cost is Claude's estimate, not an invoice. Each median includes failures with available metrics; unavailable metrics are omitted. Costs and timing are not causal ablations across runtime revisions, task sets or host load.
+
+## Reliability
+
+The [ten-task cohort](../bench/reliability-tasks.json) replaces full OMW runs
+for a bounded release regression gate. Five tasks extend existing smoke questions;
+five add new questions on census-visited sites. Eight hosts cover Wikipedia
+search, PyPI release history, MDN cross-reference navigation, GitHub tags,
+archived HN comments, versioned Rust docs, book pagination/categories and quote
+filtering. Every selected [census record](../bench/results/census/sites.jsonl)
+loaded normally; [cohort provenance](../bench/results/2026-11-07-reliability-v1/task-evidence.md)
+links the fixed answer sources. Three tasks share Books to Scrape, so this is
+a selected public-site regression suite rather than an estimate across the web.
+
+[reliability.py](../bench/reliability.py) reuses `measure.run_one`, arm guidance,
+model selection, isolation and case-insensitive all-substring judging. Both
+headless arms receive identical prompts. Each task requires at least two page
+transitions or a filter; the checker validates the final answer and runner
+status, not that every transition occurred. Pinned releases and archived or
+static content avoid changing-count expectations. There is no model judge.
+Failures, challenges and timeouts stay in the denominator. This can detect
+regressions in the selected tasks; a substring pass alone cannot prove general
+reliability or factual correctness.
+
+The cold matrix is ten tasks × five independent repeats × two arms: 100 real
+Claude Code processes, `--model sonnet`, `--phase cold`, `--parallel 2`. The
+recorded model is `claude-sonnet-5-5`. Every repeat wipes learned storage and
+uses fresh HOME/config/state/runtime and a fresh headless Chromium profile.
+Port 19222 is never selected. The executable is built from this branch and
+frozen per label; manifests retain binary/source hashes, guidance and versions.
+Cold refers to local browser/webjit state, not provider prompt caches. Timing
+is measured with two contending workers and the inherited 600-second timeout.
+
+Commands and resume rules are in [bench/README.md](../bench/README.md#reliability-release-gate).
+For the cold matrix, `run` and `report` return nonzero for fewer than 50 successful webjit
+attempts, any planned webjit failure or any missing comparison row. Resume
+skips terminal failures; a new label starts a new sample. Per-task medians
+include failures with measurements. Nearest-rank p90 of five runs is the
+maximum. Displayed wall times round to one decimal and token medians to whole
+tokens; ratios use the unrounded medians. Tokens sum input, output and both
+cache categories. Summary ratios
+are pooled median webjit / pooled median agent-browser; values below 1 favor
+webjit. Rows also retain turns, costs and deopts from tool-result observations.
+
+Source: [cold result file](../bench/results/2026-11-07-reliability-v1.jsonl).
+Model: sonnet; repeats: 5; parallel: 2; mode: run.
+
+| Task | webjit pass | Wall median / p90 s | Tokens median | agent-browser pass | Wall median / p90 s | Tokens median |
+|---|---:|---:|---:|---:|---:|---:|
+| wiki-search | 4/5 | 327.4 / 600.4 | 27,705 | 3/5 | 13.8 / 18.8 | 28,762 |
+| pypi-history | 4/5 | 12.2 / 14.0 | 14,788 | 5/5 | 21.2 / 37.2 | 58,916 |
+| mdn-methods | 5/5 | 300.3 / 512.3 | 29,928 | 5/5 | 8.5 / 9.6 | 20,663 |
+| books-next | 5/5 | 11.3 / 13.2 | 13,501 | 5/5 | 13.5 / 14.9 | 42,120 |
+| books-travel | 5/5 | 9.9 / 12.5 | 13,696 | 5/5 | 9.4 / 13.3 | 25,899 |
+| github-tag | 2/5 | 600.2 / 600.2 | 31,394 | 5/5 | 16.1 / 18.6 | 28,591 |
+| hn-comment | 5/5 | 14.6 / 73.8 | 14,088 | 5/5 | 12.1 / 13.6 | 21,009 |
+| docs-buffer | 5/5 | 12.2 / 13.3 | 9,984 | 5/5 | 15.7 / 17.9 | 36,583 |
+| quotes-author | 5/5 | 8.7 / 10.2 | 8,850 | 5/5 | 8.6 / 9.4 | 20,344 |
+| books-poetry | 5/5 | 10.0 / 17.2 | 14,072 | 5/5 | 10.3 / 13.8 | 27,843 |
+
+webjit all-pass tasks 7/10; overall pass 45/50; agent-browser 48/50; wall ratio 0.98; token ratio 0.51 (webjit / agent-browser).
+Gate: FAIL; missing runs: 0; execution errors: 4; backfill errors: 0; deopts: 39 (unavailable: 4).
+Medians include failures; unavailable metrics omitted. p90 is nearest rank. Summary ratios divide pooled medians; missing repeats fail the gate.
+
+The release gate fails: Wikipedia 4/5, PyPI 4/5 and GitHub 2/5 prevent
+50/50. Four attempts exceeded the 600-second deadline and lack complete
+CLI tool traces and usage; the PyPI answer failure reported a Fastly client
+challenge. Agent-browser failed two Wikipedia attempts after permission
+denials. The passing GitHub repeat still records `pending_render` and
+readiness-budget deopts. These observations do not identify the exact hanging
+step in the timeout runs. Reported model cost is $2.294 across the 96
+attempts with usage, excluding the 4 unpriced timeouts.
+
+Deopts were recounted offline from saved MCP tool results, including the
+plain-text `DEOPT` form. [Recount provenance](../bench/results/2026-11-07-reliability-v1/deopts-recount.json)
+retains hashes, the extractor and an exact original-row backup. Scores,
+timings, tokens, costs and task definitions were unchanged. The executed
+harness snapshot remains beside each manifest.
+
+The preparation comparison selects the six tasks marked for platform/API data.
+For each webjit task, independent empty storage receives root-only preparation;
+the browser is then stopped and the task runs once with learned data retained
+and a fresh browser profile and agent state. This is **cold-after-backfill**,
+not a second execution of the task. Agent-browser runs once from empty cold
+storage. The frozen binary has no `backfill` command, so this measurement uses
+the requested **emulation: `webjit look <root>`**. Preparation stdout/stderr,
+wall time and learned-file inventories are saved beside the transcripts.
+No claim is made that this equals the unmerged backfill implementation.
+
+This comparison uses one worker alongside the cold matrix's sole remaining
+GitHub worker, after all nine other cold tasks completed. Total concurrency
+stays at two active browsers. The [overlap record](../bench/results/2026-11-07-reliability-backfill-v1/schedule.json)
+records that scheduling choice. Backfill rows therefore record `parallel: 1`;
+the cold matrix records `parallel: 2`. This overlap and differing worker limits
+are additional reasons to treat cold/prepared wall changes as descriptive.
+
+Preparation time is excluded from task wall, so the table measures first-task
+cost after preparation, not total installation cost. Each cell has only one
+attempt. Ratios compare prepared webjit with cold agent-browser; comparing
+them with the cold cohort is descriptive, not a causal estimate of backfill
+benefit. Provider caches, host load and agent choices can also change results.
+
+Source: [prepared result file](../bench/results/2026-11-07-reliability-backfill-v1.jsonl).
+Model: sonnet; repeats: 1; parallel: 1; mode: backfill.
+Preparation: emulated: webjit look <root> (backfill command unavailable). Preparation time is excluded; no task was run before measurement.
+
+| Task | webjit pass | Tokens | Wall s | agent-browser pass | Tokens | Wall s | Token ratio | Wall ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| wiki-search | 0/1 | — | 600.7 | 1/1 | 36,545 | 21.0 | — | 28.57 |
+| pypi-history | 1/1 | 13,740 | 15.4 | 1/1 | 34,936 | 14.3 | 0.39 | 1.08 |
+| mdn-methods | 1/1 | 22,627 | 365.5 | 1/1 | 20,944 | 10.0 | 1.08 | 36.56 |
+| github-tag | 1/1 | 33,887 | 488.9 | 1/1 | 28,693 | 24.3 | 1.18 | 20.16 |
+| hn-comment | 1/1 | 14,305 | 11.0 | 1/1 | 21,086 | 10.9 | 0.68 | 1.01 |
+| docs-buffer | 1/1 | 12,580 | 8.1 | 1/1 | 28,548 | 15.8 | 0.44 | 0.51 |
+
+webjit all-pass tasks 5/6; overall pass 5/6; agent-browser 6/6; wall ratio 12.67; token ratio 0.50 (webjit / agent-browser).
+Gate: FAIL; missing runs: 0; execution errors: 1; backfill errors: 0; deopts: 8 (unavailable: 1).
+Medians include failures; unavailable metrics omitted. p90 is nearest rank. Summary ratios divide pooled medians; missing repeats fail the gate.
+
+All six root preparations completed successfully and produced SDK/atlas files.
+Their wall time totals 178.9 seconds, excluded from task wall. The prepared
+Wikipedia task timed out despite successful preparation; its CLI usage and
+complete tool trace are unavailable. The reported model cost is $0.262
+across the 11 attempts with usage, excluding that timeout. The native backfill
+command remains unmeasured.
+
+On the same six tasks, prepared webjit / cold webjit pooled-median ratios are
+1.32 for wall and 0.69 for tokens (6 prepared versus 30 cold attempts).
+This is a descriptive comparison of the [cold](../bench/results/2026-11-07-reliability-v1.jsonl)
+and [prepared](../bench/results/2026-11-07-reliability-backfill-v1.jsonl) files,
+with missing usage omitted; it does not establish a causal backfill improvement.
 
 ## Available headline evidence
 
@@ -427,7 +557,7 @@ Source: [census report](../bench/results/census/REPORT.md), measured 2026-11-06.
 
 ## Result inventory
 
-The tables above give the requested result reports in context. This inventory covers every available top-level Claude Code result JSONL, including exploratory, incomplete and superseded development runs. Each row links its own raw source; the linked directory contains its manifest, guidance, transcripts and any judges. Do not pool these rows or select the best revision to claim a current score. Loop timing with a changing binary, unpinned hook drafts, incomplete setup samples and old tool-surface development runs are diagnostic evidence only. Headline numbers use their cited reports' rounding; the inventory rounds directly from the raw rows.
+The tables above give the requested result reports in context. This inventory covers the earlier Claude Code result JSONL files, including exploratory, incomplete and superseded development runs. The Reliability results are reported separately above. Each row links its own raw source; the linked directory contains its manifest, guidance, transcripts and any judges. Do not pool these rows or select the best revision to claim a current score. Loop timing with a changing binary, unpinned hook drafts, incomplete setup samples and old tool-surface development runs are diagnostic evidence only. Headline numbers use their cited reports' rounding; the inventory rounds directly from the raw rows.
 
 Smoke passes use saved substring results. For OMW, this inventory recomputes evidence fingerprints using the current offline judge reader. A missing or invalidated judge is shown as pending and never counted as a pass. This performs no agent calls and no rejudging. All available metrics, including failures, enter medians. `n/a` means no measurement. Dates are the UTC dates in the result filenames; the unprefixed hardspeed files do not supply a measurement date in their names.
 

@@ -1,0 +1,32 @@
+{
+  "invocation": [
+    "/home/rathi/Documents/Git/webjit/.worktrees/reliability/.local/bench/2026-11-07-reliability-backfill-v1/webjit",
+    "look",
+    "https://news.ycombinator.com/"
+  ],
+  "root": "https://news.ycombinator.com/",
+  "method": "emulated: webjit look <root> (backfill command unavailable)",
+  "error": null,
+  "returncode": 0,
+  "stdout": "url: https://news.ycombinator.com/\ntitle: Hacker News\nstructure: tables: 1 (92 rows) | forms: 1 (textbox \"\")\n\ne1 document \"Hacker News\" -> https://news.ycombinator.com/ [focused]\n  e534 link -> https://news.ycombinator.com/ [disabled=false]\n  e538 link \"Hacker News\" -> https://news.ycombinator.com/news [disabled=false]\n  e539 link \"new\" -> https://news.ycombinator.com/newest [disabled=false]\n  e540 link \"past\" -> https://news.ycombinator.com/front [disabled=false]\n  e541 link \"comments\" -> https://news.ycombinator.com/newcomments [disabled=false]\n  e542 link \"ask\" -> https://news.ycombinator.com/ask [disabled=false]\n  e543 link \"show\" -> https://news.ycombinator.com/show [disabled=false]\n  e544 link \"jobs\" -> https://news.ycombinator.com/jobs [disabled=false]\n  e545 link \"submit\" -> https://news.ycombinator.com/submit [disabled=false]\n  e548 link \"login\" -> https://news.ycombinator.com/login?goto=news [disabled=false]\n  e552 table\n    e554 row\n      e555 cell \"1.\"\n      e557 cell\n        e559 link -> https://news.ycombinator.com/vote?id=50399933&how=up&goto=n\u2026 [disabled=false]\n      e560 cell \"Libghostty 1.0 (mitchellh.com)\"\n        e562 link \"Libghostty 1.0\" -> https://mitchellh.com/writing/libghostty-1-0 [disabled=false]\n        e564 link \"mitchellh.com\" -> https://news.ycombinator.com/from?site=mitchellh.com [disabled=false]\n    e566 row\n      e567 cell\n      e568 cell \"314 points by mfiguiere 4 hours ago | hide | 51\u00a0comments\"\n        e571 link \"mfiguiere\" -> https://news.ycombinator.com/user?id=mfiguiere [disabled=false]\n        e573 link \"4 hours ago\" -> https://news.ycombinator.com/item?id=50399933 [disabled=false]\n        e575 link \"hide\" -> https://news.ycombinator.com/hide?id=50399933&goto=news [disabled=false]\n        e576 link \"51\u00a0comments\" -> https://news.ycombinator.com/item?id=50399933 [disabled=false]\n    e577 row\n    e578 row\n      e579 cell \"2.\"\n      e581 cell\n        e583 link -> https://news.ycombinator.com/vote?id=50397429&how=up&goto=n\u2026 [disabled=false]\n      e584 cell \"A Jev that can ask Opus for help gives Opus accuracy at 4x lower cost (hightouch.com)\"\n        e586 link \"A Jev that can ask Opus for help gives Opus accuracy at 4x lower cost\" -> https://hightouch.com/blog/llm-judges-identity-resolution [disabled=false]\n        e588 link \"hightouch.com\" -> https://news.ycombinator.com/from?site=hightouch.com [disabled=false]\n    e590 row\n      e591 cell\n      e592 cell \"367 points by theanomaly 7 hours ago | hide | 84\u00a0comments\"\n        e595 link \"theanomaly\" -> https://news.ycombinator.com/user?id=theanomaly [disabled=false]\n        e597 link \"7 hours ago\" -> https://news.ycombinator.com/item?id=50397429 [disabled=false]\n        e599 link \"hide\" -> https://news.ycombinator.com/hide?id=50397429&goto=news [disabled=false]\n        e600 link \"84\u00a0comments\" -> https://news.ycombinator.com/item?id=50397429 [disabled=false]\n    e601 row\n    e602 row\n      e603 cell \"3.\"\n      e605 cell\n        e607 link -> https://news.ycombinator.com/vote?id=50400597&how=up&goto=n\u2026 [disabled=false]\n      e608 cell \"I Toured Unitree's Factory. I'm More Bullish on the West (josef.cn)\"\n        e610 link \"I Toured Unitree's Factory. I'm More Bullish on the West\" -> https://josef.cn/blog/unitree [disabled=false]\n        e612 link \"josef.cn\" -> https://news.ycombinator.com/from?site=josef.cn [disabled=false]\n    e614 row\n      e615 cell\n      e616 cell \"52 points by josefchen 2 hours ago | hide | 28\u00a0comments\"\n        e619 link \"josefchen\" -> https://news.ycombinator.com/user?id=josefchen [disabled=false]\n        e621 link \"2 hours ago\" -> https://news.ycombinator.com/item?id=50400597 [disabled=false]\n        e623 link \"hide\" -> https://news.ycombinator.com/hide?id=50400597&goto=news [disabled=false]\n        e624 link \"28\u00a0comments\" -> https://news.ycombinator.com/item?id=50400597 [disabled=false]\n    ... 84 more row\n  e1281 link \"Guidelines\" -> https://news.ycombinator.com/newsguidelines.html [disabled=false]\n  e1282 link \"FAQ\" -> https://news.ycombinator.com/newsfaq.html [disabled=false]\n  e1283 link \"Lists\" -> https://news.ycombinator.com/lists [disabled=false]\n  e1284 link \"API\" -> https://github.com/HackerNews/API [disabled=false]\n  e1285 link \"Security\" -> https://news.ycombinator.com/security.html [disabled=false]\n  e1286 link \"Legal\" -> https://www.ycombinator.com/legal/ [disabled=false]\n  e1287 link \"Apply to YC\" -> https://www.ycombinator.com/apply/ [disabled=false]\n  e1288 link \"Contact\" -> mailto:hn@ycombinator.com [disabled=false]\n  e2 form\n    e3 textbox [disabled=false]\ncompleteness=partial reason=budget continuation=[\"get\",\"text\"]\ndata: none\nsdk:\n  site.detail_content() -> list[DetailContentRow]; rows {title:str | None,headings:list | None,links:list | None,tables:list | None,text_blocks:list | None}; e.g. site.detail_content()\n",
+  "stderr": "webjit: started browser at http://127.0.0.1:34241\n",
+  "wall_seconds": 2.6917101501021534,
+  "data_files": {
+    "pki/nssdb/pkcs11.txt": 562,
+    "pki/nssdb/key4.db": 36864,
+    "pki/nssdb/cert9.db": 28672,
+    "webjit/runs/1794023213143868855-3604198/atlas.json": 552,
+    "webjit/runs/1794023213143868855-3604198/ingest.log": 0,
+    "webjit/atlas/news.ycombinator.com/.compile.lock": 0,
+    "webjit/atlas/news.ycombinator.com/sources.lock": 0,
+    "webjit/atlas/news.ycombinator.com/sdk_brief.md": 1324,
+    "webjit/atlas/news.ycombinator.com/sources.json": 41,
+    "webjit/atlas/news.ycombinator.com/platform.json": 99,
+    "webjit/atlas/news.ycombinator.com/compile-runs.jsonl": 446,
+    "webjit/atlas/news.ycombinator.com/sdk.monty.py": 7682,
+    "webjit/atlas/news.ycombinator.com/sdk.py": 9793,
+    "webjit/atlas/news.ycombinator.com/graph.lock": 0,
+    "webjit/atlas/news.ycombinator.com/endpoints.json": 386450,
+    "webjit/atlas/news.ycombinator.com/graph.json": 509
+  }
+}
