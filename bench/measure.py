@@ -207,6 +207,8 @@ def run_one(task, repeat, arm, phase, state, artifacts, manifest):
             "--allowedTools", "mcp__webjit__look,mcp__webjit__do,mcp__webjit__screenshot" if is_webjit else "Bash(agent-browser:*)",
             "--disallowedTools", "mcp__webjit__run,WebFetch,WebSearch",
             "--append-system-prompt-file", str(artifacts / f"{arm}-guidance.md")]
+    if manifest.get("model"):
+        argv += ["--model", manifest["model"]]
     if arm == "webjit-hook":
         # --bare explicitly skips hooks. Empty setting-sources still excludes
         # ambient config, while the explicit --settings file remains enabled.
@@ -340,6 +342,7 @@ def main():
     run.add_argument("--label", default=None)
     run.add_argument("--dry-run", action="store_true")
     run.add_argument("--parallel", type=int, default=1)
+    run.add_argument("--model", default=None, help="Claude Code --model for both arms (e.g. sonnet); default is the CLI's default")
     sub.add_parser("report").add_argument("results", type=Path)
     judge = sub.add_parser("judge", help="judge saved omw-easy runs without executing agents")
     judge.add_argument("results", type=Path)
@@ -382,7 +385,7 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         artifacts.mkdir(exist_ok=True)
         manifest_path = artifacts / "manifest.json"
-        manifest = dict(tasks=tasks, arms=arms, repeats=args.repeats, prompt=PROMPT,
+        manifest = dict(tasks=tasks, arms=arms, repeats=args.repeats, prompt=PROMPT, model=args.model,
                         git_commit=command(["git", "rev-parse", "HEAD"], cwd=ROOT),
                         webjit_sha256=hashlib.sha256(WEBJIT.read_bytes()).hexdigest(),
                         harness_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
