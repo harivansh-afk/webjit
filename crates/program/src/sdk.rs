@@ -1,5 +1,6 @@
 //! Local per-host SDK metadata. Loading never executes CPython or contacts a model.
 use serde_json::Value;
+pub const ATLAS_BYTES: usize = 8 * 1024 * 1024;
 use std::path::Path;
 pub fn atlas_root() -> std::path::PathBuf {
     webjit_core::atlas_dir()
@@ -286,6 +287,16 @@ pub fn fingerprint(records: &[Value], origin: &str) -> Value {
 
 impl Sdk {
     pub fn load(root: &Path, url: &str) -> Result<Option<Self>, String> {
+        match Self::load_inner(root, url) {
+            Ok(sdk) => Ok(sdk),
+            Err(error) => {
+                eprintln!("SDK skipped: {error}; browser actions remain available; background ingest rebuilds oversized metadata");
+                Ok(None)
+            }
+        }
+    }
+
+    fn load_inner(root: &Path, url: &str) -> Result<Option<Self>, String> {
         let Ok(url) = url::Url::parse(url) else {
             return Ok(None);
         };
@@ -395,9 +406,8 @@ impl Sdk {
             return vec![];
         };
         let root = webjit_core::atlas_dir();
-        std::fs::read_to_string(root.join(host).join("endpoints.json"))
+        read_optional(&root.join(host).join("endpoints.json"))
             .ok()
-            .and_then(|s| serde_json::from_str::<Value>(&s).ok())
             .map(|v| atlas_origins(&v))
             .unwrap_or_default()
     }
@@ -592,10 +602,10 @@ fn read_optional(path: &Path) -> Result<Value, String> {
     match std::fs::File::open(path) {
         Ok(file) => {
             let mut bytes = Vec::new();
-            file.take(8 * 1024 * 1024 + 1)
+            file.take((ATLAS_BYTES + 1) as u64)
                 .read_to_end(&mut bytes)
                 .map_err(|e| format!("{}: {e}", path.display()))?;
-            if bytes.len() > 8 * 1024 * 1024 {
+            if bytes.len() > ATLAS_BYTES {
                 return Err(format!(
                     "{}: atlas metadata exceeds 8 MiB; recompile this host from fresh recordings",
                     path.display()

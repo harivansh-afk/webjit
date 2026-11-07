@@ -48,7 +48,7 @@ const FUNCTIONS: &[&str] = &[
     "done",
     "require",
 ];
-const LIMIT: Duration = Duration::from_secs(60);
+const LIMIT: Duration = webjit_cdp::budget::PROGRAM;
 const MAX_SOURCE: usize = 1024 * 1024;
 
 /// One-line lookahead keeps compound tails (`else`, `except`, etc.) attached.
@@ -614,12 +614,22 @@ impl Executor {
                 json_object(self.action_outcomes.last().unwrap())
             }
             Err(error) => {
-                if error.contains("pending_render") && self.evidence_log.len() == observation_count
+                if (error.contains("pending_render") || error.contains("reason=budget"))
+                    && self.evidence_log.len() == observation_count
                 {
                     let target = arg(args, 0, "target")
                         .and_then(|v| v.as_str())
                         .unwrap_or("document");
-                    self.record_observation(name, target, "", Some("pending_render"));
+                    self.record_observation(
+                        name,
+                        target,
+                        "",
+                        Some(if error.contains("reason=budget") {
+                            "budget"
+                        } else {
+                            "pending_render"
+                        }),
+                    );
                 }
                 if self.writes.expected.is_some()
                     && (name.starts_with("expect") || name == "require" || dom_write)
@@ -684,7 +694,11 @@ impl Executor {
             } else {
                 crate::grounding::text(&json)
             };
-            let reason = if name == "brief" && text.contains("completeness=partial") {
+            let reason = if name == "fetch"
+                && (json["truncated"] == true || json["encoding_errors"] == true)
+            {
+                Some("budget")
+            } else if name == "brief" && text.contains("completeness=partial") {
                 Some(if text.contains("reason=partial_tree") {
                     "partial_tree"
                 } else if text.contains("reason=pending_render") {
@@ -1020,7 +1034,7 @@ impl Executor {
         }
         if matches!(name, "requests" | "fetch" | "js") {
             let surface = self.surface.clone();
-            let value = match name {
+            let mut value = match name {
                 "requests" => {
                     let filter = match arg(args, 0, "filter") {
                         None => None,
@@ -1131,6 +1145,11 @@ impl Executor {
                     response
                 }
             };
+            if name == "fetch" {
+                let reason = (value["truncated"] == true || value["encoding_errors"] == true)
+                    .then_some("budget");
+                value["completeness"] = completeness(reason);
+            }
             let key = format!(
                 "read{}",
                 vars.keys().filter(|k| k.starts_with("read")).count() + 1
@@ -1450,7 +1469,7 @@ impl Executor {
         let mut lines = source.lines();
         self.begin_evidence_run();
         self.sdk_responses.clear();
-        let limit = webjit_cdp::budget::scaled(LIMIT);
+        let limit = LIMIT;
         let deadline = Instant::now() + limit;
         let limits = ResourceLimits {
             max_memory: Some(64 * 1024 * 1024),
@@ -1474,7 +1493,7 @@ impl Executor {
             .collect();
         let mut feeds = HashMap::new();
         let mut feed_index = 0;
-        let result: Result<String, String> = async {
+        let result: Result<String, String> = tokio::time::timeout_at(deadline.into(), async {
             if source.len() > MAX_SOURCE {
                 return Err("MemoryError: program source exceeds 1 MiB".into());
             }
@@ -1606,7 +1625,16 @@ impl Executor {
                                         .partition_point(|offset| *offset <= self.call_position);
                                 }
                                 let checks = plan.segment(self.call_position, &call.function_name);
-                                if let Some(failure) = self.validate_literals(checks).await? {
+                                let host_deadline = (Instant::now() + webjit_cdp::budget::HOST_CALL).min(deadline);
+                                let validation = tokio::time::timeout_at(host_deadline.into(), self.validate_literals(checks)).await;
+                                let validation = match validation {
+                                    Ok(result) => result?,
+                                    Err(_) => {
+                                        self.record_observation(&call.function_name, "document", "", Some("budget"));
+                                        return Err("incomplete completeness=incomplete reason=budget: validation exceeded the host call deadline; inspect the page and retry".into());
+                                    }
+                                };
+                                if let Some(failure) = validation {
                                     step = failure.line;
                                     if checks.first().is_some_and(|c| c.scope == 0) {
                                         return Err(failure.reason);
@@ -1618,11 +1646,14 @@ impl Executor {
                                     continue;
                                 }
                                 let result = tokio::time::timeout_at(
-                                    deadline.into(),
+                                    host_deadline.into(),
                                     self.python_host(&call.function_name, &call.args, &mut vars),
                                 )
                                 .await
-                                .map_err(|_| "TimeoutError: program exceeded 60 s".to_string())?;
+                                .unwrap_or_else(|_| {
+                                    self.record_observation(&call.function_name, "document", "", Some("budget"));
+                                    Err("incomplete completeness=incomplete reason=budget: host call exceeded its deadline; inspect the page before retrying an action".into())
+                                });
                                 if call.function_name == "done" {
                                     return result.map(|answer| {
                                         answer.as_ref().as_str().unwrap().to_string()
@@ -1666,8 +1697,10 @@ impl Executor {
                     return Err("program ended without return".into());
                 }
             }
-        }
-        .await;
+        }).await.unwrap_or_else(|_| {
+            self.record_observation("program", "document", "", Some("budget"));
+            Err("incomplete completeness=incomplete reason=budget: program exceeded 60 s; inspect the page before retrying an action".into())
+        });
         if let Err(reason) = &result {
             if let Some(event) = self
                 .sdk_events
@@ -1688,7 +1721,17 @@ impl Executor {
                 Status::Deopt,
                 String::new(),
                 reason.chars().take(2400).collect(),
-                self.deopt_brief().await,
+                tokio::time::timeout(
+                    deadline
+                        .saturating_duration_since(Instant::now())
+                        .min(Duration::from_secs(2)),
+                    self.deopt_brief(),
+                )
+                .await
+                .unwrap_or_else(|_| {
+                    "completeness=incomplete reason=budget; inspect the page for fresh context"
+                        .into()
+                }),
             ),
         };
         let non_replayable = self.writes.attempted;

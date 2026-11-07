@@ -1,0 +1,8 @@
+<!doctype html><title>Custom controls</title>
+<main>
+<div role=tablist><button role=tab aria-selected=true onclick="tab(this,'Campsite List')">Campsite List</button><button role=tab aria-selected=false onclick="tab(this,'Rules and cancellation policy')">Rules &amp; Cancellations</button><button role=tab aria-selected=false onclick="tab(this,'Five star reviews sorted by helpfulness')">Ratings &amp; Reviews</button></div>
+<p role=tabpanel>Campsite List</p>
+<div role=button tabindex=0 aria-pressed=false onclick="this.setAttribute('aria-pressed','true');document.querySelector('#range').textContent='Yearly chart selected'">1Y</div><p id=range>Daily chart selected</p>
+<a href="wrong.html" onclick="event.preventDefault();location.assign('destination.html')">First top news</a>
+</main>
+<script>function tab(t,text){document.querySelectorAll('[role=tab]').forEach(n=>n.setAttribute('aria-selected',String(n===t)));document.querySelector('[role=tabpanel]').textContent=text}</script>

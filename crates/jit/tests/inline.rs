@@ -164,8 +164,8 @@ fn inline_bounds_existing_atlas_reads() {
     assert!(inline_functions_at(&tmp.0, &[], "https://example.com").is_empty());
     assert!(
         webjit_program::sdk::Sdk::load(&tmp.0, "https://example.com")
-            .unwrap_err()
-            .contains("exceeds 8 MiB")
+            .unwrap()
+            .is_none()
     );
 }
 
@@ -210,5 +210,78 @@ async fn document_platform_binding_precedes_ingestion_even_without_a_body() {
     assert_eq!(
         std::fs::read(tmp.0.join(".platforms/wordpress/endpoints.json")).unwrap(),
         shared
+    );
+}
+
+#[tokio::test]
+async fn oversized_legacy_atlas_is_skipped_then_rebuilt_by_ingest() {
+    let tmp = Temp::new();
+    let dest = tmp.0.join("example.com");
+    std::fs::create_dir_all(&dest).unwrap();
+    for name in ["sdk.py", "sdk.monty.py"] {
+        std::fs::write(dest.join(name), "# legacy SDK").unwrap();
+    }
+    std::fs::File::create(dest.join("endpoints.json"))
+        .unwrap()
+        .set_len((webjit_program::sdk::ATLAS_BYTES + 1) as u64)
+        .unwrap();
+    assert!(
+        webjit_program::sdk::Sdk::load(&tmp.0, "https://example.com")
+            .unwrap()
+            .is_none()
+    );
+    assert!(inline_functions_at(&tmp.0, &[], "https://example.com").is_empty());
+    webjit_jit::ingest::compile_host(&[record("/api/items", data())], &dest)
+        .await
+        .unwrap();
+    assert!(
+        std::fs::metadata(dest.join("endpoints.json"))
+            .unwrap()
+            .len()
+            <= webjit_program::sdk::ATLAS_BYTES as u64
+    );
+    assert!(
+        webjit_program::sdk::Sdk::load(&tmp.0, "https://example.com")
+            .unwrap()
+            .is_some()
+    );
+}
+
+#[test]
+fn inline_compiler_caps_the_written_atlas_in_bytes() {
+    let tmp = Temp::new();
+    inline_functions_at(
+        &tmp.0,
+        &[record("/api/items", data())],
+        "https://example.com",
+    );
+    let file = tmp.0.join("example.com/endpoints.json");
+    let seed: Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+    let mut history = vec![];
+    for i in 0..20 {
+        let mut endpoint = seed[0].clone();
+        endpoint["id"] = json!(format!("old_{i}"));
+        endpoint["template"] = json!(format!("/api/history/{i}"));
+        endpoint["legacy_sample"] = json!("x".repeat(400 * 1024));
+        history.push(endpoint);
+    }
+    let bytes = serde_json::to_vec(&history).unwrap();
+    assert!(bytes.len() < webjit_program::sdk::ATLAS_BYTES);
+    std::fs::write(&file, bytes).unwrap();
+    // A fresh inferred schema/sample takes the host over the cap unless the
+    // compiler evicts history before publishing it.
+    let large = json!([{"id":99,"name":"new", "description":"y".repeat(300 * 1024)}]);
+    inline_functions_at(&tmp.0, &[record("/api/new", large)], "https://example.com");
+    let bytes = std::fs::read(&file).unwrap();
+    assert!(bytes.len() <= webjit_program::sdk::ATLAS_BYTES);
+    let endpoints: Value = serde_json::from_slice(&bytes).unwrap();
+    assert!(
+        endpoints.as_array().unwrap().len() < 21,
+        "history was not pruned"
+    );
+    assert!(
+        webjit_program::sdk::Sdk::load(&tmp.0, "https://example.com")
+            .unwrap()
+            .is_some()
     );
 }

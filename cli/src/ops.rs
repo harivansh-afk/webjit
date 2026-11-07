@@ -146,6 +146,17 @@ impl Ops {
     }
 
     pub async fn look(&self, name: &str, url: Option<&str>, task: Option<&str>) -> Result<String> {
+        tokio::time::timeout(webjit_cdp::budget::HOST_CALL, self.look_inner(name, url, task))
+            .await
+            .unwrap_or_else(|_| Ok("completeness=incomplete reason=budget\nPage observation exceeded 15 s; use look again or read a smaller target. An interrupted action must be inspected before retrying.".into()))
+    }
+
+    async fn look_inner(
+        &self,
+        name: &str,
+        url: Option<&str>,
+        task: Option<&str>,
+    ) -> Result<String> {
         let (b, s, _lock) = self.open_session(name, None).await?;
         let url = url.map(normalize_url).transpose()?;
         if let Some(task) = task {
@@ -184,6 +195,22 @@ impl Ops {
     }
 
     pub async fn do_task(
+        &self,
+        name: &str,
+        src: &str,
+        task: &str,
+    ) -> Result<program::ProgramResult> {
+        tokio::time::timeout(webjit_cdp::budget::PROGRAM, self.do_task_inner(name, src, task))
+            .await
+            .unwrap_or_else(|_| Ok(program::ProgramResult {
+                error: Some("incomplete completeness=incomplete reason=budget: program exceeded 60 s; inspect the page before retrying an action".into()),
+                observations: vec![json!({"kind":"program","target":"document","text":"","ready":false,"completeness":{"complete":false,"reason":"budget","continuation":{"command":["get","text"]}}})],
+                wall_s: 60.,
+                ..Default::default()
+            }))
+    }
+
+    async fn do_task_inner(
         &self,
         name: &str,
         src: &str,
@@ -432,6 +459,11 @@ impl Ops {
     }
 
     pub async fn program(&self, name: &str, src: &str, goal: Option<&str>) -> Result<Value> {
+        tokio::time::timeout(webjit_cdp::budget::PROGRAM, self.program_inner(name, src, goal))
+            .await.unwrap_or_else(|_| Ok(json!({"success":false,"answer":"","error":"incomplete completeness=incomplete reason=budget: program exceeded 60 s; inspect the page before retrying an action","observations":[{"kind":"program","target":"document","text":"","ready":false,"completeness":{"complete":false,"reason":"budget","continuation":{"command":["get","text"]}}}]})))
+    }
+
+    async fn program_inner(&self, name: &str, src: &str, goal: Option<&str>) -> Result<Value> {
         let (b, s, _lock) = self.open_session(name, Some("about:blank")).await?;
         Ok(serde_json::to_value({
             let result = program::execute(b.clone(), s.clone(), src, goal, None, &[]).await?;

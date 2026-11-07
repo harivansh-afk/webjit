@@ -26,7 +26,9 @@ for ((core=0; core<cores; core++)); do
   (while :; do :; done) &
   workers+=("$!")
 done
-for iteration in {1..5}; do
-  echo "Conformance under load: $iteration/5, $cores CPU workers; $(cat /proc/loadavg)"
+runs=${1:-5}
+[[ "$runs" =~ ^[1-9][0-9]*$ ]] || { echo "Usage: $0 [positive run count]" >&2; exit 2; }
+for ((iteration=1; iteration<=runs; iteration++)); do
+  echo "Conformance under load: $iteration/$runs, $cores CPU workers; $(cat /proc/loadavg)"
   "$test_binary" --ignored --test-threads=8 2>&1 | tee ".local/determinism/load-$iteration.log"
 done

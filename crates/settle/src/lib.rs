@@ -31,19 +31,9 @@ const QUIET_WAIT: &str = r#"(timeout => new Promise(resolve => {
     if (q.ready()) finish(true);
     else q.checkpoint();
   };
-  // DOM size and already-observed renderer work contribute before the first
-  // idle checkpoint: a large initial parse must not consume its own budget.
-  const size = Math.max(1, Math.min(4, Math.log10(1 + document.getElementsByTagName('*').length) / 2));
-  timeout = timeout * size + Math.min(timeout * 3, q.workMs);
-  const start = performance.now(), work = q.workMs, mutations = q.mutations;
-  const expire = () => {
-    const elapsed = performance.now() - start;
-    const activity = (q.workMs - work) * (1 + (q.mutations - mutations) / Math.max(1, elapsed));
-    const left = Math.min(timeout * 4, timeout + activity) - elapsed;
-    if (left > 0) cap = q.timer(expire, left);
-    else finish(false);
-  };
-  let cap = q.timer(expire, timeout);
+  // Work cannot extend its own deadline. Rust enforces the same wall even
+  // when the renderer is too busy to service this timer.
+  const cap = q.timer(() => finish(false), timeout);
   q.listeners.add(check); check();
 }))"#;
 
@@ -310,13 +300,17 @@ impl Settler {
             let left = budget.saturating_sub(start.elapsed());
             let expression = format!("{QUIET_WAIT}({})", left.as_millis());
             let renderer_span = profile::span("readiness.renderer");
-            let ready = match tokio::time::timeout(left * 28, self.page.eval(&expression)).await {
+            let ready = match tokio::time::timeout(left, self.page.eval(&expression)).await {
                 Ok(Ok(v)) => v == true,
                 Err(_) => return Ok(false),
                 Ok(Err(_)) => {
                     // Context gone: a navigation is in flight.
                     let _ = tokio::time::timeout(left, self.changed.notified()).await;
-                    let _ = self.page.eval(QUIET_SCRIPT).await;
+                    let _ = tokio::time::timeout(
+                        budget.saturating_sub(start.elapsed()),
+                        self.page.eval(QUIET_SCRIPT),
+                    )
+                    .await;
                     continue;
                 }
             };

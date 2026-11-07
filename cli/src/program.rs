@@ -133,13 +133,15 @@ impl ProgramResult {
             entries.push((
                 read["sequence"].as_u64().unwrap_or(0),
                 format!(
-                    "read {} completeness={} excerpt={}",
+                    "read {} completeness={} reason={} excerpt_truncated={} excerpt={}",
                     compact(read["target"].as_str().unwrap_or(""), 100),
                     if read["completeness"]["complete"] == true {
                         "complete"
                     } else {
                         "partial"
                     },
+                    read["completeness"]["reason"].as_str().unwrap_or("none"),
+                    read["text"].as_str().unwrap_or("").chars().count() > 120,
                     compact(read["text"].as_str().unwrap_or(""), 120)
                 ),
             ));
@@ -158,6 +160,17 @@ impl ProgramResult {
     }
 
     pub fn text(&self) -> String {
+        let text = self.full_text();
+        // Stay below common host tool-output limits, with a marker BEFORE the
+        // excerpt so a further downstream cut cannot erase its incompleteness.
+        const LIMIT: usize = 12_000;
+        if text.chars().count() <= LIMIT {
+            return text;
+        }
+        format!("completeness=incomplete reason=budget: output excerpt truncated; only the shown values were delivered. Narrow the program's returned fields or read the remaining range before claiming full coverage.\n{}\n[output truncated; retrieve remaining evidence]", text.chars().take(LIMIT - 300).collect::<String>())
+    }
+
+    fn full_text(&self) -> String {
         let _profile = crate::profile::span("trailer");
         let mut text = self.error.clone().unwrap_or_default();
         let write_marker = if self.writes.is_empty() {
@@ -328,7 +341,7 @@ fn tag_graph_page(
 }
 
 async fn finish_graph(surface: &ChromeSurface) {
-    let result = async {
+    let result = tokio::time::timeout(std::time::Duration::from_secs(2), async {
         let tree = surface.tree().await?;
         if !tree.url.starts_with("http://") && !tree.url.starts_with("https://") {
             return Ok(());
@@ -349,8 +362,13 @@ async fn finish_graph(surface: &ChromeSurface) {
         let platform = store.platform(&tree.url, &records)?;
         store.observe(&tree, platform.as_deref(), &records)?;
         tag_graph_page(surface, &tree, &store, &records)
-    }
-    .await;
+    })
+    .await
+    .unwrap_or_else(|_| {
+        Err(anyhow::anyhow!(
+            "incomplete reason=budget: optional graph observation exceeded 2 s"
+        ))
+    });
     if let Err(error) = result {
         eprintln!("graph observation skipped: {error}");
     }
@@ -507,8 +525,13 @@ pub async fn execute(
             captures.clone(),
         ));
     if initial_url != "about:blank" {
-        exec.remember_brief(&surface.verified_brief(1500).await?)
-            .await?;
+        // Ref memory is already attached. This optional URL/identity refresh
+        // must not consume a program's budget before its first host call.
+        let _ = tokio::time::timeout(std::time::Duration::from_secs(2), async {
+            exec.remember_brief(&surface.verified_brief(1500).await?)
+                .await
+        })
+        .await;
     }
     let outcome = {
         let _profile = crate::profile::span("program");
@@ -746,6 +769,17 @@ mod reuse_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn oversized_answers_expose_incompleteness_before_the_excerpt() {
+        let result = ProgramResult {
+            answer: "é".repeat(30_000),
+            ..Default::default()
+        };
+        let text = result.text();
+        assert!(text.starts_with("completeness=incomplete reason=budget"));
+        assert!(text.contains("output excerpt truncated"));
+        assert!(text.chars().count() <= 12_000);
+    }
     #[test]
     fn evidence_is_ordered_bounded_and_present_on_deopt() {
         let mut result = ProgramResult {
