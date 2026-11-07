@@ -1,8 +1,9 @@
 //! Compiler entry point must work without external runtimes or model credentials.
+mod support;
 use std::process::Command;
 #[test]
 fn native_ingest_cli_accepts_array_reports_and_removes_only_successful_recordings() {
-    let root = std::env::temp_dir().join(format!("webjit-cli-ingest-{}", std::process::id()));
+    let root = support::unique_root("cli-ingest");
     let run = root.join("run");
     std::fs::create_dir_all(&run).unwrap();
     let input = run.join("requests.jsonl");
@@ -11,7 +12,8 @@ fn native_ingest_cli_accepts_array_reports_and_removes_only_successful_recording
         include_str!("../../crates/jit/tests/fixtures/json/requests.jsonl"),
     )
     .unwrap();
-    let out = Command::new(env!("CARGO_BIN_EXE_webjit"))
+    let mut command = Command::new(env!("CARGO_BIN_EXE_webjit"));
+    let out = support::isolated(&mut command, &root)
         .env("PATH", "")
         .args(["jit", "ingest"])
         .arg(&input)

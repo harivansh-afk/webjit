@@ -1,4 +1,5 @@
 //! Hook refusal happens before browser discovery, startup, or a CDP connection.
+mod support;
 use std::{
     collections::BTreeMap,
     fs,
@@ -9,10 +10,7 @@ use std::{
 
 #[test]
 fn write_and_legacy_hooks_emit_only_a_note_without_browser_actions() {
-    let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../.local/hook-safety")
-        .join(format!("hermetic-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&root);
+    let root = support::unique_root("hook-safety");
     fs::create_dir_all(&root).unwrap();
     let registry = webjit_registry::Registry::open(root.join("data/webjit/registry"));
     let task = "Submit Hello at https://example.test/";
@@ -52,7 +50,7 @@ fn write_and_legacy_hooks_emit_only_a_note_without_browser_actions() {
         }
         for attached in [false, true] {
             let mut command = Command::new(env!("CARGO_BIN_EXE_webjit"));
-            command
+            support::isolated(&mut command, &root)
                 .env_remove("WEBJIT_CDP")
                 .env_remove("WEBJIT_SESSION")
                 .env("WEBJIT_CHROMIUM", &fake_browser)

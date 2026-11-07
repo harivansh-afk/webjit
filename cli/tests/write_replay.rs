@@ -1,17 +1,18 @@
 //! Real form submission, stored and then replayed through the CLI registry.
+mod support;
 use serde_json::Value;
 use std::{
     fs,
     io::{Read, Write},
     net::TcpListener,
     path::PathBuf,
-    process::{Command, Stdio},
+    process::Command,
     sync::{
         atomic::{AtomicUsize, Ordering},
         Arc,
     },
     thread,
-    time::{Duration, Instant},
+    time::Duration,
 };
 
 struct Browser {
@@ -19,44 +20,34 @@ struct Browser {
 }
 impl Browser {
     fn command(&self, args: &[&str]) -> Value {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_webjit"))
+        self.try_command(args).unwrap_or_else(|e| panic!("{e}"))
+    }
+    fn try_command(&self, args: &[&str]) -> Result<Value, String> {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_webjit"));
+        support::isolated(&mut command, &self.root)
             .args(["--json", "--session", "write-contract"])
             .args(args)
-            .env_remove("WEBJIT_CDP")
-            .env_remove("WEBJIT_SESSION")
-            .env("WEBJIT_CHROMIUM", "chromium")
-            .env("WEBJIT_JIT", "0")
-            .env("XDG_DATA_HOME", self.root.join("data"))
-            .env("XDG_STATE_HOME", self.root.join("state"))
-            .env("XDG_RUNTIME_DIR", self.root.join("run"))
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()
-            .unwrap();
-        let start = Instant::now();
-        while child.try_wait().unwrap().is_none() {
-            if start.elapsed() > Duration::from_secs(45) {
-                child.kill().unwrap();
-                panic!("CLI timeout: {args:?}");
-            }
-            thread::sleep(Duration::from_millis(10));
-        }
-        let output = child.wait_with_output().unwrap();
+            .env("WEBJIT_CHROMIUM", support::browser()?);
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let label = format!("command-{}", NEXT.fetch_add(1, Ordering::Relaxed));
+        let output = support::capture(&mut command, &self.root, &label, Duration::from_secs(70))?;
         if args.first() == Some(&"do") {
-            return serde_json::json!({"success":output.status.success(),"text":String::from_utf8_lossy(&output.stdout)});
+            return Ok(
+                serde_json::json!({"success":output.status.success(),"text":String::from_utf8_lossy(&output.stdout),"status":output.status.to_string(),"stderr":String::from_utf8_lossy(&output.stderr),"artifacts":output.artifacts}),
+            );
         }
-        serde_json::from_slice(&output.stdout).unwrap_or_else(|_| {
-            panic!(
-                "{} {}",
-                String::from_utf8_lossy(&output.stdout),
-                String::from_utf8_lossy(&output.stderr)
-            )
-        })
+        output.require_success()?;
+        serde_json::from_slice(&output.stdout).map_err(|e| format!("{e}: {}", output.diagnostic()))
     }
 }
 impl Drop for Browser {
     fn drop(&mut self) {
-        let _ = self.command(&["browser", "stop"]);
+        if !matches!(self.try_command(&["browser", "stop"]), Ok(value) if value["running"] == false)
+        {
+            if let Err(error) = support::stop_fallback(&self.root) {
+                let _ = writeln!(std::io::stderr(), "cleanup: {error}");
+            }
+        }
     }
 }
 #[test]

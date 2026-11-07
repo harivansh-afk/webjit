@@ -31,13 +31,14 @@
 //! Each case owns a stock headless Chromium and independent XDG directories.
 //! Run: cargo test --release --test conformance -- --ignored --test-threads=4
 //! Command artifacts and machine-readable failures remain in .local/conformance/.
+mod support;
 use serde_json::{json, Value};
 use std::{
     fs::{self, File},
     io::{Read, Write},
     net::TcpListener,
     path::{Component, Path, PathBuf},
-    process::{Command, Stdio},
+    process::Command,
     sync::{
         atomic::{AtomicBool, AtomicUsize, Ordering},
         Arc, Mutex, OnceLock,
@@ -60,7 +61,9 @@ fn harness_budget(base: Duration) -> Duration {
     let baseline = *BASELINE.get_or_init(|| {
         let start = Instant::now();
         for _ in 0..5 {
-            assert!(Command::new("true").status().unwrap().success());
+            if !Command::new("true").status().is_ok_and(|s| s.success()) {
+                return 1.;
+            }
         }
         (start.elapsed().as_secs_f64() / 5. / 0.002).clamp(1., 64.)
     });
@@ -139,6 +142,8 @@ impl Server {
                             Some(format!("{{\"dates\":[\"2027-03-01\"],\"padding\":\"{}\",\"last\":\"2027-03-31\"}}", "x".repeat(1024 * 1024)).into_bytes())
                         } else if path == "exec_errors/headers.json" {
                             Some(serde_json::to_vec(&json!({"headers":request})).unwrap())
+                        } else if path == "audit/commit" || path == "audit/js-post" {
+                            Some(b"committed".to_vec())
                         } else {
                             safe.then(|| fs::read(fixtures().join(path)).ok()).flatten()
                         };
@@ -146,14 +151,16 @@ impl Server {
                             Some(body) => ("200 OK", body),
                             None => ("404 Not Found", b"fixture not found".to_vec()),
                         };
-                        let mime = if path.ends_with(".json") {
+                        let mime = if path.ends_with(".js") {
+                            "text/javascript"
+                        } else if path.ends_with(".json") {
                             "application/json"
                         } else {
                             "text/html; charset=utf-8"
                         };
                         // Fixture scripts cannot fetch third-party resources. No cache or
                         // persistent connections can leak state between navigations.
-                        let header = format!("HTTP/1.1 {status}\r\nContent-Type: {mime}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Security-Policy: default-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'; img-src 'self' data:\r\n\r\n", body.len());
+                        let header = format!("HTTP/1.1 {status}\r\nContent-Type: {mime}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Security-Policy: default-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self' http://localhost:*; img-src 'self' data:\r\n\r\n", body.len());
                         let _ = stream.write_all(header.as_bytes());
                         let _ = stream.write_all(&body);
                     }
@@ -175,7 +182,12 @@ impl Drop for Server {
         // Wake blocking accept without a polling timer.
         let _ = std::net::TcpStream::connect(self.base.trim_start_matches("http://"));
         if let Some(worker) = self.worker.take() {
-            worker.join().expect("fixture server thread");
+            if worker.join().is_err() {
+                let _ = writeln!(
+                    std::io::stderr(),
+                    "fixture server thread failed during cleanup"
+                );
+            }
         }
     }
 }
@@ -183,19 +195,22 @@ impl Drop for Server {
 struct Run {
     root: PathBuf,
     server: Server,
+    binary: PathBuf,
 }
 impl Run {
     fn new(name: &str) -> Self {
-        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../.local/conformance")
-            .join(format!("run-{}", std::process::id()))
-            .join(name);
+        let root = support::unique_root("conformance").join(name);
         for dir in ["data", "state", "run"] {
             fs::create_dir_all(root.join(dir)).unwrap();
+        }
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&root, fs::Permissions::from_mode(0o700)).unwrap();
         }
         Self {
             root,
             server: Server::new(),
+            binary: PathBuf::from(env!("CARGO_BIN_EXE_webjit")),
         }
     }
 
@@ -204,57 +219,57 @@ impl Run {
     }
 
     fn cli_jit(&self, args: &[&str], jit: bool) -> Value {
+        self.try_cli(args, jit)
+            .unwrap_or_else(|error| panic!("CLI {args:?}: {error}"))
+    }
+
+    fn try_cli(&self, args: &[&str], jit: bool) -> Result<Value, String> {
         let id = COMMAND_ID.fetch_add(1, Ordering::Relaxed);
-        let output_path = self.root.join(format!("command-{id}.json"));
-        let error_path = self.root.join(format!("command-{id}.stderr"));
-        let mut child = Command::new(env!("CARGO_BIN_EXE_webjit"))
+        let mut command = Command::new(&self.binary);
+        support::isolated(&mut command, &self.root)
             .args(["--json", "--session", "conformance"])
             .args(args)
-            .env_remove("WEBJIT_CDP")
-            .env_remove("WEBJIT_SESSION")
-            .env("WEBJIT_CHROMIUM", "chromium")
-            .env("WEBJIT_JIT", if jit { "1" } else { "0" })
-            .env("XDG_DATA_HOME", self.root.join("data"))
-            .env("XDG_STATE_HOME", self.root.join("state"))
-            .env("XDG_RUNTIME_DIR", self.root.join("run"))
-            .stdin(Stdio::null())
-            .stdout(File::create(&output_path).unwrap())
-            .stderr(File::create(&error_path).unwrap())
-            .spawn()
-            .expect("run release webjit");
-        let budget = harness_budget(Duration::from_secs(60));
-        let pid = child.id();
-        let (finished, completion) = std::sync::mpsc::channel();
-        thread::spawn(move || {
-            let _ = finished.send(child.wait());
-        });
-        if completion.recv_timeout(budget).is_err() {
-            unsafe {
-                libc::kill(pid as i32, libc::SIGKILL);
-            }
-            let _ = completion.recv();
-            panic!(
-                "harness timeout ({budget:?}): {args:?}; artifacts {}",
-                self.root.display()
-            );
+            .env("WEBJIT_CHROMIUM", support::browser()?)
+            .env("WEBJIT_JIT", if jit { "1" } else { "0" });
+        let output = support::capture(
+            &mut command,
+            &self.root,
+            &format!("command-{id}"),
+            if args == ["browser", "stop"] {
+                Duration::from_secs(5)
+            } else {
+                harness_budget(Duration::from_secs(70))
+            },
+        )?;
+        let parsed = serde_json::from_slice::<Value>(&output.stdout);
+        // Exit 1 plus a structured failed program is an application rejection,
+        // and is the expected result of negative conformance cases. Signals,
+        // timeouts, other exit codes and malformed output remain child failures.
+        let rejected = output.status.code() == Some(1)
+            && !output.timed_out
+            && args.first() == Some(&"program")
+            && parsed.as_ref().is_ok_and(|value| {
+                value["success"] == false
+                    && value["answer"].is_string()
+                    && value["error"].is_string()
+            });
+        if !rejected {
+            output.require_success()?;
         }
-        let bytes = fs::read(&output_path).unwrap();
-        if args.first() == Some(&"look") {
-            return json!({"text":String::from_utf8_lossy(&bytes)});
+        if matches!(args.first(), Some(&"look" | &"do")) {
+            // Support the existing text contract and slice 7's typed JSON output.
+            return Ok(serde_json::from_slice(&output.stdout)
+                .unwrap_or_else(|_| json!({"text":String::from_utf8_lossy(&output.stdout)})));
         }
-        serde_json::from_slice(&bytes).unwrap_or_else(|e| {
-            panic!(
-                "CLI {args:?} returned invalid JSON: {e}; stdout {}; stderr {}",
-                String::from_utf8_lossy(&bytes),
-                fs::read_to_string(error_path).unwrap()
-            )
-        })
+        parsed.map_err(|e| format!("invalid JSON: {e}; {}", output.diagnostic()))
     }
 
     fn readiness_diagnostic(&self) {
         let diagnostic = self.root.join("readiness.py");
         fs::write(&diagnostic, "done(js(\"JSON.stringify({pending:__webjitQuiet.pending,version:__webjitQuiet.version,certified:__webjitQuiet.certified,busy:__webjitQuiet.busy(),framework:__webjitQuiet.frameworkBusy(),state:document.readyState,scrollY,text:document.body.innerText.slice(0,1000)})\"))").unwrap();
-        let details = self.cli(&["program", diagnostic.to_str().unwrap()]);
+        let details = self
+            .try_cli(&["program", diagnostic.to_str().unwrap()], false)
+            .unwrap_or_else(|e| json!({"diagnostic_error":e}));
         fs::write(
             self.root.join("readiness.json"),
             serde_json::to_vec_pretty(&details).unwrap(),
@@ -276,11 +291,17 @@ impl Run {
 }
 impl Drop for Run {
     fn drop(&mut self) {
-        // RAII also closes the browser when an assertion fails. Keep artifacts for
-        // diagnosis; deleting them would obscure expected red results.
-        let stopped = self.cli(&["browser", "stop"]);
-        if stopped["running"] != false {
-            eprintln!("browser cleanup failed: {stopped}; {}", self.root.display());
+        // Cleanup cannot unwind, including when the tested CLI is killed/broken.
+        let cleanup = self.try_cli(&["browser", "stop"], false);
+        if !matches!(&cleanup, Ok(value) if value["running"] == false) {
+            let fallback = support::stop_fallback(&self.root);
+            let diagnostic = format!("stop: {cleanup:?}; fallback: {fallback:?}");
+            let _ = fs::write(self.root.join("cleanup.txt"), &diagnostic);
+            let _ = writeln!(
+                std::io::stderr(),
+                "{diagnostic}; artifacts {}",
+                self.root.display()
+            );
         }
     }
 }
@@ -1129,3 +1150,116 @@ fn exec_errors_new_tab_link_follows_in_managed_tab() {
         "a temporary target rewrite cannot manufacture an effect: {result}"
     );
 }
+
+#[test]
+fn harness_failed_and_signalled_children_preserve_status_and_siblings() {
+    use std::os::unix::process::ExitStatusExt;
+    let root = support::unique_root("harness-status");
+    fs::create_dir_all(&root).unwrap();
+    for (label, script, code, signal) in [
+        ("failed", "echo failure >&2; exit 7", Some(7), None),
+        ("killed", "kill -KILL $$", None, Some(libc::SIGKILL)),
+        ("sibling", "echo survived", Some(0), None),
+    ] {
+        let mut command = Command::new("sh");
+        support::isolated(&mut command, &root).args(["-c", script]);
+        let result = support::capture(&mut command, &root, label, Duration::from_secs(2)).unwrap();
+        assert_eq!(result.status.code(), code);
+        assert_eq!(result.status.signal(), signal);
+        if signal.is_some() {
+            assert!(
+                result.diagnostic().contains("signal: 9"),
+                "{}",
+                result.diagnostic()
+            );
+        }
+        let status: Value =
+            serde_json::from_slice(&fs::read(root.join(format!("{label}.status.json"))).unwrap())
+                .unwrap();
+        assert_eq!(status["signal"], json!(signal));
+    }
+    let mut command = Command::new("sh");
+    command.args(["-c", "exec sleep 10"]);
+    let result =
+        support::capture(&mut command, &root, "timeout", Duration::from_millis(50)).unwrap();
+    assert!(result.timed_out);
+    assert_eq!(result.status.signal(), Some(libc::SIGKILL));
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn harness_runtime_environment_cannot_reach_user_atlas() {
+    let root = support::unique_root("harness-env");
+    fs::create_dir_all(&root).unwrap();
+    let mut command = Command::new("sh");
+    command
+        .env("WEBJIT_CDP", "http://127.0.0.1:19222")
+        .env("WEBJIT_PROFILE_JSON", "/real/profile")
+        .env("HTTPS_PROXY", "http://proxy.invalid")
+        .env("OPENAI_API_KEY", "test-secret");
+    support::isolated(&mut command, &root).args(["-c", "env"]);
+    let result = support::capture(&mut command, &root, "env", Duration::from_secs(2)).unwrap();
+    result.require_success().unwrap();
+    let env = String::from_utf8_lossy(&result.stdout);
+    for name in [
+        "WEBJIT_CDP=",
+        "WEBJIT_PROFILE_JSON=",
+        "HTTPS_PROXY=",
+        "OPENAI_API_KEY=",
+    ] {
+        assert!(!env.contains(name), "{env}");
+    }
+    assert!(env.contains(&format!("XDG_DATA_HOME={}/data", root.display())));
+    assert!(env.contains(&format!("HOME={}/home", root.display())));
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+#[ignore = "harness acceptance: disposable stock Chromium"]
+fn harness_cleanup_survives_failed_and_killed_cli() {
+    use std::os::unix::fs::PermissionsExt;
+    for (label, body, expected) in [
+        ("failed", "exit 7", "exit status: 7"),
+        ("killed", "kill -KILL $$", "signal: 9"),
+    ] {
+        let mut run = Run::new(&format!("cleanup-{label}"));
+        run.start();
+        let state: Value =
+            serde_json::from_slice(&fs::read(run.root.join("state/webjit/browser.json")).unwrap())
+                .unwrap();
+        let pid = state["pid"].as_u64().unwrap();
+        let broken = run.root.join("broken-cli");
+        fs::write(&broken, format!("#!/bin/sh\n{body}\n")).unwrap();
+        fs::set_permissions(&broken, fs::Permissions::from_mode(0o700)).unwrap();
+        run.binary = broken;
+        let error = run.try_cli(&["snapshot"], false).unwrap_err();
+        assert!(
+            error.contains(expected) && error.contains("artifacts"),
+            "{error}"
+        );
+        let root = run.root.clone();
+        // Exercise the original double-unwind path in isolation, then continue.
+        assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let _owned = run;
+            panic!("simulated case failure: {error}");
+        }))
+        .is_err());
+        assert!(fs::read_to_string(root.join("cleanup.txt"))
+            .unwrap()
+            .contains(expected));
+        #[cfg(target_os = "linux")]
+        {
+            let stat = fs::read_to_string(format!("/proc/{pid}/stat")).unwrap_or_default();
+            assert!(
+                stat.is_empty() || stat.contains(") Z "),
+                "owned browser survived fallback: {pid}"
+            );
+        }
+    }
+    let sibling = Run::new("cleanup-sibling");
+    sibling.start();
+    assert_eq!(sibling.cli(&["browser", "status"])["running"], true);
+}
+
+#[path = "support/audit_cases.rs"]
+mod audit_cases;

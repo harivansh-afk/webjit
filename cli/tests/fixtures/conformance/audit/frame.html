@@ -1,0 +1,4 @@
+<!doctype html><main><p>FRAME-TAIL-71</p><script>
+const depth=Number(new URLSearchParams(location.search).get('depth'));
+if(depth<3) document.querySelector('main').innerHTML=`<iframe title="Nested records" src="frame.html?depth=${depth+1}"></iframe>`;
+</script></main>

@@ -1,3 +1,290 @@
+# Release acceptance (slice 8)
+
+Run from the checkout root with Rust, `uv`, and a locally installed stock Chromium:
+
+```sh
+WEBJIT_CHROMIUM=/absolute/path/to/chromium uv run --no-project python tests/conformance.py
+```
+
+`WEBJIT_CHROMIUM` also accepts an executable name on PATH. The harness checks it
+with a bounded `--version` call before startup. Missing/non-executable overrides
+fail with a next step; they never trigger a browser download. No Xvfb, display,
+provider key, user atlas, or public site is needed. macOS can use the executable
+inside its Chromium/Chrome application bundle. Actual macOS acceptance remains
+separate from the Linux run recorded below.
+
+The runner builds the release CLI and resolves Cargo's test executable once. It
+runs **both** the baseline and strict `audit_cases::` group, serially by default,
+and writes their exact PASS/FAIL/NOT_RUN lists to `.local/acceptance/summary.json`.
+It exits nonzero if either group fails or a case never completes. Audit failures
+are not expected-success exceptions and are not excluded from CI. `--threads 4`
+opts into parallel execution; `--binary PATH` uses an already built test binary.
+The direct equivalent, without separate group reports, is:
+
+```sh
+cargo build --release
+cargo test --release --test conformance -- --ignored --test-threads=1
+```
+
+The audit counted 61 cases. This branch already had 69 before slice 8 (eight
+execution-error regressions were added after the audit). Slice 8 preserves them,
+adds one browser cleanup acceptance case and the strict T7–T11 audit group. Two
+hermetic harness tests run in the default workspace suite.
+
+Every case creates a unique private browser profile and data/state/runtime root
+under `.local/conformance/`, binds only ephemeral loopback fixture ports, and
+starts stock Chromium headlessly. The daily browser on port 19222 is off limits.
+The subprocess environment is cleared before setting the private HOME/XDG roots,
+PATH and explicit browser: inherited CDP/session/profile/proxy/provider settings
+cannot redirect a run to the user's browser or atlas. CLI children use file-backed
+stdout/stderr, a bounded wait, kill and reap on timeout, and preserve the exit code
+and Unix signal in `command-*.status.json`. A failed child fails its case with the
+status and artifact path. Exit 1 with structured `success: false` is a program
+rejection used by negative cases, and its JSON remains available to assertions.
+Cleanup gives the stop CLI five seconds, then uses an independent profile/identity-checked
+process fallback if `webjit browser stop` fails, and never panics during unwinding.
+`harness_cleanup_survives_failed_and_killed_cli` deliberately breaks the child
+with exit 7 and SIGKILL, unwinds the case, verifies browser termination, then starts
+a sibling browser. Normal fixture servers are joined even on failure.
+
+The audit fixtures live in `cli/tests/fixtures/conformance/audit/`; the assertions
+are in `cli/tests/support/audit_cases.rs`. Ignore reasons identify the owning
+slice. They cover deep/cross-origin frames, nested shadow roots, recycled rows,
+late attach, workers, CDP stream teardown during a pending read, navigation races, unrelated timers, localized
+and alternative counts, empty cursor pages, local versus site scope, contradicted
+and recombined claims, transformed table answers, JS/aliased JS replay, stale and
+nested capabilities, intercepted popups, committed dispatch timeouts and cancelled
+children. Exact recovered content must have ready, complete evidence; otherwise
+scope cases require explicit incomplete evidence with a reason and continuation.
+Grounding is a **lexical evidence check**, not semantic truth verification. The
+contradiction and relationship cases expose that gap; passing token overlap must
+never be described as proof that an answer is true.
+
+CI's `offline-conformance` job runs on Ubuntu 24.04, installs stock Chromium via
+apt from the native-package xtradeb archive (Ubuntu's chromium-browser package
+bootstraps Snap), pins Chromium to `156.0.8078.73-1xtradeb1.2404.1`, and records the installed
+version in artifacts. It runs both groups and uploads `.local/acceptance/` plus
+per-case `.local/conformance/` artifacts on failure. If the archive retires that version, update the explicit workflow pin after
+reviewing the replacement; installation fails instead of silently changing it.
+Public-network/native-patched acceptance is opt-in and is not this CI job.
+Validate all workflows with `actionlint` (or `nix shell nixpkgs#actionlint --command actionlint`).
+
+| Class | Examples | How to run |
+| --- | --- | --- |
+| Hermetic local corpus/unit | workspace defaults, saved compiler/lift fixtures, harness child-status checks | `cargo test --workspace --release` |
+| Disposable local browser | conformance (includes typed SDK fixture), write replay | runner above; `cargo test --release --test write_replay -- --ignored --test-threads=1` |
+| Explicit disposable CDP | actionability, speed, screenshots, hook_safety, MCP, crate browser tests | one target per fresh browser, recipe below |
+| Public network | python_reads, JIT solid_browser, sources live tests | opt-in, site state can change; not offline acceptance |
+| User atlas | `installed_monty_preludes` | opt-in local acceptance, currently expects at least 12 personal atlases; owner slice 4 must replace that assumption |
+
+For an individual local CDP target (never `cargo test --workspace -- --ignored`):
+
+```sh
+cargo build --release
+mkdir -p .local
+case_root=$(mktemp -d "$PWD/.local/disposable-cdp.XXXXXXXX")
+export XDG_DATA_HOME="$case_root/data" XDG_STATE_HOME="$case_root/state" XDG_RUNTIME_DIR="$case_root/run"
+mkdir -p "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_RUNTIME_DIR"
+unset WEBJIT_CDP WEBJIT_SESSION WEBJIT_PROFILE_JSON HTTP_PROXY HTTPS_PROXY ALL_PROXY
+export WEBJIT_CHROMIUM=/absolute/path/to/chromium
+trap 'unset WEBJIT_CDP; target/release/webjit browser stop' EXIT INT TERM
+target/release/webjit --json browser start --headless
+# Read the owned port from the private state, never attach to the daily browser.
+export WEBJIT_CDP=$(uv run --no-project python -c 'import json,os; print("http://127.0.0.1:"+str(json.load(open(os.environ["XDG_STATE_HOME"]+"/webjit/browser.json"))["port"]))')
+cargo test --release --test actionability -- --ignored --test-threads=1
+unset WEBJIT_CDP
+target/release/webjit browser stop
+trap - EXIT INT TERM
+```
+
+Use a fresh root/browser for the next target. `browser stop` only stops the owned
+browser. Keep the root if diagnosis is needed. The loaded-run script uses the same
+two-group reporter, writes logs under `.local/determinism/`, and reaps CPU workers.
+
+## Slice 8 verification (2026-11-07)
+
+Product base: `5fdbe8fa`; stock Chromium **149.0.7827.114**, aarch64 Linux.
+**Release acceptance remains red.** Latest per-case evidence is **67/70 baseline**
+and **13/24 audit**. The audit list incorporates the final cursor recovery recheck
+below; the full audit group log retains its original 12-pass/12-fail result.
+All 94 browser cases completed, with no aborted or unreported cases.
+
+The requested green workspace finish is **not reliably met**: one complete run
+passed 336 executions (127 ignored), but repeated runs, including serialized
+execution, failed the existing T1 assertion at `crates/cdp/src/lib.rs:1031`.
+The final `--no-fail-fast` run completed **335 passed, 1 failed, 127 ignored**,
+with T1 the only failing target. Its fix belongs to slice 4; no product files
+were changed by slice 8.
+
+| Exact command (from this worktree) | Result |
+| --- | --- |
+| `cargo build --release` | PASS |
+| `cargo test --workspace --release` | FAIL T1 on repeated runs; one earlier complete run 336 passed, 0 failed, 127 ignored |
+| `RUST_TEST_THREADS=1 cargo test --workspace --release` | FAIL T1 |
+| `cargo test --workspace --release --no-fail-fast` | 335 passed, 1 failed (T1), 127 ignored |
+| `cargo clippy --workspace --all-targets -- -D warnings` | PASS |
+| `cargo fmt --all -- --check` | PASS |
+| `nix shell nixpkgs#actionlint --command actionlint` | PASS, all workflows |
+| `uv run --no-project python -m unittest discover -s tests -p 'test_*.py'` | 3 passed |
+| `WEBJIT_CHROMIUM=/run/current-system/sw/bin/chromium cargo test --release --test write_replay -- --ignored --test-threads=1` | 1 passed |
+| `WEBJIT_CHROMIUM=/run/current-system/sw/bin/chromium cargo test --release --test conformance audit_cases:: -- --ignored --test-threads=1` | Full serial audit group: 12 passed, 12 failed |
+| `WEBJIT_CHROMIUM=/run/current-system/sw/bin/chromium cargo test --release --test conformance audit_t9_cursor_continuation_recovers_tail -- --ignored --test-threads=1` | Final cursor recheck: 1 passed; program removes the rendered bullet before returning the exact row value |
+
+The complete two-group serial run used:
+
+```sh
+WEBJIT_CHROMIUM=/run/current-system/sw/bin/chromium uv run --no-project python tests/conformance.py --binary target/release/deps/conformance-985ecf0d0be9d606 --threads 1 --artifacts .local/release-acceptance
+```
+
+Its baseline finished 67 passed / 3 failed in 718.99 s. All three failures involved
+the 100,000-element fixture: full-snapshot reload hit a 15-second CDP evaluation
+deadline, tail navigation exhausted its host-call budget, and the count case
+reported `budget` before reaching its required `partial_tree` evidence. These
+assertions remain strict. They need observation/runtime work from slices 1/7.
+
+Both JS regressions reached a grounded saved capability, executed two explicit
+POSTs, then observed a third POST from `look --task`; direct and aliased calls
+both fail the required no-auto-replay assertion. Stale/nested JS, scope/count,
+contradicted/recombined facts and derived table grounding remain red in the exact
+list below. Single dispatch after server commit, cancellation cleanup, intercepted
+popup handling, frames, nested shadows, recycled rows and readiness cases passed.
+
+The two hermetic harness tests passed in the workspace run. Browser acceptance
+also passed exit-7/SIGKILL cleanup and subsequent sibling startup. Profile-checked
+fallback cleanup was exercised when the stop CLI exceeded its five-second budget;
+the final process scan found **zero** remaining processes using this worktree's
+conformance roots. Raw logs, status/signal JSON and case programs remain under
+`.local/conformance/` and `.local/release-acceptance/`; `verified-summary.json`
+records the source log and focused recheck behind the latest per-case list.
+
+The Ubuntu workflow is configured and actionlint-validated; actual execution of
+that job and macOS browser acceptance remain unverified here.
+
+<details>
+<summary>Exact latest per-case results (94 browser cases)</summary>
+
+```text
+baseline
+PASS exec_errors_continuous_activity_has_absolute_ceiling
+PASS exec_errors_cookie_bootstrap_redirect_is_not_cached
+PASS exec_errors_new_tab_link_follows_in_managed_tab
+PASS exec_errors_next_page_requires_observed_end
+PASS exec_errors_oversized_atlas_never_blocks_actions
+PASS exec_errors_partial_brief_cannot_prove_date_range
+PASS exec_errors_tabs_custom_buttons_and_js_navigation
+PASS exec_errors_truncated_fetch_cannot_prove_date_range
+PASS hardspeed_decorative_placeholder_is_ready
+PASS harness_cleanup_survives_failed_and_killed_cli
+PASS i1_budgeted_snapshot_has_continuation
+PASS i1_duplicate_link_names_can_be_disambiguated
+FAIL i1_full_snapshot_declares_partial_tree
+PASS i1_get_text_declares_complete_content
+FAIL i1_huge_dom_tail_can_be_found
+PASS i1_justice_brief_declares_missing_tail
+PASS i1_justice_forms_tail_is_read_in_full
+PASS i1_load_more_can_read_every_record
+PASS i1_main_fallback_keeps_content
+PASS i1_numbered_pages_preserve_all_records
+PASS i1_open_shadow_dom_is_readable
+PASS i1_page_json_api_matches_read_evidence
+PASS i1_program_brief_declares_completeness
+PASS i1_read_all_every_table_row
+PASS i1_read_all_has_no_500_item_cap
+PASS i1_read_article_beyond_brief
+PASS i1_read_every_table_row
+PASS i1_read_lines_every_table_row
+PASS i1_same_origin_iframe_is_readable
+PASS i1_scroll_can_read_every_record
+PASS i1_visible_text_excludes_aria_hidden
+PASS i2_bestbuy_count_cannot_hide_unrendered_products
+PASS i2_checkbox_rerender_has_real_content
+PASS i2_count_header_is_not_ready
+PASS i2_delayed_redirect_reads_destination
+PASS i2_disabled_then_enabled_submit
+PASS i2_existing_list_guard_waits_for_hydration
+PASS i2_expect_waits_for_real_items
+PASS i2_form_validation_errors_are_observable
+PASS i2_hydration_replacement_is_observed
+PASS i2_modal_content_present_after_click
+PASS i2_read_excludes_skeleton_and_spinner
+PASS i2_redirect_url_guard_waits
+PASS i2_select_xhr_rerender_has_real_content
+PASS i3_bestbuy_zero_count_needs_complete_evidence
+PASS i3_complete_empty_page_can_prove_absence
+PASS i3_load_more_count_needs_remaining_records
+PASS i3_numbered_count_needs_remaining_pages
+PASS i3_partial_tree_cannot_pass_absent_guard
+PASS i3_partial_tree_cannot_prove_absence
+FAIL i3_partial_tree_cannot_prove_count
+PASS i3_unrendered_list_cannot_prove_absence
+PASS i3_unrendered_list_cannot_prove_zero_count
+PASS i4_answer_without_reads_is_unverified
+PASS i4_grounded_answer_is_not_flagged
+PASS i4_hidden_text_does_not_ground_answer
+PASS i4_justice_hallucinated_tail_is_unverified
+PASS i4_unrelated_proof_does_not_ground_answer
+PASS i4_unsupported_answer_lists_unverified_tokens
+PASS i5_cookie_overlay_cannot_report_success
+PASS i5_disabled_click_is_no_effect
+PASS i5_dismissed_cookie_overlay_allows_action
+PASS i5_prevent_default_click_is_no_effect
+PASS i5_reverted_fill_is_no_effect
+PASS i5_reverted_select_is_no_effect
+PASS lenient_dom_reads_controls_and_session_refs
+PASS typed_cells_and_native_aria_div_tables
+PASS typed_control_brief_state_and_effect_evidence
+PASS typed_platform_functions_on_first_look
+PASS typed_pure_helpers_use_live_cells
+
+audit_regressions
+FAIL audit_cases::audit_t10_contradicted_lowercase_claim
+FAIL audit_cases::audit_t10_recombined_table_relationship
+FAIL audit_cases::audit_t10_transformed_table_answer
+FAIL audit_cases::audit_t11_aliased_js_auto_replay
+PASS audit_cases::audit_t11_cancelled_child_after_commit_cleans_up_once
+PASS audit_cases::audit_t11_dispatch_timeout_after_commit_is_not_retried
+PASS audit_cases::audit_t11_intercepted_popup_cannot_manufacture_success
+FAIL audit_cases::audit_t11_js_auto_replay
+FAIL audit_cases::audit_t11_nested_js_reuse_requires_contract_before_dispatch
+FAIL audit_cases::audit_t11_stale_js_capability_dispatches_zero_writes
+PASS audit_cases::audit_t7_deep_nested_frames
+PASS audit_cases::audit_t7_inaccessible_cross_origin_frame
+PASS audit_cases::audit_t7_nested_shadow_roots
+PASS audit_cases::audit_t7_virtualized_recycled_rows
+PASS audit_cases::audit_t8_event_stream_loss_never_certifies_shell
+PASS audit_cases::audit_t8_late_attachment_preexisting_callback
+PASS audit_cases::audit_t8_navigation_during_observation
+PASS audit_cases::audit_t8_perpetual_unrelated_timers_allow_ready_content
+PASS audit_cases::audit_t8_worker_updates
+FAIL audit_cases::audit_t9_alternative_count_wording
+PASS audit_cases::audit_t9_cursor_continuation_recovers_tail
+FAIL audit_cases::audit_t9_empty_cursor_page_cannot_prove_absence
+FAIL audit_cases::audit_t9_localized_count
+FAIL audit_cases::audit_t9_scoped_read_cannot_prove_site_count
+
+```
+
+</details>
+
+## Unit cases requested from owning slices
+
+Slice 8 owns integration/harness coverage only. Product unit cases must land with
+their owners; this slice does not edit those files:
+
+| Owner | Requested cases |
+| --- | --- |
+| 1: runtime | Runtime JS/aliases/unknown effects and nested reuse fail closed before replay dispatch; committed writes never retry; scoped count/absence and derived table evidence; lexical contradiction limits. |
+| 2: core/registry | Old unclassified proof versions cannot auto-replay; unique temporary roots instead of PID-only roots; concurrent counts, corrupt/bounded IO and confined site keys. |
+| 3: compiler | Saved malformed endpoint/scalar-record fixtures fail without mutation; import/retry/active-run retention and artifact byte limits stay hermetic. |
+| 4: CDP/transport | T1 captures one stable latency budget and deterministic completion; stream/connection loss cannot publish success; no write retries; replace the 12-user-atlas assumption with shipped SDK fixtures. |
+| 5: lifecycle | Cancellation during launch/lock acquisition/stop leaves no process or waiter; failed prefetch cannot publish readiness; offline first-run discovery/install errors. |
+| 6: graph/sources | Corrupt/future catalogs and snapshot scope reject safely; bounded locks/GC and one-read-per-retrieval weight loading use isolated roots. |
+| 7: observation/CLI | Malformed/cyclic/deep AX trees and inaccessible frames report incomplete scope; worker/late-attach/navigation stamps never certify stale evidence; popup/action dispatch phase and typed look/hook output. |
+
+## Historical reports (precede slice 8)
+
+The reports below describe their recorded revisions, not the current acceptance result.
+
 # Offline browser conformance
 
 ## Execution error regressions (2026-11-07)

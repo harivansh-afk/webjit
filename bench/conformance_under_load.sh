@@ -30,5 +30,5 @@ runs=${1:-5}
 [[ "$runs" =~ ^[1-9][0-9]*$ ]] || { echo "Usage: $0 [positive run count]" >&2; exit 2; }
 for ((iteration=1; iteration<=runs; iteration++)); do
   echo "Conformance under load: $iteration/$runs, $cores CPU workers; $(cat /proc/loadavg)"
-  "$test_binary" --ignored --test-threads=8 2>&1 | tee ".local/determinism/load-$iteration.log"
+  uv run --no-project python tests/conformance.py --binary "$test_binary" --threads 8 --artifacts ".local/determinism/iteration-$iteration" 2>&1 | tee ".local/determinism/load-$iteration.log"
 done
