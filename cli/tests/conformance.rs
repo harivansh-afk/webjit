@@ -122,11 +122,14 @@ impl Server {
                         recorded.lock().unwrap().push(format!("/{path}"));
                         if matches!(
                             path,
-                            "long_poll/never" | "long_poll/stream" | "long_poll/events"
+                            "long_poll/never"
+                                | "long_poll/stream"
+                                | "long_poll/events"
+                                | "submit_navigation/suggestions.js"
                         ) {
                             // Exercise both no response and headers with an unfinished
                             // body. Keep serving other requests while these stay open.
-                            if path != "long_poll/never" {
+                            if matches!(path, "long_poll/stream" | "long_poll/events") {
                                 let mime = if path.ends_with("events") {
                                     "text/event-stream"
                                 } else {
@@ -1519,6 +1522,61 @@ fn readiness_long_poll_and_interval_settle_under_one_second() {
         result["answer"].as_str().unwrap().contains("TOPIC-5"),
         "{result}"
     );
+}
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn readiness_cross_origin_submit_with_pending_suggestions_settles_under_one_second() {
+    let destination = Server::new();
+    let run = Run::new("readiness_cross_origin_submit");
+    assert_ne!(run.server.base, destination.base);
+    run.start();
+    let result = exec_error_program(
+        &run,
+        &format!(
+            "navigate('FIXTURE/submit_navigation/index.html?destination={}/submit_navigation/article.html')\nfill('searchbox Search', 'Aardvark', submit=True)\ndone(read('main'))",
+            destination.base,
+        ),
+    );
+    assert_eq!(result["success"], true, "{result}");
+    let fill = result["host_calls"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|call| call["name"] == "fill")
+        .expect("fill timing");
+    assert!(fill["settle_ms"].as_f64().unwrap() < 1000., "{result}");
+    let url = result["url"].as_str().unwrap();
+    assert!(url.starts_with(&destination.base), "{result}");
+    assert!(run
+        .server
+        .requests
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|p| p == "/submit_navigation/suggestions.js"));
+    assert!(
+        url.contains("search=Aardvark") && url.contains("pending=true"),
+        "{result}"
+    );
+    assert!(
+        result["answer"]
+            .as_str()
+            .unwrap()
+            .contains("burrowing mammal"),
+        "{result}"
+    );
+    for observation in result["observations"].as_array().unwrap() {
+        assert_eq!(observation["ready"], true, "{result}");
+        assert_eq!(observation["completeness"]["complete"], true, "{result}");
+    }
+    assert!(run
+        .server
+        .requests
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|p| p == "/long_poll/never"));
 }
 
 // Replay-gate regressions use only the loopback fixture server and an owned browser.

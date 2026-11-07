@@ -26,6 +26,24 @@ exercise this distinction without contacting external sites. See
 [the Discourse measurement report](DISCOURSE-SETTLE.md) for live timelines and
 before/after timings.
 
+## Cross-origin form submission
+
+The network fence follows document ownership as well as request type. On
+`Page.frameNavigated`, requests from the same frame's old, known loader are
+retired from readiness. Chrome may abandon a JSONP suggestion script during a
+GET form navigation without emitting `loadingFinished` or `loadingFailed`.
+Keeping that old script would exhaust the settle budget after the destination
+renderer already certified. Incoming document/scripts/styles, other frames,
+unknown ownership and event-loss guards retain their fences. Same-document
+navigation does not retire requests. Action/request/submission attribution
+counters remain intact for replay gates.
+
+The two-port GET-form conformance fixture leaves a suggestion XHR pending at
+submit and starts an old-document JSONP request during navigation. It requires
+complete destination evidence and less than one second of fill/submit settle.
+See [the submit diagnosis and measurements](SUBMIT-SETTLE.md) for the timeline,
+red/green regression and live results.
+
 ## Earlier continuation verification
 
 Rebased `backfill` onto main `15d52e0a` (slices 1–7). This report supersedes

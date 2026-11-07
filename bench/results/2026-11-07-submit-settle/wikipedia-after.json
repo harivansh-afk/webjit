@@ -1,0 +1,278 @@
+{
+  "binary": "/home/rathi/Documents/Git/webjit/.worktrees/discourse-settle/.local/submit-settle/webjit-after",
+  "load_before": [
+    45.8876953125,
+    57.06201171875,
+    59.51025390625
+  ],
+  "cases": {
+    "wikipedia-submit": {
+      "median": 4.667910602,
+      "p90": 6.401558264,
+      "runs": [
+        {
+          "wall_s": 4.667910602,
+          "success": true,
+          "url": "https://en.wikipedia.org/wiki/Aardvark",
+          "error": null,
+          "ready": true,
+          "host_calls": [
+            {
+              "name": "navigate",
+              "step": 1,
+              "wall_ms": 1390.668698,
+              "validation_ms": 1.2746490000000001,
+              "settle_ms": 1190.739,
+              "success": true
+            },
+            {
+              "name": "fill",
+              "step": 2,
+              "wall_ms": 1886.750646,
+              "validation_ms": 0.42977899999999997,
+              "settle_ms": 1221.739,
+              "success": true
+            },
+            {
+              "name": "find",
+              "step": 3,
+              "wall_ms": 14.547137,
+              "validation_ms": 0.000944,
+              "settle_ms": 0.0,
+              "success": true
+            },
+            {
+              "name": "read",
+              "step": 4,
+              "wall_ms": 839.860127,
+              "validation_ms": 0.0009599999999999999,
+              "settle_ms": 157.69799999999987,
+              "success": true
+            },
+            {
+              "name": "done",
+              "step": 4,
+              "wall_ms": 32.282294,
+              "validation_ms": 0.001136,
+              "settle_ms": 0.0,
+              "success": true
+            }
+          ],
+          "article": true
+        },
+        {
+          "wall_s": 4.359907924,
+          "success": true,
+          "url": "https://en.wikipedia.org/wiki/Aardvark",
+          "error": null,
+          "ready": true,
+          "host_calls": [
+            {
+              "name": "navigate",
+              "step": 1,
+              "wall_ms": 1163.460669,
+              "validation_ms": 2.542928,
+              "settle_ms": 1043.167,
+              "success": true
+            },
+            {
+              "name": "fill",
+              "step": 2,
+              "wall_ms": 1691.803865,
+              "validation_ms": 0.473571,
+              "settle_ms": 1087.683,
+              "success": true
+            },
+            {
+              "name": "find",
+              "step": 3,
+              "wall_ms": 12.358946000000001,
+              "validation_ms": 0.000896,
+              "settle_ms": 0.0,
+              "success": true
+            },
+            {
+              "name": "read",
+              "step": 4,
+              "wall_ms": 732.5906650000001,
+              "validation_ms": 0.001136,
+              "settle_ms": 164.88599999999997,
+              "success": true
+            },
+            {
+              "name": "done",
+              "step": 4,
+              "wall_ms": 20.335575000000002,
+              "validation_ms": 0.0010240000000000002,
+              "settle_ms": 0.0,
+              "success": true
+            }
+          ],
+          "article": true
+        },
+        {
+          "wall_s": 4.222727253,
+          "success": true,
+          "url": "https://en.wikipedia.org/wiki/Aardvark",
+          "error": null,
+          "ready": true,
+          "host_calls": [
+            {
+              "name": "navigate",
+              "step": 1,
+              "wall_ms": 1146.107257,
+              "validation_ms": 1.0133670000000001,
+              "settle_ms": 1040.543,
+              "success": true
+            },
+            {
+              "name": "fill",
+              "step": 2,
+              "wall_ms": 1566.5841149999999,
+              "validation_ms": 0.291858,
+              "settle_ms": 966.329,
+              "success": true
+            },
+            {
+              "name": "find",
+              "step": 3,
+              "wall_ms": 9.948706,
+              "validation_ms": 0.000864,
+              "settle_ms": 0.0,
+              "success": true
+            },
+            {
+              "name": "read",
+              "step": 4,
+              "wall_ms": 740.6864850000001,
+              "validation_ms": 0.001088,
+              "settle_ms": 164.48900000000003,
+              "success": true
+            },
+            {
+              "name": "done",
+              "step": 4,
+              "wall_ms": 30.151958999999998,
+              "validation_ms": 0.001072,
+              "settle_ms": 0.0,
+              "success": true
+            }
+          ],
+          "article": true
+        },
+        {
+          "wall_s": 5.009628686,
+          "success": true,
+          "url": "https://en.wikipedia.org/wiki/Aardvark",
+          "error": null,
+          "ready": true,
+          "host_calls": [
+            {
+              "name": "navigate",
+              "step": 1,
+              "wall_ms": 1154.3259509999998,
+              "validation_ms": 3.2346459999999997,
+              "settle_ms": 1030.269,
+              "success": true
+            },
+            {
+              "name": "fill",
+              "step": 2,
+              "wall_ms": 1740.954139,
+              "validation_ms": 0.44139500000000004,
+              "settle_ms": 1083.0520000000001,
+              "success": true
+            },
+            {
+              "name": "find",
+              "step": 3,
+              "wall_ms": 8.747002,
+              "validation_ms": 0.001312,
+              "settle_ms": 0.0,
+              "success": true
+            },
+            {
+              "name": "read",
+              "step": 4,
+              "wall_ms": 1003.824386,
+              "validation_ms": 0.000896,
+              "settle_ms": 169.22800000000007,
+              "success": true
+            },
+            {
+              "name": "done",
+              "step": 4,
+              "wall_ms": 21.657615,
+              "validation_ms": 0.000816,
+              "settle_ms": 0.0,
+              "success": true
+            }
+          ],
+          "article": true
+        },
+        {
+          "wall_s": 6.401558264,
+          "success": true,
+          "url": "https://en.wikipedia.org/wiki/Aardvark",
+          "error": null,
+          "ready": true,
+          "host_calls": [
+            {
+              "name": "navigate",
+              "step": 1,
+              "wall_ms": 1197.650694,
+              "validation_ms": 1.1046630000000002,
+              "settle_ms": 1078.639,
+              "success": true
+            },
+            {
+              "name": "fill",
+              "step": 2,
+              "wall_ms": 2651.390114,
+              "validation_ms": 0.282914,
+              "settle_ms": 1600.102,
+              "success": true
+            },
+            {
+              "name": "find",
+              "step": 3,
+              "wall_ms": 6.147209,
+              "validation_ms": 0.000928,
+              "settle_ms": 0.0,
+              "success": true
+            },
+            {
+              "name": "read",
+              "step": 4,
+              "wall_ms": 1073.570343,
+              "validation_ms": 0.0012640000000000001,
+              "settle_ms": 170.587,
+              "success": true
+            },
+            {
+              "name": "done",
+              "step": 4,
+              "wall_ms": 54.476198000000004,
+              "validation_ms": 0.0009599999999999999,
+              "settle_ms": 0.0,
+              "success": true
+            }
+          ],
+          "article": true
+        }
+      ]
+    }
+  },
+  "sha256": "dcb5895dc43fa830dacf90042724ed598a45026fa122557e6308098605d91d8b",
+  "browser": {
+    "headless": true,
+    "browser_kind": "Stock",
+    "port": 36909,
+    "version": "Chromium 149.0.7827.114"
+  },
+  "load_after": [
+    40.49267578125,
+    54.541015625,
+    58.58544921875
+  ]
+}
