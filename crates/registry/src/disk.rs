@@ -200,6 +200,13 @@ impl Registry {
         Ok(dirs)
     }
     pub(crate) fn snapshot(&self, site: Option<&str>) -> Result<Arc<Snapshot>> {
+        self.snapshot_with_cache(site, CACHE.get_or_init(|| Mutex::new(BTreeMap::new())))
+    }
+    fn snapshot_with_cache(
+        &self,
+        site: Option<&str>,
+        cache: &Mutex<BTreeMap<PathBuf, Cached>>,
+    ) -> Result<Arc<Snapshot>> {
         // Inspect/repair only owned registry directories; never create on a missing read.
         if self.root.try_exists()? {
             create_private_dir(&self.root)?;
@@ -239,7 +246,6 @@ impl Registry {
             .canonicalize()
             .unwrap_or_else(|_| self.root.clone())
             .join(site.unwrap_or(".all"));
-        let cache = CACHE.get_or_init(|| Mutex::new(BTreeMap::new()));
         if let Some(hit) = cache
             .lock()
             .unwrap_or_else(|e| e.into_inner())
@@ -798,8 +804,19 @@ mod tests {
     fn schema_evidence_and_generation_cache_fail_closed() {
         let f = Fixture::new();
         let path = f.store("https://schema.test/ Read title");
-        let a = f.0.snapshot(None).unwrap();
-        let b = f.0.snapshot(None).unwrap();
+        // Cache identity requires owned state: other tests may legitimately
+        // evict entries from the process-wide eight-key production cache.
+        let cache = Mutex::new(BTreeMap::new());
+        let a = f.0.snapshot_with_cache(None, &cache).unwrap();
+        let competing_cache = Mutex::new(BTreeMap::new());
+        for _ in 0..9 {
+            Fixture::new()
+                .0
+                .snapshot_with_cache(None, &competing_cache)
+                .unwrap();
+        }
+        assert_eq!(competing_cache.lock().unwrap().len(), 1);
+        let b = f.0.snapshot_with_cache(None, &cache).unwrap();
         assert!(Arc::ptr_eq(&a, &b));
         let original = std::fs::read(&path).unwrap();
         for field in [
@@ -811,6 +828,9 @@ mod tests {
             let mut cap: serde_json::Value = serde_json::from_slice(&original).unwrap();
             cap.as_object_mut().unwrap().remove(field);
             write_private_atomic(&path, &serde_json::to_vec(&cap).unwrap()).unwrap();
+            let changed = f.0.snapshot_with_cache(None, &cache).unwrap();
+            assert!(!Arc::ptr_eq(&a, &changed));
+            assert_eq!(changed.status.stale, 1);
             assert!(f.0.find("https://schema.test/ Read title").is_none());
             assert!(f.0.bind(&nearest::id(&path), &BTreeMap::new()).is_err());
             assert_eq!(f.0.status(None).unwrap().stale, 1);
