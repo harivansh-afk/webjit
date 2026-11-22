@@ -53,7 +53,7 @@ $entry
 EOF
 case $expected in ''|*[!0-9a-fA-F]*) fail 'invalid SHA256SUMS; retry the download' ;; esac
 [ "${#expected}" -eq 64 ] || fail 'invalid SHA256SUMS; retry the download'
-case $archive in *[!A-Za-z0-9.+-]*) fail 'invalid release filename; retry the download' ;; esac
+case $archive in *[!A-Za-z0-9._+-]*) fail 'invalid release filename; retry the download' ;; esac
 if [ "$version" != latest ]; then
     [ "$archive" = "webjit-$version-$target.tar.gz" ] || fail 'release filename does not match WEBJIT_VERSION'
 fi
