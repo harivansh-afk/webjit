@@ -26,7 +26,9 @@ on the same date skips every recorded terminal attempt, including failures.
 Use a new label to retry failures. Alongside it, a directory stores verbatim
 Claude stdout JSON, stderr, the exact guidance supplied to each arm, and a
 manifest (task definitions, versions, source commit and release-binary SHA-256).
-Each row records the exact argv and artifact paths. State lives in
+Each row records the exact argv and artifact paths. New raw results stay local.
+Transcripts can contain session tokens. Review reports before committing them.
+Older rows may point to empty `.stderr` files omitted from Git. State lives in
 `.local/bench/<date>-<label>/`; retain it to resume or run `--phase warm`
 separately after cold with the same task/arm/repeat selection. A changed plan,
 version or binary requires a new label. A lock prevents concurrent writers to

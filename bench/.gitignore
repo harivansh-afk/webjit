@@ -1,2 +1,5 @@
 *.lock
 __pycache__/
+/results/**
+!/results/**/
+!/results/**/*.md
